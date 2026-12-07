@@ -35,6 +35,7 @@ function place(c: Container, g: Container, x: number, y: number, s = 1, rot = 0)
   g.scale.set(s);
   g.rotation = rot;
   c.addChild(g);
+  g.cacheAsTexture({ resolution: 1.25, antialias: true });
 }
 
 /** one-of-a-kind cloud: lumpy top, sagging belly, a couple of inner curls */
