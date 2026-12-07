@@ -12,13 +12,13 @@ export interface Biome {
 
 export const BIOMES: Biome[] = [
   { name: 'THE FAIRGROUND', from: 0, sky: 0xf2d6a2, low: 0xe9b873 },
-  { name: 'ROOFTOP ROW', from: 30, sky: 0xf6c9b4, low: 0xf0a98f },
+  { name: 'ROOFTOPS', from: 30, sky: 0xf6c9b4, low: 0xf0a98f },
   { name: 'CLOUD DECK', from: 300, sky: 0xcfe3f2, low: 0xf7e3ee },
-  { name: 'JET LANE', from: 3000, sky: 0x6f9ed8, low: 0xb7d2ee },
+  { name: 'JET STREAM', from: 3000, sky: 0x6f9ed8, low: 0xb7d2ee },
   { name: 'LOW ORBIT', from: 10000, sky: 0x120b3a, low: 0x2c1b73 },
   { name: 'THE MOON', from: 40000, sky: 0x07061a, low: 0x15122f },
-  { name: 'DEEP NOTHING', from: 70000, sky: 0x020204, low: 0x0b0b12 },
-  { name: 'HEAT DEATH', from: 100000, sky: 0x151515, low: 0x151515 },
+  { name: 'DEEP SPACE', from: 70000, sky: 0x020204, low: 0x0b0b12 },
+  { name: 'BEYOND', from: 100000, sky: 0x151515, low: 0x151515 },
 ];
 
 export function biomeAt(floors: number): Biome {

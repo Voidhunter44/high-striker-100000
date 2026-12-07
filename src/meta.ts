@@ -2,15 +2,15 @@
 // Everything lives in this browser. No names, no accounts, nothing sent anywhere.
 
 export const RANKS: [number, string][] = [
-  [0, 'DRY THROAT'],
-  [10, 'SIDESHOW SQUEAKER'],
-  [30, 'ROOFTOP ROOSTER'],
-  [300, 'CLOUD CRIER'],
-  [3000, 'JET LUNGS'],
-  [10000, 'ORBITAL HOLLERER'],
-  [40000, 'MOON HOWLER'],
-  [70000, 'VOID SHOUTER'],
-  [100000, 'BELL RINGER'],
+  [0, 'TRY AGAIN'],
+  [10, 'WEAK'],
+  [30, 'FAIR'],
+  [300, 'GOOD'],
+  [3000, 'LOUD'],
+  [10000, 'VERY LOUD'],
+  [40000, 'TOO LOUD'],
+  [70000, 'FAR TOO LOUD'],
+  [100000, 'THE BELL'],
 ];
 export const rankOf = (floors: number) => {
   let r = RANKS[0][1];

@@ -103,9 +103,9 @@ async function boot() {
 
   // ---- HUD ----
   const counter = label('0', 120, 0xfff3d6, INK, 14);
-  counter.position.set(VW / 2, 120);
+  counter.position.set(VW / 2, 120); counter.rotation = -0.022;
   const sub = label('FLOORS', 36, 0xf6d23a, INK, 8);
-  sub.position.set(VW / 2, 200);
+  sub.position.set(VW / 2, 200); sub.rotation = 0.015;
   const biomeTxt = label('', 34, 0xfff3d6, INK, 7);
   biomeTxt.position.set(VW / 2, 250);
   const prompt = plain('', 64, PAL.red, 'Rye', 560);
@@ -162,7 +162,7 @@ async function boot() {
     boardView.addChild(dim);
     const card = new Container(); card.position.set(VW / 2, VH / 2);
     { const cp = [-300, -470, 296, -476, 304, 0, 298, 470, -296, 476, -304, 10]; wash(card, cp, PAL.cream, 901, 6); for (let k = 0; k < cp.length; k += 2) { const j = (k + 2) % cp.length; pen(card, [cp[k], cp[k + 1], (cp[k] + cp[j]) / 2 + 2, (cp[k + 1] + cp[j + 1]) / 2 - 2, cp[j], cp[j + 1]], 6, 902 + k); } }
-    card.addChild(Object.assign(plain('HIGH SCREAMERS', 50, PAL.red, 'Rye', 0, INK, 5), { y: -410 }));
+    card.addChild(Object.assign(plain('TOP SCORES', 50, PAL.red, 'Rye', 0, INK, 5), { y: -410 }));
     tabBtns.length = 0;
     (['day', 'all'] as const).forEach((k, i) => {
       const t = new Container(); t.position.set(i ? 130 : -130, -330);
@@ -174,7 +174,7 @@ async function boot() {
     });
     const rows = boardData ? boardData[boardTab].slice(0, 10) : [];
     if (boardState !== 'ok' || !rows.length) {
-      card.addChild(Object.assign(plain(boardState === 'load' ? 'LISTENING...' : boardState === 'fail' ? 'BOARD IS OFFLINE. PLAY ON.' : 'NOBODY YET. BE LOUD.', 28, PAL.navy, 'Rye', 440, 0xfff3d6, 0), { y: 0 }));
+      card.addChild(Object.assign(plain(boardState === 'load' ? 'LISTENING...' : boardState === 'fail' ? 'CAN\'T REACH THE BOARD.' : 'NO SCORES YET.', 28, PAL.navy, 'Rye', 440, 0xfff3d6, 0), { y: 0 }));
     }
     const me = myHandle();
     rows.forEach((r, i) => {
@@ -185,7 +185,7 @@ async function boot() {
       const c = plain(r.s.toLocaleString('en-US'), 26, PAL.navy, 'Rye', 0, INK, 0); c.anchor.set(1, 0.5); c.position.set(270, y);
       card.addChild(a, b, c);
     });
-    card.addChild(Object.assign(plain('TAP ANYWHERE ELSE TO CLOSE', 20, PAL.navy, 'Rye', 0, INK, 0), { y: 430, alpha: 0.7 }));
+    card.addChild(Object.assign(plain('TAP OUTSIDE TO CLOSE', 20, PAL.navy, 'Rye', 0, INK, 0), { y: 430, alpha: 0.7 }));
     boardView.addChild(card);
     (boardView as Container & { card?: Container }).card = card;
   }
@@ -196,9 +196,12 @@ async function boot() {
     boardData = d; boardState = d ? 'ok' : 'fail'; drawBoard();
   }
   const hitC = (c: Container, e: PointerEvent, pad = 14) => { const b = c.getBounds(); return c.visible && e.clientX > b.x - pad && e.clientX < b.x + b.width + pad && e.clientY > b.y - pad && e.clientY < b.y + b.height + pad; };
-  const meterBack = new Graphics();
-  meterBack.roundRect(30, VH - 110, VW - 60, 36, 18).fill(0x3a2620);
-  meterBack.stroke({ width: 5, color: INK });
+  const meterBack = new Container();
+  {
+    const mp = [30, VH - 112, VW / 2, VH - 109, VW - 31, VH - 113, VW - 28, VH - 92, VW - 32, VH - 73, VW / 2 + 40, VH - 76, 33, VH - 72, 27, VH - 92];
+    wash(meterBack, mp, 0x3a2620, 41, 2);
+    for (let k = 0; k < mp.length; k += 2) { const j = (k + 2) % mp.length; pen(meterBack, [mp[k], mp[k + 1], mp[j], mp[j + 1]], 5, 60 + k); }
+  }
   const meter = new Graphics();
   hud.addChild(counter, sub, biomeTxt, plate, best, shareBtn, boardBtn, meterBack, meter, boardView);
 
@@ -211,14 +214,14 @@ async function boot() {
   let micOk = false;
   let held = false; // pointer / space fallback
 
-  let lo = -60, hi = -20; // calibration: whisper-ish floor, scream ceiling (dB)
-  let calibStep = 0, calibT = 0, calibPeak = -90;
-  const calibPeaks: number[] = [];
-  const CAL = [
-    { say: 'WHISPER', secs: 1.8 },
-    { say: 'TALK', secs: 1.8 },
-    { say: 'SCREAM', secs: 2.2 },
-  ];
+  // Fixed scale, no calibration. Loudness is read straight off the mic (raw, no noise
+  // suppression or auto gain), so a scream scores the same in a quiet room or a loud one.
+  // The room level is only tracked to tell when a scream starts and stops.
+  const lo = -52, hi = -12; // dBFS: a firm talk is near the floor, a real yell tops it out
+  let settleT = 0; // brief first listen: learn the room before the first scream can start
+  let ambient = -70; // slow-moving room level in dB, frozen while you scream
+  localStorage.removeItem('hs-cal');
+  const heard = () => mic.db > ambient + 6;
 
   let bestFloors = Number(localStorage.getItem('hs-best') || 0);
   const streak = touchStreak();
@@ -264,7 +267,7 @@ async function boot() {
     state = 'ready';
     effort = tAbove = quietT = chargeT = 0;
     floors = 0; altNow = 0; fallT = 0; whooshed = false;
-    setText(micOk ? 'SCREAM' : 'HOLD TO SCREAM', micOk ? 'LOUDER GOES HIGHER. LONGER GOES FARTHER.' : 'NO MIC. HOLD A TAP OR THE SPACE BAR.');
+    setText(micOk ? 'GO' : 'HOLD TO SCREAM', micOk ? 'YELL INTO THE MIC. HOLD IT.' : 'NO MIC. HOLD A TAP OR THE SPACE BAR.');
   }
 
   let asking = false;
@@ -277,8 +280,8 @@ async function boot() {
       setText('ALLOW THE MIC', 'YOUR BROWSER WILL ASK. TAP ALLOW.');
       await Promise.race([mic.start(ctx), new Promise((_, rej) => setTimeout(() => rej(new Error('mic timeout')), 15000))]);
       micOk = true;
-      state = 'calib'; calibStep = 0; calibT = 0; calibPeak = -90;
-      setText(CAL[0].say, 'STEP 1 OF 3');
+      ambient = -70; settleT = 0.8;
+      toReady();
     } catch {
       micOk = false;
       setText('NO MIC', 'TAP AGAIN TO PLAY BY HOLDING');
@@ -320,7 +323,7 @@ async function boot() {
   window.addEventListener('keyup', (e) => { if (e.code === 'Space') release(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx) void unlock(ctx); });
 
-  setText('TAP TO START', 'SCREAM TO RING THE BELL.');
+  setText('TAP TO START', 'ALLOW THE MIC, THEN YELL.');
   prompt.style.fontSize = 60;
   counter.visible = false; sub.visible = false;
 
@@ -384,24 +387,13 @@ async function boot() {
     else level = 0;
     if (micOk && !mic.ready && state !== 'start') { micOk = false; }
 
-    if (state === 'calib') {
-      // raw dB capture during calibration (norm isn't set yet)
-      calibT += dt;
-      calibPeak = Math.max(calibPeak, mic.db);
-      if (calibT >= CAL[calibStep].secs) {
-        calibPeaks.push(calibPeak);
-        calibStep++; calibT = 0; calibPeak = -90;
-        if (calibStep >= CAL.length) {
-          lo = Math.min(calibPeaks[0] + 3, calibPeaks[1] - 4);
-          hi = Math.max(calibPeaks[2], lo + 24);
-          localStorage.setItem('hs-cal', JSON.stringify({ lo, hi }));
-          toReady();
-        } else setText(CAL[calibStep].say, calibStep === 2 ? 'STEP 3 OF 3. AS LOUD AS YOU CAN' : 'STEP 2 OF 3. NORMAL VOICE');
-      }
-      level = Math.max(0, Math.min(1, (mic.db + 70) / 60));
+    if (micOk && mic.ready && state !== 'charge' && state !== 'hang' && state !== 'fall') {
+      // falls quickly to a quiet room, creeps up to a loud one, never chases a scream
+      const d = mic.db;
+      if (settleT > 0) { settleT -= dt; ambient = settleT > 0.5 ? Math.min(-18, d) : Math.min(-18, d < ambient ? d : ambient + Math.min(d - ambient, 20 * dt)); } else ambient = d < ambient ? ambient + (d - ambient) * Math.min(1, dt * 3) : Math.min(-18, ambient + Math.min(d - ambient, 3 * dt));
     }
 
-    if (state === 'ready' && level > 0.22) {
+    if (state === 'ready' && settleT <= 0 && level > 0.2 && (!micOk || heard())) {
       state = 'charge'; chargeT = 0; tAbove = 0; quietT = 0; effort = 0;
       setText('', '');
       snd?.whoosh(3.2, 0.9); whooshed = true;
@@ -409,7 +401,7 @@ async function boot() {
 
     if (state === 'charge') {
       chargeT += dt;
-      if (level > 0.18) { tAbove += dt; quietT = 0; } else quietT += dt;
+      if (level > 0.18 && (!micOk || heard())) { tAbove += dt; quietT = 0; } else quietT += dt;
       const sustain = Math.min(1, tAbove / 1.8);
       const e = Math.min(1.1, level * 0.72 + level * sustain * 0.28 + (level > 1 ? (level - 1) * 0.4 : 0));
       effort = Math.max(effort, e);
@@ -433,7 +425,7 @@ async function boot() {
           bestFloors = Math.max(bestFloors, floors);
           localStorage.setItem('hs-best', String(bestFloors)); refreshBest();
           state = 'result';
-          setText('DING', 'YOU RANG THE BELL AT 100,000. TAP TO GO AGAIN.');
+          setText('THE BELL', 'YOU HIT 100,000. TAP TO GO AGAIN.');
         } else {
           state = 'fall'; fallT = 0; fallFrom = altNow; snd?.fall();
         }
@@ -481,6 +473,7 @@ async function boot() {
       }
     }
     shareBtn.visible = state === 'result';
+    plate.pivot.y = state === 'ready' ? 56 : 0; // lift the plate clear of the meter
     shareBtn.position.set(VW / 2, plate.y + 188);
     boardBtn.visible = (state === 'result' || state === 'start') && !boardView.visible;
     boardBtn.position.set(VW / 2, plate.y + (state === 'result' ? 252 : 162));
@@ -488,11 +481,11 @@ async function boot() {
     plate.visible = prompt.text !== '' && state !== 'charge' && state !== 'hang' && state !== 'fall';
     // meter
     meter.clear();
-    const showMeter = state === 'ready' || state === 'charge' || state === 'calib' || state === 'hang';
+    const showMeter = state === 'ready' || state === 'charge' || state === 'hang';
     if (showMeter) {
       const w = (VW - 80) * Math.min(1, level);
       const col = level > 0.85 ? 0xd9534f : level > 0.5 ? 0xf6d23a : 0x58b368;
-      if (w > 4) meter.roundRect(40, VH - 104, w, 24, 12).fill(col);
+      if (w > 4) { const x1 = 40 + w; meter.poly([40, VH - 103, x1 * 0.5 + 20, VH - 105, x1, VH - 102, x1 + 2, VH - 92, x1 - 1, VH - 82, x1 * 0.5 + 18, VH - 80, 41, VH - 81, 38, VH - 92]).fill(col); }
     }
     meterBack.visible = showMeter;
 
@@ -518,7 +511,7 @@ async function boot() {
 
   // test hooks (used by automated checks, harmless in production)
   (window as unknown as { __hs: unknown }).__hs = {
-    get state() { return state; }, get floors() { return floors; }, get micOk() { return micOk; }, get level() { return level; }, get step() { return calibStep; },
+    get state() { return state; }, get floors() { return floors; }, get micOk() { return micOk; }, get level() { return level; }, get step() { return 0; }, get ambient() { return ambient; },
     app, world, hud, bg, share: () => shareCard(98765, rankOf(98765), 3),
     count() { let n = 0, g = 0, m = 0; const w = (c: Container) => { n++; if (c instanceof Graphics) g++; if (c.mask) m++; c.children.forEach((k) => w(k as Container)); }; w(app.stage); return { n, g, m }; },
   };

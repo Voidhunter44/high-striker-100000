@@ -504,7 +504,7 @@ export function buildSky(yOf: (alt: number) => number, altOf: (floors: number) =
   sun(c, -250, Y(160) - 220, 1.2, 77);
   // rooftop row: 30 .. 300. Crowded in one corner, empty in the other.
   waterTower(c, -270, Y(48), 1.05, 101);
-  signPost(c, 215, Y(36), 1, 'YOU ARE HERE', 330);
+  signPost(c, 215, Y(36), 1, 'ROUTE 9', 330);
   chimney(c, 262, Y(98), 1.15, 200);
   pigeons(c, 238, Y(98) - 128, 12, 4);
   antenna(c, -290, Y(130), 220);
@@ -533,7 +533,7 @@ export function buildSky(yOf: (alt: number) => number, altOf: (floors: number) =
   contrail(c, 380, Y(4700), 640, -1, 402);
   biplane(c, 190, Y(4700), 0.7, -1, 417);
   hotAirBalloon(c, -230, Y(5500), 0.6, 450);
-  signPost(c, 215, Y(6300), 0.9, 'WRONG WAY UP', 460, 0.05);
+  signPost(c, 215, Y(6300), 0.9, 'LANE 2', 460, 0.05);
   contrail(c, -40, Y(7900), 480, 1, 403);
   biplane(c, -150, Y(7900), 1.15, 1, 424);
   pig(c, 190, Y(9100), 0.8, -1, 470);

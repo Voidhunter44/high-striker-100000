@@ -11,7 +11,7 @@ const HEAD = {
   'cache-control': 'no-store',
 };
 const json = (o, status = 200, extra = {}) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', ...HEAD, ...extra } });
-const dayKey = () => 'day:' + new Date().toISOString().slice(0, 10).replace(/-/g, '');
+const dayKey = () => 'day3:' + new Date().toISOString().slice(0, 10).replace(/-/g, '');
 
 async function sha(s) {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
@@ -58,8 +58,8 @@ export async function onRequest({ request, env }) {
   if (!kv) return json({ error: 'no board' }, 503);
 
   if (request.method === 'GET') {
-    const [all, day] = await Promise.all([load(kv, 'all'), load(kv, dayKey())]);
-    return json({ day: view(day), all: view(all), date: dayKey().slice(4) }, 200, { 'cache-control': 'public, max-age=20' });
+    const [all, day] = await Promise.all([load(kv, 'all3'), load(kv, dayKey())]);
+    return json({ day: view(day), all: view(all), date: dayKey().slice(5) }, 200, { 'cache-control': 'public, max-age=20' });
   }
 
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
@@ -78,11 +78,11 @@ export async function onRequest({ request, env }) {
   const p = await sha(b.pid);
   const h = handleOf(b.a, b.b, b.n);
   const dk = dayKey();
-  const [all, day] = await Promise.all([load(kv, 'all'), load(kv, dk)]);
+  const [all, day] = await Promise.all([load(kv, 'all3'), load(kv, dk)]);
   const ra = place(all, p, h, b.floors);
   const rd = place(day, p, h, b.floors);
   const writes = [];
-  if (ra.changed) writes.push(kv.put('all', JSON.stringify(ra.list)));
+  if (ra.changed) writes.push(kv.put('all3', JSON.stringify(ra.list)));
   if (rd.changed) writes.push(kv.put(dk, JSON.stringify(rd.list), { expirationTtl: 3 * 86400 }));
   await Promise.all(writes);
   return json({ rank: ra.rank, dayRank: rd.rank, handle: h, day: view(rd.list), all: view(ra.list) });
