@@ -249,9 +249,9 @@ export function buildFairground(): Container {
     { y: -30, a: 34, col: PAL.hillA, seed: 3 },
   ];
   hills.forEach((h) => {
-    const pts: number[] = [-760, 40];
-    for (let x = -760; x <= 760; x += 70) pts.push(x, h.y - Math.sin(x * 0.006 + h.seed * 2) * h.a - r() * 14);
-    pts.push(760, 40);
+    const pts: number[] = [-1700, 40];
+    for (let x = -1700; x <= 1700; x += 70) pts.push(x, h.y - Math.sin(x * 0.006 + h.seed * 2) * h.a - r() * 14);
+    pts.push(1700, 40);
     shape(c, pts, h.col, { seed: h.seed, amp: 3, w: 4, off: 0 });
   });
 
@@ -263,16 +263,16 @@ export function buildFairground(): Container {
 
   // ground
   const gr = new Container();
-  const topPts: number[] = [-800, 0];
-  for (let x = -800; x <= 800; x += 40) topPts.push(x, 2 + Math.sin(x * 0.03) * 4 + r() * 6);
-  topPts.push(800, 700, -800, 700);
+  const topPts: number[] = [-1800, 0];
+  for (let x = -1800; x <= 1800; x += 40) topPts.push(x, 2 + Math.sin(x * 0.03) * 4 + r() * 6);
+  topPts.push(1800, 700, -1800, 700);
   shape(gr, topPts, PAL.grass, { seed: 7, amp: 2, w: 5, shade: PAL.grass2, off: 0 });
   // dirt path
   shape(gr, [-90, 4, 90, 4, 260, 400, -260, 400], PAL.dirt, { seed: 8, amp: 4, w: 4, shade: PAL.dirt2, off: 0 });
   dots(gr, -240, 40, 480, 320, PAL.dirt2, 16, 0.35, 11);
   // grass tufts
-  for (let i = 0; i < 44; i++) {
-    const x = -740 + r() * 1480, y = 30 + r() * 300;
+  for (let i = 0; i < 100; i++) {
+    const x = -1700 + r() * 3400, y = 30 + r() * 300;
     if (Math.abs(x) < 140 + y * 0.45) continue;
     const nb = 1 + Math.floor(r() * 4);
     for (let q = 0; q < nb; q++) { const lh = 10 + r() * 26; line(gr, x + q * 3, y, x + (r() - 0.5) * 24, y - lh, 2 + r() * 2.2, r() > 0.25 ? PAL.grass2 : PAL.dirt2, i * 7 + q); }
@@ -291,6 +291,19 @@ export function buildFairground(): Container {
   }
   bulbs(c, bp);
 
+  // far out to the sides, for wide windows: more tents, poles, crowd
+  tent(c, -820, 210, 230, PAL.mustard, PAL.red, 520);
+  tent(c, 880, 190, 210, PAL.red, PAL.teal, 540);
+  tent(c, -1380, 240, 250, PAL.teal, PAL.mustard, 560);
+  tent(c, 1420, 220, 220, PAL.navy, PAL.red, 580);
+  post(c, -1100, 300, 710); post(c, 1150, 330, 711);
+  bunting(c, -1100, -820, -290, 60, 810);
+  bunting(c, 400, 1150, -300, 90, 910);
+  hay(c, -1000, 66, 1.1, 1040); hay(c, 1050, 60, 0.9, 1050); crate(c, 1250, 50, 1, 1060); crate(c, -1230, 56, 0.9, 1070);
+  [[-920, 140, 80, PAL.red, 1], [-880, 150, 60, PAL.teal, 0], [-1180, 190, 88, PAL.mustard, 2], [-700, 180, 74, PAL.navy, 3], [-1450, 150, 70, PAL.cream2, 0],
+   [900, 150, 82, PAL.teal, 2], [950, 160, 58, PAL.red, 0], [760, 200, 90, PAL.navy, 1], [1200, 170, 76, PAL.mustard, 3], [1480, 140, 68, PAL.red, 0]].forEach((q, i) =>
+    person(c, { x: q[0], y: q[1], h: q[2], w: 17, col: q[3], hat: q[4], flip: i % 2 ? -1 : 1 }, 3300 + i * 17));
+
   // props
   hay(c, -420, 60, 1, 1000);
   person(c, { x: 425, y: 60, h: 66, w: 16, col: PAL.red, hat: 3 }, 2920);
@@ -299,13 +312,13 @@ export function buildFairground(): Container {
   crate(c, 345, 40, 0.8, 1030);
 
   // picket fence along the front
-  for (let x = -760; x <= 760; x += 40 + r() * 14) {
+  for (let x = -1760; x <= 1760; x += 40 + r() * 14) {
     if (Math.abs(x) < 70 || r() < 0.07) continue;
     const hh = 300 + r() * 14, lw = 10 + r() * 6, lean = (r() - 0.5) * 7;
     shape(c, [x - lw, 372, x - lw + lean, hh + 14, x + lean, hh, x + lw + lean, hh + 14 + r() * 4, x + lw, 372], r() < 0.15 ? PAL.cream2 : PAL.cream, { seed: 3000 + Math.floor(x), amp: 1.6, w: 3 + r() * 2, shade: 0x8a6a3a });
   }
-  shape(c, rectPts(-760, 326, 690, 12), PAL.cream2, { seed: 3101, amp: 1.2, w: 3.5 });
-  shape(c, rectPts(70, 326, 690, 12), PAL.cream2, { seed: 3102, amp: 1.2, w: 3.5 });
+  shape(c, rectPts(-1760, 326, 1690, 12), PAL.cream2, { seed: 3101, amp: 1.2, w: 3.5 });
+  shape(c, rectPts(70, 326, 1690, 12), PAL.cream2, { seed: 3102, amp: 1.2, w: 3.5 });
 
   // crowd: uneven groups, different heights, kids, a couple pointing
   const P: Spec[] = [

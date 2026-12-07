@@ -31,9 +31,10 @@ async function boot() {
   const root = new Container(); // logical 720x1280 space, centred and scaled
   const world = buildWorld();
   const hud = new Container();
-  app.stage.addChild(bg, stars, root);
-  root.addChild(world, hud);
-  world.x = VW / 2;
+  const wroot = new Container(); // the scene, scaled on its own so it can fill any window shape
+  app.stage.addChild(bg, stars, wroot, root);
+  wroot.addChild(world);
+  root.addChild(hud);
   // only draw what is on screen: mark each prop (two levels down) as cullable
   const markCull = (c: Container, depth: number) => {
     c.children.forEach((k) => {
@@ -224,6 +225,17 @@ async function boot() {
     const s = Math.min(app.screen.width / VW, app.screen.height / VH);
     root.scale.set(s);
     root.position.set((app.screen.width - VW * s) / 2, (app.screen.height - VH * s) / 2);
+    // scene: portrait keeps the old fit; wider windows zoom in and drop the ground lower, continuously
+    const W = app.screen.width, H = app.screen.height, asp = W / H;
+    const t = Math.max(0, Math.min(1, (asp - 0.5625) / 0.6));
+    const Hv = 1280 - 260 * t;
+    const sw = Math.min(W / VW, H / Hv);
+    wroot.scale.set(sw);
+    wroot.x = W / 2;
+    wroot.y = W / VW < H / Hv ? (H - VH * sw) / 2 + VH * 0.66 * sw : H * (0.66 + 0.16 * t);
+    // the prompt plate rides low on tall windows and moves up into the sky on wide ones
+    plate.y = (H * (1 - 0.2 - 0.4 * t) - root.y) / s;
+    best.y = (H - 30 * s - root.y) / s;
     grain.width = app.screen.width;
     grain.height = app.screen.height;
     blot.width = app.screen.width;
@@ -352,11 +364,11 @@ async function boot() {
 
     // camera: follow puck altitude, keep it ~62% down the screen
     camAlt += (altNow - camAlt) * Math.min(1, dt * 8);
-    world.y = VH * 0.66 + camAlt * WORLD_H;
+    world.y = camAlt * WORLD_H;
     puck.y = yOfAlt(altNow) - 34 - 160;
     puck.x = Math.sin(performance.now() / 90) * (state === 'charge' ? level * 6 : 0);
     puck.rotation += dt * (state === 'charge' ? 6 : 0.5);
-    if (shake > 0) { shake -= dt; world.x = VW / 2 + (Math.random() - 0.5) * 24 * shake; } else world.x = VW / 2;
+    if (shake > 0) { shake -= dt; world.x = (Math.random() - 0.5) * 24 * shake; } else world.x = 0;
     void whooshed;
 
     drawBg(camAlt);
