@@ -100,7 +100,7 @@ async function boot() {
     const key = prompt.text + '|' + small.text + '|' + prompt.style.fontSize;
     if (key === plateKey) return;
     plateKey = key;
-    plate.removeChildren().forEach((c) => c.destroy({ children: true }));
+    plate.removeChildren().forEach((c) => { if (c !== prompt && c !== small) c.destroy({ children: true }); });
     if (!prompt.text) return;
     const ph = prompt.height, sh = small.text ? small.height : 0;
     const h = ph + sh + (sh ? 56 : 40);
@@ -163,11 +163,15 @@ async function boot() {
     setText(micOk ? 'SCREAM' : 'HOLD TO SCREAM', micOk ? 'LOUDER GOES HIGHER. LONGER GOES FARTHER.' : 'NO MIC. HOLD A TAP OR THE SPACE BAR.');
   }
 
+  let asking = false;
   async function begin() {
+    if (asking) return;
+    asking = true;
     if (!ctx) { ctx = makeContext(); snd = new Sound(ctx); }
     await unlock(ctx);
     try {
-      await mic.start(ctx);
+      setText('ALLOW THE MIC', 'YOUR BROWSER WILL ASK. TAP ALLOW.');
+      await Promise.race([mic.start(ctx), new Promise((_, rej) => setTimeout(() => rej(new Error('mic timeout')), 15000))]);
       micOk = true;
       state = 'calib'; calibStep = 0; calibT = 0; calibPeak = -90;
       setText(CAL[0].say, 'STEP 1 OF 3');
@@ -178,6 +182,8 @@ async function boot() {
       small.text = 'MIC BLOCKED. TAP AGAIN TO HOLD INSTEAD.';
       // second tap goes straight to play
       (begin as unknown as { noMic?: boolean }).noMic = true;
+    } finally {
+      asking = false;
     }
   }
 
