@@ -59,6 +59,8 @@ export interface ShapeOpts {
   off?: number;
   noInk?: boolean;
   closed?: boolean;
+  /** outline colour, for dark scenes */
+  ink?: number;
 }
 
 let uid = 1;
@@ -116,10 +118,10 @@ export function shape(parent: Container, pts: number[], fill: number, o: ShapeOp
 
   if (!o.noInk) {
     const ink = new Graphics();
-    ink.poly(j, o.closed ?? true).stroke({ width: w, color: INK, join: 'round', cap: 'round' });
+    ink.poly(j, o.closed ?? true).stroke({ width: w, color: o.ink ?? INK, join: 'round', cap: 'round' });
     c.addChild(ink);
     const ink2 = new Graphics();
-    ink2.poly(wobble(pts, amp * 1.2, r), o.closed ?? true).stroke({ width: Math.max(1.5, w * 0.35), color: INK, alpha: 0.5, join: 'round' });
+    ink2.poly(wobble(pts, amp * 1.2, r), o.closed ?? true).stroke({ width: Math.max(1.5, w * 0.35), color: o.ink ?? INK, alpha: 0.5, join: 'round' });
     c.addChild(ink2);
   }
   parent.addChild(c);
