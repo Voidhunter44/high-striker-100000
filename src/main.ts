@@ -1,4 +1,4 @@
-import { Application, Container, Graphics, Texture, TilingSprite } from 'pixi.js';
+import { Application, Container, Culler, Graphics, Texture, TilingSprite, Rectangle } from 'pixi.js';
 import { Mic, makeContext, unlock } from './mic';
 import { Sound } from './sound';
 import { MAX_FLOORS, altOf, biomeAt, floorsOf, skyAt } from './biomes';
@@ -19,7 +19,7 @@ async function boot() {
     resizeTo: window,
     background: 0x1b0f14,
     antialias: true,
-    resolution: Math.min(window.devicePixelRatio || 1, 2),
+    resolution: Math.min(window.devicePixelRatio || 1, 1.5),
     autoDensity: true,
     preference: 'webgl',
   });
@@ -34,6 +34,17 @@ async function boot() {
   app.stage.addChild(bg, stars, root);
   root.addChild(world, hud);
   world.x = VW / 2;
+  // only draw what is on screen: mark each prop (two levels down) as cullable
+  const markCull = (c: Container, depth: number) => {
+    c.children.forEach((k) => {
+      k.cullable = true;
+      if (depth > 0 && k instanceof Container) markCull(k, depth - 1);
+    });
+  };
+  markCull(world, 1);
+  // bake each static prop into a texture once, so the per-frame cost is a sprite not hundreds of masked shapes
+  const bake = (c: Container) => c.children.forEach((k) => { if (k instanceof Container && k.children.length > 1) k.cacheAsTexture({ resolution: 2, antialias: true }); });
+  if (location.search.includes('bake')) world.children.forEach((k) => { if (k instanceof Container && k.children.length > 8) bake(k); });
 
   // stars (screen-space, fade in with altitude)
   const starG = new Graphics();
@@ -69,6 +80,7 @@ async function boot() {
   blot.alpha = 0.1;
   blot.blendMode = 'multiply';
   app.stage.addChild(blot);
+  if (location.search.includes('nograin')) { grain.visible = false; blot.visible = false; }
 
   // ---- puck ----
   const puck = new Container();
@@ -154,6 +166,7 @@ async function boot() {
   const norm = (db: number) => Math.max(0, Math.min(1.15, (db - lo) / (hi - lo)));
   const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
 
+  function setSize(n: number) { if (prompt.style.fontSize !== n) prompt.style.fontSize = n; }
   function setText(p: string, s = '') { prompt.text = p; small.text = s; }
 
   function toReady() {
@@ -241,6 +254,7 @@ async function boot() {
   // ---- main loop ----
   let last = performance.now();
   app.ticker.add(() => {
+    if (!location.search.includes('nocull')) Culler.shared.cull(app.stage, new Rectangle(-200, -200, app.screen.width + 400, app.screen.height + 400), false);
     const now = performance.now();
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
@@ -312,7 +326,7 @@ async function boot() {
         const b = biomeAt(f);
         state = 'result';
         setText(`${fmt(f)}`, `${b.name.toUpperCase()}. TAP TO TRY AGAIN.`);
-        prompt.style.fontSize = 84;
+        setSize(84);
       }
     }
 
@@ -320,9 +334,9 @@ async function boot() {
     shownFloors += (floors - shownFloors) * Math.min(1, dt * 12);
     const live = state === 'charge' || state === 'hang' || state === 'fall' || state === 'result';
     counter.visible = sub.visible = live && state !== 'result';
-    counter.text = fmt(state === 'fall' ? floorsOf(altNow) : shownFloors);
-    biomeTxt.text = '';
-    if (state !== 'result') prompt.style.fontSize = state === 'start' ? 60 : 56;
+    const ct = fmt(state === 'fall' ? floorsOf(altNow) : shownFloors);
+    if (counter.text !== ct) counter.text = ct;
+    if (state !== 'result') setSize(state === 'start' ? 60 : 56);
 
     layoutPlate();
     plate.visible = prompt.text !== '' && state !== 'charge' && state !== 'hang' && state !== 'fall';
@@ -359,6 +373,8 @@ async function boot() {
   // test hooks (used by automated checks, harmless in production)
   (window as unknown as { __hs: unknown }).__hs = {
     get state() { return state; }, get floors() { return floors; }, get micOk() { return micOk; }, get level() { return level; },
+    app, world, hud, bg,
+    count() { let n = 0, g = 0, m = 0; const w = (c: Container) => { n++; if (c instanceof Graphics) g++; if (c.mask) m++; c.children.forEach((k) => w(k as Container)); }; w(app.stage); return { n, g, m }; },
   };
 }
 
