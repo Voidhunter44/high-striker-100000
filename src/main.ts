@@ -7,6 +7,7 @@ import { PAL, plain } from './fairground';
 import { shape } from './art';
 import { dailyBeaten, dailyMark, rankOf, setDailyBeaten, shareCard, touchStreak } from './meta';
 import { loop, pen, wash } from './sketch';
+import { buildCameos } from './cameos';
 
 const VW = 720, VH = 1280; // logical portrait stage, scaled to any screen
 
@@ -173,8 +174,11 @@ async function boot() {
     const mk = dailyBeaten() ? 'TODAY\'S MARK BEATEN' : `TODAY\'S MARK ${mark.toLocaleString('en-US')}`;
     best.text = (bestFloors ? `BEST ${bestFloors.toLocaleString('en-US')}. ` : '') + mk + (streak > 1 ? `. DAY ${streak}` : '');
     flag.visible = bestFloors > 0;
+    for (const cm of cameos) cm.node.visible = bestFloors >= cm.at;
     flag.y = yOfAlt(altOf(bestFloors)) - 120;
   };
+  const cameos = buildCameos();
+  cameos.forEach((cm) => world.addChild(cm.node));
   // personal best: a little pennant planted on the pole
   const flag = new Container();
   {
