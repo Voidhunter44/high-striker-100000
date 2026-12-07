@@ -20,7 +20,7 @@ export function buildWorld(): Container {
   const marks = [10, 100, 1000, 10000].map((f) => ({ y: yOfAlt(altOf(f)), text: f.toLocaleString('en-US') }));
   w.addChild(buildTower(TOP, marks));
   const sign = buildSign();
-  sign.position.set(0, -430);
+  sign.position.set(0, -790);
   w.addChild(sign);
 
   w.addChild(buildSky(yOfAlt, altOf));

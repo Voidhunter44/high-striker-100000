@@ -145,7 +145,7 @@ async function boot() {
     state = 'ready';
     effort = tAbove = quietT = chargeT = 0;
     floors = 0; altNow = 0; fallT = 0; whooshed = false;
-    setText(micOk ? 'SCREAM' : 'HOLD TO SCREAM', micOk ? 'louder goes higher, and so does longer' : 'no mic, so hold a tap or the space bar');
+    setText(micOk ? 'SCREAM' : 'HOLD TO SCREAM', micOk ? 'LOUDER GOES HIGHER. LONGER GOES FARTHER.' : 'NO MIC. HOLD A TAP OR THE SPACE BAR.');
   }
 
   async function begin() {
@@ -155,12 +155,12 @@ async function boot() {
       await mic.start(ctx);
       micOk = true;
       state = 'calib'; calibStep = 0; calibT = 0; calibPeak = -90;
-      setText(CAL[0].say, 'step 1 of 3');
+      setText(CAL[0].say, 'STEP 1 OF 3');
     } catch {
       micOk = false;
-      setText('NO MIC', 'tap again to play by holding instead');
+      setText('NO MIC', 'TAP AGAIN TO PLAY BY HOLDING');
       state = 'start';
-      small.text = 'mic blocked. tap again for hold-to-scream mode';
+      small.text = 'MIC BLOCKED. TAP AGAIN TO HOLD INSTEAD.';
       // second tap goes straight to play
       (begin as unknown as { noMic?: boolean }).noMic = true;
     }
@@ -181,7 +181,7 @@ async function boot() {
   window.addEventListener('keyup', (e) => { if (e.code === 'Space') release(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx) void unlock(ctx); });
 
-  setText('TAP TO START', 'needs your microphone. you will have to scream.');
+  setText('TAP TO START', 'SCREAM TO RING THE BELL.');
   prompt.style.fontSize = 60;
   counter.visible = false; sub.visible = false;
 
@@ -235,7 +235,7 @@ async function boot() {
           hi = Math.max(calibPeaks[2], lo + 24);
           localStorage.setItem('hs-cal', JSON.stringify({ lo, hi }));
           toReady();
-        } else setText(CAL[calibStep].say, calibStep === 2 ? 'step 3 of 3. as loud as you can' : 'step 2 of 3. normal voice');
+        } else setText(CAL[calibStep].say, calibStep === 2 ? 'STEP 3 OF 3. AS LOUD AS YOU CAN' : 'STEP 2 OF 3. NORMAL VOICE');
       }
       level = Math.max(0, Math.min(1, (mic.db + 70) / 60));
     }
@@ -267,7 +267,7 @@ async function boot() {
           bestFloors = Math.max(bestFloors, floors);
           localStorage.setItem('hs-best', String(bestFloors)); refreshBest();
           state = 'result';
-          setText('DING', 'you rang the bell at 100,000 floors. tap to go again');
+          setText('DING', 'YOU RANG THE BELL AT 100,000. TAP TO GO AGAIN.');
         } else {
           state = 'fall'; fallT = 0; fallFrom = altNow; snd?.fall();
         }
@@ -283,7 +283,7 @@ async function boot() {
         if (f > bestFloors) { bestFloors = f; localStorage.setItem('hs-best', String(f)); refreshBest(); }
         const b = biomeAt(f);
         state = 'result';
-        setText(`${fmt(f)}`, `${b.name.toLowerCase()}. tap to try again`);
+        setText(`${fmt(f)}`, `${b.name.toUpperCase()}. TAP TO TRY AGAIN.`);
         prompt.style.fontSize = 84;
       }
     }

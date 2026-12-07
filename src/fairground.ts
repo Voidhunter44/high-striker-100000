@@ -59,32 +59,47 @@ function tent(c: Container, x: number, w: number, h: number, a: number, b: numbe
 
 function ferris(c: Container, x: number, r: number, seed: number) {
   const g = new Container();
-  const cy = -r - 40;
-  // A-frame legs
-  shape(g, [-r * 0.78, 0, -r * 0.62, 0, 4, cy + 4, -10, cy + 4], PAL.wood2, { seed, amp: 2, w: 4 });
-  shape(g, [r * 0.78, 0, r * 0.62, 0, 10, cy + 4, -4, cy + 4], PAL.wood2, { seed: seed + 1, amp: 2, w: 4 });
+  const rr = rng(seed);
+  const cy = -r - 70;
+  // A-frame legs with a cross brace
+  shape(g, [-r * 0.62, 0, -r * 0.5, 0, 5, cy + 6, -9, cy + 6], PAL.wood2, { seed, amp: 2, w: 4 });
+  shape(g, [r * 0.62, 0, r * 0.5, 0, 9, cy + 6, -5, cy + 6], PAL.wood2, { seed: seed + 1, amp: 2, w: 4 });
+  line(g, -r * 0.5, -r * 0.45, r * 0.5, -r * 0.45, 4, PAL.wood2, seed + 2);
+  // rim: two passes that do not quite close, like a hand drawn circle
   const rim = new Graphics();
-  rim.poly(ellipsePts(0, cy, r, r, 40)).stroke({ width: 9, color: INK });
-  rim.poly(ellipsePts(0, cy, r, r, 40)).stroke({ width: 5, color: PAL.cream2 });
-  rim.poly(ellipsePts(0, cy, r * 0.62, r * 0.62, 30)).stroke({ width: 5, color: INK });
-  rim.poly(ellipsePts(0, cy, r * 0.62, r * 0.62, 30)).stroke({ width: 2.5, color: PAL.cream2 });
+  const arc = (rad: number, a0: number, sweep: number, w: number, col: number, wob: number) => {
+    const p: number[] = [];
+    for (let i = 0; i <= 44; i++) {
+      const a = a0 + (i / 44) * sweep;
+      const k = rad + (rr() - 0.5) * wob + Math.sin(a * 3 + seed) * wob;
+      p.push(Math.cos(a) * k, cy + Math.sin(a) * k);
+    }
+    rim.poly(p, false).stroke({ width: w, color: col, cap: 'round', join: 'round' });
+  };
+  arc(r, 0.4, Math.PI * 2 + 0.25, 8, INK, 1.6);
+  arc(r, 0.46, Math.PI * 2 + 0.1, 3.5, PAL.mustard, 1.2);
   g.addChild(rim);
-  const cols = [PAL.red, PAL.mustard, PAL.teal, PAL.cream];
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2 + 0.1;
-    const px = Math.cos(a) * r, py = cy + Math.sin(a) * r;
-    line(g, 0, cy, px, py, 3.5, INK, seed + i);
-    // gondola hangs straight down
-    shape(g, [px - 17, py + 6, px + 17, py + 6, px + 14, py + 40, px - 14, py + 40], cols[i % 4], { seed: seed + 10 + i, amp: 1.6, w: 3.5, shade: INK });
-    shape(g, [px - 20, py + 6, px, py - 6, px + 20, py + 6], PAL.red2, { seed: seed + 30 + i, amp: 1.2, w: 3 });
-    // lamp
-    const lamp = new Graphics();
-    lamp.circle(px, py - 2, 14).fill({ color: 0xffe38a, alpha: 0.22 });
-    lamp.circle(px, py - 2, 4.5).fill(0xffe9a8);
-    g.addChild(lamp);
+  const nsp = 10;
+  for (let i = 0; i < nsp; i++) {
+    const a = (i / nsp) * Math.PI * 2 + 0.2;
+    line(g, 0, cy, Math.cos(a) * r, cy + Math.sin(a) * r, 2.6, INK, seed + i);
   }
-  // hub
-  shape(g, ellipsePts(0, cy, 22, 22, 18), PAL.brass, { seed: seed + 50, amp: 1.4, w: 4.5, light: 0xffffff });
+  const cols = [PAL.red, PAL.mustard, PAL.red, PAL.teal, PAL.cream, PAL.red, PAL.mustard];
+  for (let i = 0; i < nsp; i++) {
+    const a = (i / nsp) * Math.PI * 2 + 0.2;
+    const px = Math.cos(a) * r, py = cy + Math.sin(a) * r;
+    const sw = (rr() - 0.5) * 0.35;
+    const gc = new Container();
+    // hanger lines to the pivot, then a small gondola with a striped roof
+    line(gc, 0, 0, -13, 24, 2.4, INK, seed + 20 + i);
+    line(gc, 0, 0, 13, 24, 2.4, INK, seed + 40 + i);
+    shape(gc, [-17, 22, 17, 22, 14, 50, -14, 50], cols[(i * 3) % 7], { seed: seed + 60 + i, amp: 1.6, w: 3.2 });
+    shape(gc, [-20, 22, 0, 12, 20, 22], PAL.cream2, { seed: seed + 80 + i, amp: 1.2, w: 3 });
+    gc.position.set(px, py);
+    gc.rotation = sw;
+    g.addChild(gc);
+  }
+  shape(g, ellipsePts(0, cy, 16, 16, 14), PAL.brass, { seed: seed + 99, amp: 1.2, w: 4.5, light: 0xffffff });
   g.position.set(x, 0);
   c.addChild(g);
 }
@@ -97,40 +112,71 @@ function bunting(c: Container, x0: number, x1: number, y: number, sag: number, s
   const r = rng(seed);
   const g = new Graphics();
   const pts: number[] = [];
-  for (let i = 0; i <= 24; i++) {
-    const t = i / 24;
-    pts.push(x0 + (x1 - x0) * t, y + 4 * t * (1 - t) * sag);
+  const sagAt = (t: number) => 4 * t * (1 - t) * sag + Math.sin(t * 9 + seed) * 3;
+  for (let i = 0; i <= 28; i++) {
+    const t = i / 28;
+    pts.push(x0 + (x1 - x0) * t, y + sagAt(t));
   }
-  g.poly(pts, false).stroke({ width: 3.5, color: INK });
+  g.poly(pts, false).stroke({ width: 3, color: INK, cap: 'round' });
   c.addChild(g);
-  const cols = [PAL.red, PAL.mustard, PAL.teal, PAL.cream];
-  for (let i = 1; i < 24; i += 1) {
-    const t = i / 24;
+  // only red, mustard and cream, in no fixed order; some flags missing or torn short
+  const cols = [PAL.red, PAL.mustard, PAL.cream, PAL.red, PAL.mustard];
+  let t = 0.03;
+  while (t < 0.97) {
     const x = x0 + (x1 - x0) * t;
-    const yy = y + 4 * t * (1 - t) * sag;
-    const wob = (r() - 0.5) * 4;
-    shape(c, [x - 15, yy, x + 15, yy + 2, x + wob, yy + 38 + r() * 6], cols[i % 4], { seed: seed + i, amp: 1.4, w: 3, off: 2 });
+    const yy = y + sagAt(t);
+    const wd = 9 + r() * 12;
+    const hh = 22 + r() * 22;
+    if (r() > 0.12) shape(c, [x - wd, yy - 1, x + wd, yy + 1 + r() * 3, x + (r() - 0.5) * 8, yy + hh], cols[Math.floor(r() * cols.length)], { seed: seed + Math.floor(t * 100), amp: 1.4, w: 2.8 });
+    t += (wd * 2 + 2 + r() * 8) / Math.abs(x1 - x0);
   }
 }
 
 function bulbs(c: Container, pts: number[]) {
   const g = new Graphics();
-  for (let i = 0; i < pts.length; i += 2) g.circle(pts[i], pts[i + 1], 15).fill({ color: 0xffe38a, alpha: 0.2 });
-  for (let i = 0; i < pts.length; i += 2) g.circle(pts[i], pts[i + 1], 5).fill(0xffeeb8);
-  for (let i = 0; i < pts.length; i += 2) g.circle(pts[i], pts[i + 1], 5).stroke({ width: 2, color: INK });
+  const r = rng(pts.length * 7 + 3);
+  for (let i = 0; i < pts.length; i += 2) {
+    if (r() < 0.1) continue; // one burnt out now and then
+    const rad = 4 + r() * 1.6;
+    const x = pts[i] + (r() - 0.5) * 3, y = pts[i + 1] + (r() - 0.5) * 3;
+    g.circle(x, y, rad).fill(r() < 0.8 ? 0xfff0c0 : 0xf2d98a);
+    g.circle(x, y, rad).stroke({ width: 1.8 + r(), color: INK });
+  }
   c.addChild(g);
 }
 
-function person(c: Container, x: number, y: number, s: number, col: number, hat: number, seed: number) {
+interface Spec { x: number; y: number; h: number; w: number; col: number; hat: number; kind?: 'kid' | 'arm' | 'balloon' | 'skirt'; flip?: number }
+function person(c: Container, p: Spec, seed: number) {
   const r = rng(seed);
   const g = new Container();
-  shape(g, [-16, 0, -12, -52, 12, -52, 16, 0], col, { seed, amp: 1.6, w: 3.5, shade: INK });
-  shape(g, ellipsePts(0, -66, 12, 13, 14), 0xd9a98a, { seed: seed + 1, amp: 1, w: 3.5 });
-  if (hat) {
-    shape(g, [-18, -72, 18, -72, 14, -80, 6, -92 - r() * 6, -6, -92 - r() * 6, -14, -80], hat, { seed: seed + 2, amp: 1.2, w: 3.5 });
+  const H = p.h, W = p.w;
+  const skin = [0xd9a98a, 0xc58b66, 0x9a6444, 0xe8bf9f][Math.floor(r() * 4)];
+  const dir = p.flip ?? 1;
+  if (p.kind === 'arm') {
+    // arm up, pointing at the tower
+    line(g, 8 * dir, -H * 0.7, 30 * dir, -H * 1.12, 6, INK, seed + 3);
+    line(g, 8 * dir, -H * 0.7, 30 * dir, -H * 1.12, 3, skin, seed + 4);
   }
-  g.position.set(x, y);
-  g.scale.set(s);
+  if (p.kind === 'balloon') {
+    line(g, 6 * dir, -H * 0.7, 18 * dir, -H * 2.0, 2, INK, seed + 5);
+    shape(g, ellipsePts(20 * dir, -H * 2.3, 20, 25, 14), PAL.red, { seed: seed + 6, amp: 1.4, w: 3.2, light: 0xffffff });
+  }
+  const body = p.kind === 'skirt'
+    ? [-W * 0.35, -H * 0.62, -W * 0.8, 0, W * 0.8, 0, W * 0.35, -H * 0.62]
+    : [-W * 0.7, 0, -W * 0.5, -H * 0.66, W * 0.5, -H * 0.66, W * 0.7, 0];
+  shape(g, body, p.col, { seed, amp: 1.6, w: 3.2, shade: INK });
+  const hr = Math.min(13, H * 0.2);
+  shape(g, ellipsePts(0, -H * 0.66 - hr * 0.9, hr, hr * 1.08, 14), skin, { seed: seed + 1, amp: 1, w: 3.2 });
+  // eyes and a mouth, small
+  const f = new Graphics();
+  f.circle(-hr * 0.35 + dir * 2, -H * 0.66 - hr * 1.0, 1.5).fill(INK);
+  f.circle(hr * 0.35 + dir * 2, -H * 0.66 - hr * 1.0, 1.5).fill(INK);
+  f.ellipse(dir * 2, -H * 0.66 - hr * 0.45, 3, r() < 0.5 ? 3.5 : 1.2).fill(INK);
+  g.addChild(f);
+  if (p.hat === 1) shape(g, [-hr - 5, -H * 0.66 - hr * 1.5, hr + 5, -H * 0.66 - hr * 1.5, hr - 2, -H * 0.66 - hr * 2.9, -hr + 2, -H * 0.66 - hr * 2.9], PAL.navy, { seed: seed + 2, amp: 1.2, w: 3.2 });
+  if (p.hat === 2) shape(g, [-hr - 9, -H * 0.66 - hr * 1.5, hr + 9, -H * 0.66 - hr * 1.5, hr, -H * 0.66 - hr * 1.9, hr - 2, -H * 0.66 - hr * 2.5, -hr + 2, -H * 0.66 - hr * 2.5, -hr, -H * 0.66 - hr * 1.9], PAL.wood2, { seed: seed + 2, amp: 1.2, w: 3.2 });
+  if (p.hat === 3) shape(g, [-hr - 2, -H * 0.66 - hr * 1.6, hr + 2, -H * 0.66 - hr * 1.6, 0, -H * 0.66 - hr * 3.3], PAL.mustard, { seed: seed + 2, amp: 1.2, w: 3.2 });
+  g.position.set(p.x, p.y);
   c.addChild(g);
 }
 
@@ -171,15 +217,7 @@ export function buildFairground(): Container {
     shape(c, pts, h.col, { seed: h.seed, amp: 3, w: 4, off: 0 });
   });
 
-  // faint rollercoaster against the hills
-  const rc = new Graphics();
-  const rcPts: number[] = [];
-  for (let x = -520; x <= 520; x += 20) rcPts.push(x, -150 - Math.abs(Math.sin(x * 0.012)) * 150 - (x > 100 ? (x - 100) * 0.1 : 0));
-  rc.poly(rcPts, false).stroke({ width: 5, color: 0x7a4a43, alpha: 0.65 });
-  for (let i = 0; i < rcPts.length; i += 8) rc.moveTo(rcPts[i], rcPts[i + 1]).lineTo(rcPts[i], -80).stroke({ width: 3, color: 0x7a4a43, alpha: 0.55 });
-  c.addChild(rc);
-
-  ferris(c, -250, 190, 300);
+  ferris(c, -190, 135, 300);
   tent(c, 285, 250, 280, PAL.teal, PAL.teal, 500);
   tent(c, -48, 170, 190, PAL.red, PAL.red, 600);
 
@@ -205,7 +243,7 @@ export function buildFairground(): Container {
   // poles, bunting and bulbs
   post(c, -330, 330, 700);
   post(c, 400, 360, 701);
-  bunting(c, -330, -48, -310, 70, 800);
+  bunting(c, -330, -250, -312, 24, 800);
   bunting(c, -48, 400, -330, 80, 900);
   const bp: number[] = [];
   for (let i = 0; i <= 18; i++) {
@@ -228,12 +266,20 @@ export function buildFairground(): Container {
   shape(c, rectPts(-760, 326, 690, 12), PAL.cream2, { seed: 3101, amp: 1.2, w: 3.5 });
   shape(c, rectPts(70, 326, 690, 12), PAL.cream2, { seed: 3102, amp: 1.2, w: 3.5 });
 
-  // crowd
-  const shirts = [PAL.red, PAL.teal, PAL.mustard, PAL.navy, PAL.cream2];
-  const hats = [0, PAL.navy, PAL.red2, 0, PAL.wood2];
-  [[-200, 110, 1.1], [-150, 135, 1.2], [-250, 140, 1.0], [165, 120, 1.15], [215, 150, 1.2], [120, 160, 1.1], [270, 130, 1.0]].forEach((p, i) => {
-    person(c, p[0], p[1], p[2], shirts[i % 5], hats[i % 5], 2000 + i * 13);
-  });
+  // crowd: uneven groups, different heights, kids, a couple pointing
+  const P: Spec[] = [
+    { x: -255, y: 118, h: 84, w: 17, col: PAL.red, hat: 2, kind: 'arm', flip: 1 },
+    { x: -222, y: 128, h: 70, w: 18, col: PAL.teal, hat: 0, kind: 'skirt' },
+    { x: -190, y: 112, h: 44, w: 11, col: PAL.mustard, hat: 0, kind: 'balloon' },
+    { x: -330, y: 190, h: 90, w: 19, col: PAL.navy, hat: 1 },
+    { x: -150, y: 170, h: 78, w: 16, col: PAL.cream2, hat: 3, flip: -1 },
+    { x: 150, y: 125, h: 92, w: 18, col: PAL.mustard, hat: 1, kind: 'arm', flip: -1 },
+    { x: 178, y: 133, h: 62, w: 16, col: PAL.red, hat: 0, kind: 'skirt', flip: -1 },
+    { x: 262, y: 160, h: 76, w: 17, col: PAL.teal, hat: 2, flip: -1 },
+    { x: 296, y: 168, h: 40, w: 10, col: PAL.red, hat: 0, flip: -1 },
+    { x: 118, y: 205, h: 86, w: 18, col: PAL.navy, hat: 0 },
+  ];
+  P.forEach((p, i) => person(c, p, 2000 + i * 13));
   return c;
 }
 
@@ -259,11 +305,11 @@ export function buildTower(top: number, marks: { y: number; text: string }[]): C
   // base: big painted cabinet
   shape(c, rectPts(-110, -140, 220, 140), PAL.red, { seed: 35, amp: 2.6, w: 6, shade: PAL.red2, light: 0xffc9a0 });
   shape(c, rectPts(-92, -118, 184, 96), PAL.cream, { seed: 36, amp: 2, w: 4 });
-  const t1 = title('STRIKE!', 44, PAL.red, 'Rye');
-  t1.position.set(0, -84);
+  const t1 = title('STRIKE', 36, PAL.red, 'Rye');
+  t1.position.set(0, -92);
   c.addChild(t1);
-  const t2 = title('TEST YOUR LUNGS', 17, PAL.navy, 'Bowlby One');
-  t2.position.set(0, -44);
+  const t2 = title('TEST YOUR LUNGS', 12, PAL.navy, 'Rye');
+  t2.position.set(0, -52);
   c.addChild(t2);
   shape(c, rectPts(-124, -156, 248, 26), PAL.mustard, { seed: 37, amp: 1.6, w: 5 });
   // plates on the post
@@ -277,16 +323,32 @@ export function buildTower(top: number, marks: { y: number; text: string }[]): C
   return c;
 }
 
+/** arched masthead lettering: each letter placed on an arc with its own bounce, a second ink plate underneath */
 export function buildSign(): Container {
   const c = new Container();
-  shape(c, [-250, -60, 250, -60, 262, -20, 250, 22, -250, 22, -262, -20], PAL.navy, { seed: 51, amp: 2.2, w: 6, shade: INK, light: 0x5a78b0 });
-  shape(c, [-232, -46, 232, -46, 240, -18, 232, 8, -232, 8, -240, -18], PAL.navy, { seed: 52, amp: 1.5, w: 2.5, noInk: false });
-  const t = title('HIGH STRIKER', 66, PAL.cream, 'Rye', INK, 0);
-  t.position.set(0, -20);
-  c.addChild(t);
-  const b: number[] = [];
-  for (let i = 0; i < 13; i++) b.push(-236 + i * 39.3, -58);
-  for (let i = 0; i < 13; i++) b.push(-236 + i * 39.3, 20);
-  bulbs(c, b);
+  const word = 'HIGH STRIKER';
+  const R = 900;
+  const r = rng(91);
+  const adv = 0.058;
+  const start = -adv * (word.length - 1) / 2;
+  [{ dx: 5, dy: 5, col: PAL.red }, { dx: 0, dy: 0, col: PAL.navy }].forEach((pass) => {
+    for (let i = 0; i < word.length; i++) {
+      if (word[i] === ' ') continue;
+      const a = start + i * adv;
+      const sz = 80 + (i % 3) * 5;
+      const t = title(word[i], sz, pass.col, 'Rye');
+      const bounce = Math.sin(i * 1.7) * 5;
+      t.position.set(Math.sin(a) * R + pass.dx, -Math.cos(a) * R + R - 40 + bounce + pass.dy);
+      t.rotation = a + (Math.sin(i * 2.3) * 0.04);
+      c.addChild(t);
+    }
+  });
+  void r;
+  // ribbon underneath
+  shape(c, [-190, 118, 190, 108, 176, 140, 190, 170, -190, 176, -178, 144], PAL.red, { seed: 61, amp: 2, w: 4.5, shade: PAL.red2 });
+  const rt = title('100,000 FLOORS', 26, PAL.cream, 'Bowlby One');
+  rt.position.set(0, 142);
+  rt.rotation = -0.012;
+  c.addChild(rt);
   return c;
 }

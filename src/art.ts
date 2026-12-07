@@ -70,12 +70,14 @@ export function shape(parent: Container, pts: number[], fill: number, o: ShapeOp
   const r = rng((o.seed ?? 0) + (uid++ * 7919));
   const amp = o.amp ?? 3;
   const w = o.w ?? 5;
-  const off = o.off ?? 3;
+  const ang = r() * Math.PI * 2;
+  const mag = o.off ?? 2 + r() * 4;
+  const ox = Math.cos(ang) * mag, oy = Math.sin(ang) * mag;
   const j = wobble(pts, amp, r);
   const c = new Container();
 
   const fillG = new Graphics();
-  fillG.poly(j.map((v, i) => v + (i % 2 ? off * 0.7 : off))).fill(fill);
+  fillG.poly(j.map((v, i) => v + (i % 2 ? oy : ox))).fill(fill);
   c.addChild(fillG);
 
   let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
@@ -91,11 +93,12 @@ export function shape(parent: Container, pts: number[], fill: number, o: ShapeOp
     const tex = new Graphics();
     if (o.shade !== undefined) {
       // diagonal hatch over the lower-right half
+      const slope = 0.35 + r() * 1.1;
       const span = maxX - minX + (maxY - minY);
       const gap = Math.max(7, Math.min(13, (maxX - minX) / 14));
       for (let d = 0; d < span; d += gap) {
         const x0 = minX + d, y0 = maxY;
-        tex.moveTo(x0 - 0 + (r() - 0.5) * 2, y0).lineTo(x0 - (maxY - minY) * 0.9, y0 - (maxY - minY) * 0.9);
+        tex.moveTo(x0 + (r() - 0.5) * 2, y0).lineTo(x0 - (maxY - minY) * slope, y0 - (maxY - minY) * 0.9);
       }
       tex.stroke({ width: 2.2, color: o.shade, alpha: 0.5 });
       // solid shadow band along the bottom-right
@@ -118,7 +121,22 @@ export function shape(parent: Container, pts: number[], fill: number, o: ShapeOp
 
   if (!o.noInk) {
     const ink = new Graphics();
-    ink.poly(j, o.closed ?? true).stroke({ width: w, color: o.ink ?? INK, join: 'round', cap: 'round' });
+    // pen-like line: width swells and thins along the outline, with a few overshoots
+    const n = j.length / 2;
+    const closedPath = o.closed ?? true;
+    const step = 4;
+    let ph = r() * 6;
+    for (let i = 0; i < n - (closedPath ? 0 : 1); i += step) {
+      ph += 0.9;
+      const ww = w * (0.55 + 0.75 * (0.5 + 0.5 * Math.sin(ph)) + (r() - 0.5) * 0.2);
+      ink.moveTo(j[i * 2], j[i * 2 + 1]);
+      for (let k = 1; k <= step + 1; k++) {
+        const q = (i + k) % n;
+        if (!closedPath && i + k >= n) break;
+        ink.lineTo(j[q * 2], j[q * 2 + 1]);
+      }
+      ink.stroke({ width: ww, color: o.ink ?? INK, join: 'round', cap: 'round' });
+    }
     c.addChild(ink);
     const ink2 = new Graphics();
     ink2.poly(wobble(pts, amp * 1.2, r), o.closed ?? true).stroke({ width: Math.max(1.5, w * 0.35), color: o.ink ?? INK, alpha: 0.5, join: 'round' });
