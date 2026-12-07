@@ -8,6 +8,7 @@ import { shape } from './art';
 import { dailyBeaten, dailyMark, rankOf, setDailyBeaten, shareCard, touchStreak } from './meta';
 import { loop, pen, wash } from './sketch';
 import { buildCameos } from './cameos';
+import { fetchBoard, myHandle, submit, type Board } from './board';
 
 const VW = 720, VH = 1280; // logical portrait stage, scaled to any screen
 
@@ -143,11 +144,63 @@ async function boot() {
     shareBtn.addChild(t);
     shareBtn.visible = false;
   }
+  const boardBtn = new Container();
+  {
+    const bp = [-80, -20, 78, -24, 84, 2, 76, 22, -78, 24, -86, 0];
+    shape(boardBtn, bp, PAL.teal, { seed: 777, amp: 2, w: 4.5, shade: 0x0f4a4a, light: 0x9fe0d8 });
+    boardBtn.addChild(plain('BOARD', 26, PAL.cream, 'Rye', 0, INK, 4));
+    boardBtn.visible = false;
+  }
+  // board overlay
+  const boardView = new Container();
+  boardView.visible = false;
+  let boardTab: 'day' | 'all' = 'day', boardData: Board | null = null, boardState: 'load' | 'fail' | 'ok' = 'load';
+  const tabBtns: Container[] = [];
+  function drawBoard() {
+    boardView.removeChildren().forEach((c) => c.destroy({ children: true }));
+    const dim = new Graphics(); dim.rect(-VW, -VH, VW * 3, VH * 3).fill({ color: 0x1a1020, alpha: 0.82 });
+    boardView.addChild(dim);
+    const card = new Container(); card.position.set(VW / 2, VH / 2);
+    { const cp = [-300, -470, 296, -476, 304, 0, 298, 470, -296, 476, -304, 10]; wash(card, cp, PAL.cream, 901, 6); for (let k = 0; k < cp.length; k += 2) { const j = (k + 2) % cp.length; pen(card, [cp[k], cp[k + 1], (cp[k] + cp[j]) / 2 + 2, (cp[k + 1] + cp[j + 1]) / 2 - 2, cp[j], cp[j + 1]], 6, 902 + k); } }
+    card.addChild(Object.assign(plain('HIGH SCREAMERS', 50, PAL.red, 'Rye', 0, INK, 5), { y: -410 }));
+    tabBtns.length = 0;
+    (['day', 'all'] as const).forEach((k, i) => {
+      const t = new Container(); t.position.set(i ? 130 : -130, -330);
+      const on = boardTab === k;
+      { const tp = [-110, -22, 108, -26, 114, 2, 106, 24, -108, 26, -116, 0]; wash(t, tp, on ? PAL.mustard : PAL.cream2, 910 + i, 3); for (let k = 0; k < tp.length; k += 2) { const j = (k + 2) % tp.length; pen(t, [tp[k], tp[k + 1], tp[j], tp[j + 1]], on ? 4 : 3, 920 + i * 20 + k); } }
+      t.addChild(plain(k === 'day' ? 'TODAY' : 'ALL TIME', 26, PAL.navy, 'Rye', 0, 0xfff3d6, 0));
+      (t as Container & { k?: string }).k = k;
+      card.addChild(t); tabBtns.push(t);
+    });
+    const rows = boardData ? boardData[boardTab].slice(0, 10) : [];
+    if (boardState !== 'ok' || !rows.length) {
+      card.addChild(Object.assign(plain(boardState === 'load' ? 'LISTENING...' : boardState === 'fail' ? 'BOARD IS OFFLINE. PLAY ON.' : 'NOBODY YET. BE LOUD.', 28, PAL.navy, 'Rye', 440, 0xfff3d6, 0), { y: 0 }));
+    }
+    const me = myHandle();
+    rows.forEach((r, i) => {
+      const y = -250 + i * 56 + (i % 2 ? 1 : -1);
+      if (r.h === me) { const hl = new Graphics(); hl.rect(-270, y - 24, 540, 48).fill({ color: 0xf6d23a, alpha: 0.55 }); card.addChild(hl); }
+      const a = plain(`${i + 1}`, 26, PAL.red, 'Rye', 0, INK, 0); a.anchor.set(0, 0.5); a.position.set(-270, y);
+      const b = plain(r.h, 24, PAL.navy, 'Rye', 0, INK, 0); b.anchor.set(0, 0.5); b.position.set(-215, y);
+      const c = plain(r.s.toLocaleString('en-US'), 26, PAL.navy, 'Rye', 0, INK, 0); c.anchor.set(1, 0.5); c.position.set(270, y);
+      card.addChild(a, b, c);
+    });
+    card.addChild(Object.assign(plain('TAP ANYWHERE ELSE TO CLOSE', 20, PAL.navy, 'Rye', 0, INK, 0), { y: 430, alpha: 0.7 }));
+    boardView.addChild(card);
+    (boardView as Container & { card?: Container }).card = card;
+  }
+  async function openBoard() {
+    boardView.visible = true; boardState = 'load'; boardData = null; drawBoard();
+    const d = await fetchBoard();
+    if (!boardView.visible) return;
+    boardData = d; boardState = d ? 'ok' : 'fail'; drawBoard();
+  }
+  const hitC = (c: Container, e: PointerEvent, pad = 14) => { const b = c.getBounds(); return c.visible && e.clientX > b.x - pad && e.clientX < b.x + b.width + pad && e.clientY > b.y - pad && e.clientY < b.y + b.height + pad; };
   const meterBack = new Graphics();
   meterBack.roundRect(30, VH - 110, VW - 60, 36, 18).fill(0x3a2620);
   meterBack.stroke({ width: 5, color: INK });
   const meter = new Graphics();
-  hud.addChild(counter, sub, biomeTxt, plate, best, shareBtn, meterBack, meter);
+  hud.addChild(counter, sub, biomeTxt, plate, best, shareBtn, boardBtn, meterBack, meter, boardView);
 
   // ---- state ----
   let state: State = 'start';
@@ -239,7 +292,17 @@ async function boot() {
   }
 
   function press(e?: PointerEvent) {
+    if (boardView.visible) {
+      if (e) {
+        const hit = tabBtns.find((t) => hitC(t, e));
+        if (hit) { boardTab = (hit as Container & { k?: string }).k as 'day' | 'all'; drawBoard(); return; }
+        const cb = (boardView as Container & { card?: Container }).card!.getBounds();
+        if (e.clientX > cb.x && e.clientX < cb.x + cb.width && e.clientY > cb.y && e.clientY < cb.y + cb.height) return;
+      }
+      boardView.visible = false; return;
+    }
     held = true;
+    if ((state === 'result' || state === 'start') && e && hitC(boardBtn, e)) { void openBoard(); held = false; return; }
     if (state === 'result' && e && shareBtn.visible && (() => { const b = shareBtn.getBounds(); return e.clientX > b.x - 14 && e.clientX < b.x + b.width + 14 && e.clientY > b.y - 14 && e.clientY < b.y + b.height + 14; })()) {
       void shareCard(lastResult, rankOf(lastResult), streak);
       return;
@@ -390,6 +453,7 @@ async function boot() {
         if (f >= mark && !dailyBeaten()) { setDailyBeaten(); refreshBest(); extra = 'TODAY\'S MARK BEATEN. '; }
         setText(`${fmt(f)}`, `${extra}${rankOf(f)}. TAP TO TRY AGAIN.`);
         lastResult = f; void b;
+        void submit(f).then((d) => { if (d) { boardData = d; boardState = 'ok'; if (boardView.visible) drawBoard(); } });
         setSize(84);
       }
     }
@@ -418,6 +482,8 @@ async function boot() {
     }
     shareBtn.visible = state === 'result';
     shareBtn.position.set(VW / 2, plate.y + 188);
+    boardBtn.visible = (state === 'result' || state === 'start') && !boardView.visible;
+    boardBtn.position.set(VW / 2, plate.y + (state === 'result' ? 252 : 162));
     layoutPlate();
     plate.visible = prompt.text !== '' && state !== 'charge' && state !== 'hang' && state !== 'fall';
     // meter
