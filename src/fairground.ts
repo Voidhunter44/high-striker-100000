@@ -1,4 +1,5 @@
 import { Container, Graphics, Text } from 'pixi.js';
+import { drawFolk } from './folk';
 import { INK, dots, ellipsePts, line, rectPts, rng, shape } from './art';
 
 export const PAL = {
@@ -145,38 +146,20 @@ function bulbs(c: Container, pts: number[]) {
   c.addChild(g);
 }
 
-interface Spec { x: number; y: number; h: number; w: number; col: number; hat: number; kind?: 'kid' | 'arm' | 'balloon' | 'skirt'; flip?: number }
+interface Spec { x: number; y: number; h: number; w: number; col: number; hat: number; kind?: string; flip?: number }
 function person(c: Container, p: Spec, seed: number) {
-  const r = rng(seed);
-  const g = new Container();
-  const H = p.h, W = p.w;
-  const skin = [0xd9a98a, 0xc58b66, 0x9a6444, 0xe8bf9f][Math.floor(r() * 4)];
-  const dir = p.flip ?? 1;
-  if (p.kind === 'arm') {
-    // arm up, pointing at the tower
-    line(g, 8 * dir, -H * 0.7, 30 * dir, -H * 1.12, 6, INK, seed + 3);
-    line(g, 8 * dir, -H * 0.7, 30 * dir, -H * 1.12, 3, skin, seed + 4);
-  }
+  const kinds: Record<string, number> = { '': 0, arm: 4, balloon: 2, skirt: 1 };
+  let k = kinds[p.kind ?? ''] ?? 0;
+  if (!p.kind && p.w > 18) k = 3;
+  else if (!p.kind && p.h < 70) k = seed % 2 ? 0 : 1;
+  const skins = [0xd9a98a, 0xc58b66, 0x9a6444, 0xe8bf9f];
+  const g = drawFolk({ kind: k, shirt: p.col, skin: skins[seed % 4], hat: p.hat === 1 ? PAL.navy : p.hat === 2 ? PAL.wood2 : p.hat === 3 ? PAL.mustard : PAL.red2, seed });
   if (p.kind === 'balloon') {
-    line(g, 6 * dir, -H * 0.7, 18 * dir, -H * 2.0, 2, INK, seed + 5);
-    shape(g, ellipsePts(20 * dir, -H * 2.3, 20, 25, 14), PAL.red, { seed: seed + 6, amp: 1.4, w: 3.2, light: 0xffffff });
+    line(g, 6, -40, 22, -120, 2, INK, seed + 5);
+    shape(g, ellipsePts(24, -142, 19, 24, 14), PAL.red, { seed: seed + 6, amp: 1.4, w: 3.2, light: 0xffffff });
   }
-  const body = p.kind === 'skirt'
-    ? [-W * 0.35, -H * 0.62, -W * 0.8, 0, W * 0.8, 0, W * 0.35, -H * 0.62]
-    : [-W * 0.7, 0, -W * 0.5, -H * 0.66, W * 0.5, -H * 0.66, W * 0.7, 0];
-  shape(g, body, p.col, { seed, amp: 1.6, w: 3.2, shade: INK });
-  const hr = Math.min(13, H * 0.2);
-  shape(g, ellipsePts(0, -H * 0.66 - hr * 0.9, hr, hr * 1.08, 14), skin, { seed: seed + 1, amp: 1, w: 3.2 });
-  // eyes and a mouth, small
-  const f = new Graphics();
-  f.circle(-hr * 0.35 + dir * 2, -H * 0.66 - hr * 1.0, 1.5).fill(INK);
-  f.circle(hr * 0.35 + dir * 2, -H * 0.66 - hr * 1.0, 1.5).fill(INK);
-  f.ellipse(dir * 2, -H * 0.66 - hr * 0.45, 3, r() < 0.5 ? 3.5 : 1.2).fill(INK);
-  g.addChild(f);
-  if (p.hat === 1) shape(g, [-hr - 5, -H * 0.66 - hr * 1.5, hr + 5, -H * 0.66 - hr * 1.5, hr - 2, -H * 0.66 - hr * 2.9, -hr + 2, -H * 0.66 - hr * 2.9], PAL.navy, { seed: seed + 2, amp: 1.2, w: 3.2 });
-  if (p.hat === 2) shape(g, [-hr - 9, -H * 0.66 - hr * 1.5, hr + 9, -H * 0.66 - hr * 1.5, hr, -H * 0.66 - hr * 1.9, hr - 2, -H * 0.66 - hr * 2.5, -hr + 2, -H * 0.66 - hr * 2.5, -hr, -H * 0.66 - hr * 1.9], PAL.wood2, { seed: seed + 2, amp: 1.2, w: 3.2 });
-  if (p.hat === 3) shape(g, [-hr - 2, -H * 0.66 - hr * 1.6, hr + 2, -H * 0.66 - hr * 1.6, 0, -H * 0.66 - hr * 3.3], PAL.mustard, { seed: seed + 2, amp: 1.2, w: 3.2 });
   g.position.set(p.x, p.y);
+  g.scale.set((p.h / 65) * (p.flip === -1 ? -1 : 1), p.h / 65);
   c.addChild(g);
 }
 

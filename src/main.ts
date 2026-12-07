@@ -78,7 +78,8 @@ async function boot() {
   pg.circle(0, 0, 34).stroke({ width: 7, color: INK });
   pg.circle(0, 0, 22).fill(0xf0c04a);
   pg.circle(0, 0, 22).stroke({ width: 3.5, color: INK });
-  pg.moveTo(-9, 0).lineTo(-2, 8).lineTo(11, -9).stroke({ width: 4, color: INK, cap: 'round', join: 'round' });
+  const st: number[] = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i / 10) * Math.PI * 2; const rad = i % 2 ? 6 : 14; st.push(Math.cos(a) * rad, Math.sin(a) * rad); }
+  pg.poly(st).fill(0xb8412f); pg.poly(st).stroke({ width: 3, color: INK, join: 'round' });
   pg.arc(0, 0, 28, 3.6, 4.5).stroke({ width: 3, color: 0xfff2b8, cap: 'round' });
   puck.addChild(pg);
   world.addChild(puck);
@@ -223,8 +224,8 @@ async function boot() {
       const t = i / (N - 1);
       const c = ((r1 + (r2 - r1) * t) << 16) | ((g1 + (g2 - g1) * t) << 8) | (b1 + (b2 - b1) * t) | 0;
       const y0 = (H / N) * i;
-      const pts: number[] = [0, y0];
-      for (let x = 0; x <= W + 40; x += 40) pts.push(x, y0 + Math.sin(x * 0.013 + i * 2.1) * 9 + Math.sin(x * 0.041 + i) * 4);
+      const pts: number[] = [0, i === 0 ? -40 : y0];
+      for (let x = 0; x <= W + 40; x += 40) pts.push(x, (i === 0 ? -40 : y0) + Math.sin(x * 0.013 + i * 2.1) * 9 + Math.sin(x * 0.041 + i) * 4);
       pts.push(W + 40, H + 10, 0, H + 10);
       bg.poly(pts).fill(c);
     }
