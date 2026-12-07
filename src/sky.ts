@@ -193,6 +193,123 @@ function door(c: Container, x: number, y: number, s: number) {
   c.addChild(g);
 }
 
+function balloon(c: Container, x: number, y: number, s: number, seed: number) {
+  const g = new Container();
+  shape(g, ellipsePts(0, -70, 62, 78, 22), PAL.mustard, { seed, amp: 3, w: 5, shade: 0x9a6a14, light: 0xfff0b0 });
+  shape(g, [-12, -146, 12, -146, 22, -20, -22, -20], PAL.red, { seed: seed + 1, amp: 2.4, w: 3, off: 2 });
+  shape(g, [-62, -66, 62, -66, 56, -50, -56, -48], PAL.teal, { seed: seed + 2, amp: 2.4, w: 3 });
+  line(g, -26, 0, -16, 40, 3, INK, seed + 3);
+  line(g, 26, 0, 16, 40, 3, INK, seed + 4);
+  shape(g, rectPts(-20, 40, 40, 26), PAL.wood, { seed: seed + 5, amp: 1.6, w: 4 });
+  g.position.set(x, y);
+  g.scale.set(s);
+  g.rotation = (seed % 5) * 0.03 - 0.06;
+  c.addChild(g);
+}
+
+function kite(c: Container, x: number, y: number, s: number, seed: number) {
+  const g = new Container();
+  shape(g, [0, -60, 38, 0, 0, 74, -38, 0], PAL.red, { seed, amp: 2, w: 4.5, shade: INK, light: 0xff9a7a });
+  line(g, 0, -60, 0, 74, 2.5, INK, seed + 1);
+  line(g, -38, 0, 38, 0, 2.5, INK, seed + 2);
+  const t = new Graphics();
+  t.moveTo(0, 74).bezierCurveTo(-30, 120, 30, 150, -4, 210).bezierCurveTo(-30, 250, 20, 270, 0, 320).stroke({ width: 2.5, color: INK });
+  g.addChild(t);
+  for (let i = 0; i < 3; i++) shape(g, [-12, 120 + i * 60, 12, 130 + i * 60, -2, 146 + i * 60], i % 2 ? PAL.mustard : PAL.teal, { seed: seed + 10 + i, amp: 1.2, w: 3 });
+  g.position.set(x, y);
+  g.scale.set(s);
+  g.rotation = 0.25;
+  c.addChild(g);
+}
+
+function pigFly(c: Container, x: number, y: number, s: number, dir: number, seed: number) {
+  const g = new Container();
+  shape(g, ellipsePts(0, 0, 54, 38, 18), 0xf0a6a0, { seed, amp: 2.4, w: 5, shade: 0xa8554e, light: 0xffd6cf });
+  shape(g, ellipsePts(58, -6, 24, 22, 14), 0xf0a6a0, { seed: seed + 1, amp: 2, w: 5, light: 0xffd6cf });
+  shape(g, ellipsePts(76, -2, 11, 9, 10), 0xdc7f7a, { seed: seed + 2, amp: 1, w: 3 });
+  shape(g, [50, -26, 62, -42, 66, -24], 0xdc7f7a, { seed: seed + 3, amp: 1, w: 3.5 });
+  shape(g, [-8, -30, -60, -92, -30, -22], 0xfff6e2, { seed: seed + 4, amp: 2.4, w: 4, shade: 0x9a8fb0 });
+  shape(g, [6, -32, 24, -96, 40, -28], 0xfff6e2, { seed: seed + 5, amp: 2.4, w: 4, shade: 0x9a8fb0 });
+  for (const lx of [-30, 24]) line(g, lx, 30, lx - 2, 52, 6, INK, seed + lx);
+  line(g, -54, -4, -70, -14, 4, INK, seed + 6);
+  const e = new Graphics(); e.circle(62, -12, 3.5).fill(INK); g.addChild(e);
+  g.position.set(x, y);
+  g.scale.set(s * dir, s);
+  c.addChild(g);
+}
+
+function ufo(c: Container, x: number, y: number, s: number, seed: number) {
+  const g = new Container();
+  const beam = new Graphics();
+  beam.poly([-30, 20, 30, 20, 90, 230, -90, 230]).fill({ color: 0xfff3a8, alpha: 0.28 });
+  g.addChild(beam);
+  shape(g, ellipsePts(0, -14, 30, 26, 14), 0x8fd3c8, { seed, amp: 1.6, w: 4, ink: 0xf1e6cf, light: 0xffffff });
+  shape(g, ellipsePts(0, 8, 84, 22, 20), 0xb8b2a2, { seed: seed + 1, amp: 2.2, w: 4.5, ink: 0xf1e6cf, shade: 0x5a5a6a, light: 0xffffff });
+  for (const lx of [-50, -16, 16, 50]) { const d = new Graphics(); d.circle(lx, 10, 4.5).fill(lx % 2 ? PAL.red : PAL.mustard); g.addChild(d); }
+  g.position.set(x, y);
+  g.scale.set(s);
+  g.rotation = -0.1;
+  c.addChild(g);
+}
+
+function rocket(c: Container, x: number, y: number, s: number, rot: number, seed: number) {
+  const g = new Container();
+  const INKL = 0xf1e6cf;
+  shape(g, [-26, 40, -26, -30, 0, -92, 26, -30, 26, 40], 0xe9e4d6, { seed, amp: 1.8, w: 4.5, ink: INKL, shade: 0x5a5a6a, light: 0xffffff });
+  shape(g, [-26, -30, 0, -92, 26, -30], PAL.red, { seed: seed + 1, amp: 1.4, w: 4, ink: INKL });
+  shape(g, [-26, 14, -54, 56, -26, 40], PAL.red, { seed: seed + 2, amp: 1.4, w: 4, ink: INKL });
+  shape(g, [26, 14, 54, 56, 26, 40], PAL.red, { seed: seed + 3, amp: 1.4, w: 4, ink: INKL });
+  shape(g, ellipsePts(0, -8, 11, 11, 10), PAL.teal, { seed: seed + 4, amp: 1, w: 3.5, ink: INKL });
+  shape(g, [-16, 42, 16, 42, 4, 96, -2, 70, -8, 90], PAL.mustard, { seed: seed + 5, amp: 2.4, w: 3.5, ink: INKL });
+  g.position.set(x, y);
+  g.scale.set(s);
+  g.rotation = rot;
+  c.addChild(g);
+}
+
+function signPost(c: Container, x: number, y: number, s: number, txt: string, seed: number) {
+  const g = new Container();
+  line(g, 0, 0, 0, 120, 8, INK, seed);
+  shape(g, [-110, -34, 100, -40, 108, 4, -104, 10], PAL.cream, { seed, amp: 2.4, w: 5, shade: 0x8a6a3a, light: 0xffffff });
+  const t = title(txt, 22, PAL.red, 'Rye');
+  t.position.set(0, -14);
+  t.rotation = -0.03;
+  g.addChild(t);
+  g.position.set(x, y);
+  g.scale.set(s);
+  c.addChild(g);
+}
+
+function armchair(c: Container, x: number, y: number, s: number, seed: number) {
+  const g = new Container();
+  shape(g, [-50, -70, 50, -70, 56, 10, -56, 10], PAL.red2, { seed, amp: 2.4, w: 5, shade: INK, light: 0xff9a7a });
+  shape(g, [-64, -20, -44, -20, -44, 40, -64, 40], PAL.red, { seed: seed + 1, amp: 2, w: 4.5 });
+  shape(g, [44, -20, 64, -20, 64, 40, 44, 40], PAL.red, { seed: seed + 2, amp: 2, w: 4.5 });
+  shape(g, [-58, 10, 58, 10, 54, 36, -54, 36], PAL.red, { seed: seed + 3, amp: 2, w: 4.5 });
+  shape(g, ellipsePts(0, -52, 17, 18, 12), 0xd9a98a, { seed: seed + 4, amp: 1.2, w: 3.5 });
+  shape(g, [-26, -38, 26, -38, 22, 8, -22, 8], PAL.teal, { seed: seed + 5, amp: 1.6, w: 4 });
+  shape(g, [-12, -26, 12, -26, 12, -4, -12, -4], PAL.cream, { seed: seed + 6, amp: 1, w: 3 });
+  line(g, -44, 36, -50, 56, 6, INK, seed + 7);
+  line(g, 44, 36, 50, 56, 6, INK, seed + 8);
+  g.position.set(x, y);
+  g.scale.set(s);
+  g.rotation = 0.2;
+  c.addChild(g);
+}
+
+function grumpyCloud(c: Container, x: number, y: number, s: number, seed: number) {
+  cloud(c, x, y, s, seed, 0xd8dbe8, 0x6a6a86);
+  const g = new Container();
+  for (const ex of [-34, 34]) { const e = new Graphics(); e.ellipse(ex, -34, 8, 12).fill(INK); g.addChild(e); }
+  line(g, -56, -64, -16, -52, 5, INK, seed);
+  line(g, 56, -66, 16, -52, 5, INK, seed + 1);
+  line(g, -26, -4, 0, -14, 4, INK, seed + 2);
+  line(g, 0, -14, 26, -4, 4, INK, seed + 3);
+  g.position.set(x, y);
+  g.scale.set(s);
+  c.addChild(g);
+}
+
 export function banner(txt: string, w = 520): Container {
   const c = new Container();
   const pts = [-w / 2, -28, w / 2, -28, w / 2 + 18, 0, w / 2, 28, -w / 2, 28, -w / 2 - 18, 0];
@@ -215,11 +332,23 @@ export function buildSky(yOf: (alt: number) => number, altOf: (floors: number) =
   blimp(c, -150, Y(240), 1, 230);
   for (let i = 0; i < 9; i++) bird(c, -300 + r() * 600, Y(35 + r() * 250), 0.7 + r() * 0.7, i);
 
+  // rooftop gags
+  signPost(c, 250, Y(55), 1, 'YOU ARE HERE', 330);
+  balloon(c, -230, Y(95), 0.9, 340);
+  kite(c, 260, Y(190), 0.9, 350);
+  balloon(c, 200, Y(260), 0.7, 360);
+
   // clouds: 300 .. 3000 floors
   for (let i = 0; i < 11; i++) {
     const f = 260 * Math.pow(11.5, i / 10);
     cloud(c, (i % 2 ? 1 : -1) * (150 + r() * 150), Y(f), 0.8 + r() * 0.9, 300 + i, i % 5 === 0 ? 0xf6dde0 : 0xfff6e2);
   }
+
+  grumpyCloud(c, 190, Y(700), 1.1, 370);
+  armchair(c, -180, Y(1300), 1, 380);
+  pigFly(c, 170, Y(1650), 1, -1, 390);
+  balloon(c, -240, Y(2500), 0.8, 395);
+  kite(c, 240, Y(620), 0.8, 398);
 
   // jet lane: 3000 .. 10000
   for (let i = 0; i < 7; i++) {
@@ -231,9 +360,19 @@ export function buildSky(yOf: (alt: number) => number, altOf: (floors: number) =
   }
   for (let v = 0; v < 2; v++) for (let i = 0; i < 7; i++) bird(c, (v ? 120 : -200) + i * 30, Y(6000 + v * 900) + Math.abs(i - 3) * 22, 0.9, i);
 
+  pigFly(c, -200, Y(4000), 0.8, 1, 440);
+  balloon(c, 250, Y(6050), 0.6, 450);
+  signPost(c, 235, Y(9100), 0.9, 'WRONG WAY UP', 460);
+
   // orbit: 10000 .. 40000
   for (let i = 0; i < 70; i++) sparkle(c, -340 + r() * 680, Y(10000 + r() * 90000), 3 + r() * 9);
   for (let i = 0; i < 6; i++) satellite(c, -280 + r() * 560, Y(10500 + i * 4800), 0.8 + r() * 0.4, r() * 6, 500 + i * 9);
+
+  ufo(c, 210, Y(12900), 1, 480);
+  rocket(c, -220, Y(17700), 0.9, 0.5, 490);
+  ufo(c, -200, Y(22500), 0.8, 495);
+  rocket(c, 230, Y(27300), 0.8, -0.4, 497);
+  armchair(c, 150, Y(32100), 0.9, 499);
 
   // moon: 40000 .. 70000
   moonDisc(c, -120, Y(52000), 270);
