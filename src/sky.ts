@@ -7,17 +7,17 @@ const CREAM_LIGHT = 0xfff6e2;
 function cloud(c: Container, x: number, y: number, s: number, seed: number, tint = 0xfff6e2, shade = 0x9a8fb0) {
   const r = rng(seed);
   const g = new Container();
-  const w = 200 + r() * 140;
-  const pts: number[] = [-w / 2, 0];
-  const bumps = 5 + Math.floor(r() * 3);
-  for (let i = 0; i <= bumps * 6; i++) {
-    const t = i / (bumps * 6);
-    const x0 = -w / 2 + w * t;
-    const hump = Math.abs(Math.sin(t * Math.PI * bumps)) * (40 + r() * 22) * Math.sin(t * Math.PI) ;
-    pts.push(x0, -hump - 8 * Math.sin(t * Math.PI));
+  const n = 4 + Math.floor(r() * 3);
+  const puffs: { x: number; y: number; rx: number; ry: number }[] = [];
+  for (let i = 0; i < n; i++) {
+    const t = n === 1 ? 0 : i / (n - 1) - 0.5;
+    const mid = 1 - Math.abs(t) * 1.3;
+    puffs.push({ x: t * 230 + (r() - 0.5) * 30, y: -mid * 34 - r() * 12, rx: 44 + mid * 30 + r() * 16, ry: 32 + mid * 26 + r() * 10 });
   }
-  pts.push(w / 2, 0, w * 0.3, 16, -w * 0.3, 16);
-  shape(g, pts, tint, { seed, amp: 3, w: 4.5, shade, light: 0xffffff });
+  puffs.sort((a, b) => a.y - b.y);
+  shape(g, [-125, 2, 125, 2, 110, 22, -110, 24], tint, { seed: seed + 40, amp: 2.5, w: 4, shade });
+  puffs.forEach((p, i) => shape(g, ellipsePts(p.x, p.y, p.rx, p.ry, 18), tint, { seed: seed + i, amp: 3.5, w: 4.2, shade, light: 0xffffff }));
+  // flat belly so it sits like a drawn cloud, not a ball pile
   g.position.set(x, y);
   g.scale.set(s);
   c.addChild(g);
@@ -216,9 +216,9 @@ export function buildSky(yOf: (alt: number) => number, altOf: (floors: number) =
   for (let i = 0; i < 9; i++) bird(c, -300 + r() * 600, Y(35 + r() * 250), 0.7 + r() * 0.7, i);
 
   // clouds: 300 .. 3000 floors
-  for (let i = 0; i < 26; i++) {
-    const f = 300 * Math.pow(10, (i / 26) * 1.0);
-    cloud(c, -320 + r() * 640, Y(f), 0.9 + r() * 1.1, 300 + i, i % 5 === 0 ? 0xf6dde0 : 0xfff6e2);
+  for (let i = 0; i < 11; i++) {
+    const f = 260 * Math.pow(11.5, i / 10);
+    cloud(c, (i % 2 ? 1 : -1) * (150 + r() * 150), Y(f), 0.8 + r() * 0.9, 300 + i, i % 5 === 0 ? 0xf6dde0 : 0xfff6e2);
   }
 
   // jet lane: 3000 .. 10000

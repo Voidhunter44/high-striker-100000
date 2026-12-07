@@ -315,9 +315,10 @@ export function buildTower(top: number, marks: { y: number; text: string }[]): C
   // plates on the post
   marks.forEach((m, i) => {
     const y = m.y;
-    shape(c, [-62, y - 24, 62, y - 24, 70, y, 62, y + 24, -62, y + 24, -70, y], PAL.brass, { seed: 90 + i, amp: 1.2, w: 4.5, light: 0xffffff, shade: 0x8a5a20 });
+    line(c, 27, y, 68, y, 6, PAL.wood2, 95 + i);
+    shape(c, [48, y - 22, 172, y - 22, 180, y, 172, y + 22, 48, y + 22, 40, y], PAL.brass, { seed: 90 + i, amp: 1.2, w: 4.5, light: 0xffffff, shade: 0x8a5a20 });
     const t = title(m.text, 30, INK, 'Bowlby One');
-    t.position.set(0, y);
+    t.position.set(110, y);
     c.addChild(t);
   });
   return c;

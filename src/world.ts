@@ -35,6 +35,11 @@ export function buildWorld(): Container {
 
   // the bell, at the very top: brass, with a clapper and a bracket
   const bell = new Container();
+  // starburst behind the bell: uneven rays, two inks
+  const burst: number[] = [];
+  const rb = rng(77);
+  for (let i = 0; i < 32; i++) { const a = (i / 32) * Math.PI * 2; const rad = i % 2 ? 105 + rb() * 25 : 215 + rb() * 70; burst.push(Math.cos(a) * rad, -60 + Math.sin(a) * rad); }
+  shape(bell, burst, PAL.cream, { seed: 790, amp: 1.5, w: 4, off: 6 });
   const R = rng(5);
   void R;
   shape(bell, [-70, 0, -74, -70, -40, -128, 0, -146, 40, -128, 74, -70, 70, 0], PAL.brass, { seed: 801, amp: 2.4, w: 7, shade: 0x8a5a14, light: 0xfff2b8 });

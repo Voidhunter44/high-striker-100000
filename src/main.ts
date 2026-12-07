@@ -58,14 +58,28 @@ async function boot() {
   grain.alpha = 0.09;
   grain.blendMode = 'multiply';
   app.stage.addChild(grain);
+  const bc = document.createElement('canvas');
+  bc.width = bc.height = 64;
+  const bx = bc.getContext('2d')!;
+  const bimg = bx.createImageData(64, 64);
+  for (let i = 0; i < bimg.data.length; i += 4) { const v = 150 + Math.random() * 105; bimg.data[i] = bimg.data[i + 1] = bimg.data[i + 2] = v; bimg.data[i + 3] = 255; }
+  bx.putImageData(bimg, 0, 0);
+  const blot = new TilingSprite({ texture: Texture.from(bc), width: 10, height: 10 });
+  blot.tileScale.set(7);
+  blot.alpha = 0.1;
+  blot.blendMode = 'multiply';
+  app.stage.addChild(blot);
 
   // ---- puck ----
   const puck = new Container();
   const pg = new Graphics();
-  pg.circle(0, 0, 34).fill(0xf6d23a);
-  pg.stroke({ width: 7, color: INK });
-  pg.circle(0, 0, 20).stroke({ width: 4, color: INK });
-  pg.circle(-10, -12, 7).fill({ color: 0xffffff, alpha: 0.6 });
+  pg.circle(5, 7, 34).fill({ color: INK, alpha: 0.35 });
+  pg.circle(0, 0, 34).fill(0xdc9d2c);
+  pg.circle(0, 0, 34).stroke({ width: 7, color: INK });
+  pg.circle(0, 0, 22).fill(0xf0c04a);
+  pg.circle(0, 0, 22).stroke({ width: 3.5, color: INK });
+  pg.moveTo(-9, 0).lineTo(-2, 8).lineTo(11, -9).stroke({ width: 4, color: INK, cap: 'round', join: 'round' });
+  pg.arc(0, 0, 28, 3.6, 4.5).stroke({ width: 3, color: 0xfff2b8, cap: 'round' });
   puck.addChild(pg);
   world.addChild(puck);
 
@@ -192,6 +206,8 @@ async function boot() {
     root.position.set((app.screen.width - VW * s) / 2, (app.screen.height - VH * s) / 2);
     grain.width = app.screen.width;
     grain.height = app.screen.height;
+    blot.width = app.screen.width;
+    blot.height = app.screen.height;
   }
   app.renderer.on('resize', layout);
   layout();
@@ -199,13 +215,18 @@ async function boot() {
   function drawBg(alt: number) {
     const { top, bottom } = skyAt(alt);
     bg.clear();
-    const W = app.screen.width, H = app.screen.height, N = 14;
+    const W = app.screen.width, H = app.screen.height, N = 7;
+    const r1 = (top >> 16) & 255, g1 = (top >> 8) & 255, b1 = top & 255;
+    const r2 = (bottom >> 16) & 255, g2 = (bottom >> 8) & 255, b2 = bottom & 255;
+    // stepped bands with soft hand-cut edges, like a graded print run
     for (let i = 0; i < N; i++) {
       const t = i / (N - 1);
-      const r1 = (top >> 16) & 255, g1 = (top >> 8) & 255, b1 = top & 255;
-      const r2 = (bottom >> 16) & 255, g2 = (bottom >> 8) & 255, b2 = bottom & 255;
       const c = ((r1 + (r2 - r1) * t) << 16) | ((g1 + (g2 - g1) * t) << 8) | (b1 + (b2 - b1) * t) | 0;
-      bg.rect(0, (H / N) * i, W, H / N + 1).fill(c);
+      const y0 = (H / N) * i;
+      const pts: number[] = [0, y0];
+      for (let x = 0; x <= W + 40; x += 40) pts.push(x, y0 + Math.sin(x * 0.013 + i * 2.1) * 9 + Math.sin(x * 0.041 + i) * 4);
+      pts.push(W + 40, H + 10, 0, H + 10);
+      bg.poly(pts).fill(c);
     }
     stars.alpha = Math.max(0, Math.min(1, (alt - 0.78) / 0.12));
   }
