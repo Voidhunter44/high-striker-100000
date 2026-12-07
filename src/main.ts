@@ -5,6 +5,8 @@ import { BIOMES, MAX_FLOORS, altOf, biomeAt, floorsOf, skyAt } from './biomes';
 import { WORLD_H, buildWorld, label, INK, yOfAlt } from './world';
 import { PAL, plain } from './fairground';
 import { shape } from './art';
+import { dailyBeaten, dailyMark, rankOf, setDailyBeaten, shareCard, touchStreak } from './meta';
+import { loop, pen, wash } from './sketch';
 
 const VW = 720, VH = 1280; // logical portrait stage, scaled to any screen
 
@@ -130,13 +132,21 @@ async function boot() {
     plate.addChild(prompt, small);
   }
   plate.position.set(VW / 2, PLATE_Y);
-  const best = label('', 30, 0xf6d23a, INK, 6);
+  const best = label('', 25, 0xf6d23a, INK, 6);
   best.position.set(VW / 2, VH - 36);
+  const shareBtn = new Container();
+  {
+    const bp = [-92, -22, 90, -26, 96, 2, 88, 24, -90, 26, -98, 0];
+    shape(shareBtn, bp, PAL.mustard, { seed: 555, amp: 2, w: 4.5, shade: 0x9a6a14, light: 0xfff0b0 });
+    const t = plain('SHARE CARD', 26, PAL.navy, 'Rye', 0, 0xfff3d6, 0);
+    shareBtn.addChild(t);
+    shareBtn.visible = false;
+  }
   const meterBack = new Graphics();
   meterBack.roundRect(30, VH - 110, VW - 60, 36, 18).fill(0x3a2620);
   meterBack.stroke({ width: 5, color: INK });
   const meter = new Graphics();
-  hud.addChild(counter, sub, biomeTxt, plate, best, meterBack, meter);
+  hud.addChild(counter, sub, biomeTxt, plate, best, shareBtn, meterBack, meter);
 
   // ---- state ----
   let state: State = 'start';
@@ -157,13 +167,35 @@ async function boot() {
   ];
 
   let bestFloors = Number(localStorage.getItem('hs-best') || 0);
-  const refreshBest = () => { best.text = bestFloors ? `BEST: ${bestFloors.toLocaleString('en-US')} FLOORS` : ''; };
+  const streak = touchStreak();
+  const mark = dailyMark();
+  const refreshBest = () => {
+    const mk = dailyBeaten() ? 'TODAY\'S MARK BEATEN' : `TODAY\'S MARK ${mark.toLocaleString('en-US')}`;
+    best.text = (bestFloors ? `BEST ${bestFloors.toLocaleString('en-US')}. ` : '') + mk + (streak > 1 ? `. DAY ${streak}` : '');
+    flag.visible = bestFloors > 0;
+    flag.y = yOfAlt(altOf(bestFloors)) - 120;
+  };
+  // personal best: a little pennant planted on the pole
+  const flag = new Container();
+  {
+    const fl = new Container();
+    pen(fl, [0, 0, 1, -50, -1, -100], 4, 91);
+    const pn = [2, -100, 70, -88, 56, -76, 72, -62, 2, -56];
+    wash(fl, pn, PAL.red, 92, 3); loop(fl, pn, 3, 93);
+    const t = plain('BEST', 22, 0xfff3d6, 'Rye', 0, INK, 5);
+    t.position.set(32, -78);
+    t.rotation = 0.06;
+    fl.addChild(t);
+    fl.position.set(26, 0);
+    flag.addChild(fl);
+    world.addChild(flag);
+  }
   refreshBest();
 
   let effort = 0, tAbove = 0, quietT = 0, chargeT = 0;
   let floors = 0, shownFloors = 0, altNow = 0, camAlt = 0, hangT = 0, fallT = 0, fallFrom = 0;
   let level = 0; // 0..1 normalized current loudness
-  let whooshed = false, shake = 0;
+  let whooshed = false, shake = 0, lastResult = 0;
 
   const norm = (db: number) => Math.max(0, Math.min(1.15, (db - lo) / (hi - lo)));
   const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
@@ -202,15 +234,19 @@ async function boot() {
     }
   }
 
-  function press() {
+  function press(e?: PointerEvent) {
     held = true;
+    if (state === 'result' && e && shareBtn.visible && (() => { const b = shareBtn.getBounds(); return e.clientX > b.x - 14 && e.clientX < b.x + b.width + 14 && e.clientY > b.y - 14 && e.clientY < b.y + b.height + 14; })()) {
+      void shareCard(lastResult, rankOf(lastResult), streak);
+      return;
+    }
     if (state === 'start') {
       if ((begin as unknown as { noMic?: boolean }).noMic) { if (!ctx) { ctx = makeContext(); snd = new Sound(ctx); } void unlock(ctx!); toReady(); }
       else void begin();
     } else if (state === 'result') toReady();
   }
   const release = () => { held = false; };
-  window.addEventListener('pointerdown', press);
+  window.addEventListener('pointerdown', (e) => press(e));
   window.addEventListener('pointerup', release);
   window.addEventListener('pointercancel', release);
   window.addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); if (!held) press(); held = true; } });
@@ -346,7 +382,10 @@ async function boot() {
         if (f > bestFloors) { bestFloors = f; localStorage.setItem('hs-best', String(f)); refreshBest(); }
         const b = biomeAt(f);
         state = 'result';
-        setText(`${fmt(f)}`, `${b.name.toUpperCase()}. TAP TO TRY AGAIN.`);
+        let extra = '';
+        if (f >= mark && !dailyBeaten()) { setDailyBeaten(); refreshBest(); extra = 'TODAY\'S MARK BEATEN. '; }
+        setText(`${fmt(f)}`, `${extra}${rankOf(f)}. TAP TO TRY AGAIN.`);
+        lastResult = f; void b;
         setSize(84);
       }
     }
@@ -373,6 +412,8 @@ async function boot() {
         ch.alpha = Math.max(0, Math.min(1, (d - 4) / 10));
       }
     }
+    shareBtn.visible = state === 'result';
+    shareBtn.position.set(VW / 2, plate.y + 188);
     layoutPlate();
     plate.visible = prompt.text !== '' && state !== 'charge' && state !== 'hang' && state !== 'fall';
     // meter
@@ -408,7 +449,7 @@ async function boot() {
   // test hooks (used by automated checks, harmless in production)
   (window as unknown as { __hs: unknown }).__hs = {
     get state() { return state; }, get floors() { return floors; }, get micOk() { return micOk; }, get level() { return level; }, get step() { return calibStep; },
-    app, world, hud, bg,
+    app, world, hud, bg, share: () => shareCard(98765, rankOf(98765), 3),
     count() { let n = 0, g = 0, m = 0; const w = (c: Container) => { n++; if (c instanceof Graphics) g++; if (c.mask) m++; c.children.forEach((k) => w(k as Container)); }; w(app.stage); return { n, g, m }; },
   };
 }
