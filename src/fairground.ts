@@ -8,8 +8,8 @@ export const PAL = {
   brass: 0xd9a441, hillA: 0xd8a98b, hillB: 0xc58f78, hillC: 0xad7a6a,
 };
 
-export function title(txt: string, size: number, fill: number, font = 'Rye', stroke = INK, sw = 0, wrap = 0) {
-  const t = new Text({
+function oneText(txt: string, size: number, fill: number, font: string, stroke: number, sw: number, wrap: number) {
+  return new Text({
     text: txt,
     style: {
       fontFamily: `"${font}", Georgia, serif`, fontSize: size, fill,
@@ -17,43 +17,88 @@ export function title(txt: string, size: number, fill: number, font = 'Rye', str
       align: 'center', wordWrap: wrap > 0, wordWrapWidth: wrap, letterSpacing: 1, lineHeight: size * 1.1,
     },
   });
+}
+
+export function plain(txt: string, size: number, fill: number, font = 'Rye', wrap = 0, stroke = INK, sw = 0) {
+  const t = oneText(txt, size, fill, font, stroke, sw, wrap);
   t.anchor.set(0.5);
   return t;
 }
 
+/** Lettering. Static words are set glyph by glyph, each a little off in size, slant, baseline and spacing,
+ *  like a sign painter working freehand. Dynamic text (empty or wrapped) stays a plain Text. */
+export function title(txt: string, size: number, fill: number, _font = 'Rye', stroke = INK, sw = 0, wrap = 0): Container {
+  const font = 'Rye';
+  if (!txt || wrap > 0) {
+    const t = oneText(txt, size, fill, font, stroke, sw, wrap);
+    t.anchor.set(0.5);
+    return t as unknown as Container;
+  }
+  let h = 7;
+  for (let i = 0; i < txt.length; i++) h = (h * 31 + txt.charCodeAt(i) + size) >>> 0;
+  const r = rng(h);
+  const c = new Container();
+  let x = 0;
+  const glyphs: Text[] = [];
+  for (const ch of txt) {
+    const t = oneText(ch, size, fill, font, stroke, sw, 0);
+    t.anchor.set(0, 0.5);
+    const sx = 0.88 + r() * 0.26, sy = 0.9 + r() * 0.2;
+    t.scale.set(sx, sy);
+    t.rotation = (r() - 0.5) * 0.11;
+    t.alpha = 0.9 + r() * 0.1;
+    t.position.set(x, (r() - 0.5) * size * 0.12);
+    x += (ch === ' ' ? size * 0.34 : t.width) + (r() - 0.45) * size * 0.07;
+    glyphs.push(t);
+    c.addChild(t);
+  }
+  glyphs.forEach((g) => (g.x -= x / 2));
+  return c;
+}
+
 function tent(c: Container, x: number, w: number, h: number, a: number, b: number, seed: number) {
   const g = new Container();
+  const r = rng(seed);
   const bodyH = h * 0.5;
+  const cuts = (n: number) => {
+    const ws = Array.from({ length: n }, () => 0.6 + r() * 0.9);
+    const sum = ws.reduce((p, q) => p + q, 0);
+    let acc = 0;
+    return ws.map((q) => { const o = acc; acc += q / sum; return [o, acc]; });
+  };
   const n = 6;
-  // wall stripes
-  for (let i = 0; i < n; i++) {
-    const x0 = -w / 2 + (w / n) * i;
-    shape(g, rectPts(x0, -bodyH, w / n, bodyH), i % 2 ? a : PAL.cream, { seed: seed + i, amp: 2, w: 3.5, shade: INK });
-  }
-  // doorway
-  shape(g, [-w * 0.1, 0, -w * 0.1, -bodyH * 0.62, 0, -bodyH * 0.78, w * 0.1, -bodyH * 0.62, w * 0.1, 0], PAL.navy, { seed: seed + 20, amp: 2, w: 4 });
+  // wall stripes, not even, and one gone off colour
+  cuts(n).forEach(([u0, u1], i) => {
+    const col = i === 3 ? PAL.cream2 : i % 2 ? a : PAL.cream;
+    const top = -bodyH - r() * 4;
+    shape(g, [-w / 2 + w * u0, top, -w / 2 + w * u1, top, -w / 2 + w * u1 + (r() - 0.5) * 3, 0, -w / 2 + w * u0, 0], col, { seed: seed + i, amp: 2 + r() * 1.5, w: 2.6 + r() * 1.8, shade: INK });
+  });
+  // doorway, a bit off centre and crooked
+  const dx = (r() - 0.3) * w * 0.12;
+  shape(g, [dx - w * 0.1, 0, dx - w * 0.09, -bodyH * 0.62, dx + 2, -bodyH * 0.8, dx + w * 0.11, -bodyH * 0.6, dx + w * 0.1, 0], PAL.navy, { seed: seed + 20, amp: 2, w: 4 });
   // roof wedges
-  for (let i = 0; i < n; i++) {
-    const x0 = -w / 2 - 12 + ((w + 24) / n) * i;
-    const x1 = x0 + (w + 24) / n;
-    shape(g, [x0, -bodyH, x1, -bodyH, 0, -h], i % 2 ? PAL.cream2 : b, { seed: seed + 40 + i, amp: 2.4, w: 3.5, shade: INK });
-  }
-  // scalloped valance
-  const sc = 9;
-  for (let i = 0; i < sc; i++) {
-    const x0 = -w / 2 - 12 + ((w + 24) / sc) * i;
-    const sw = (w + 24) / sc;
+  const apex = (r() - 0.5) * 10;
+  cuts(n).forEach(([u0, u1], i) => {
+    const x0 = -w / 2 - 12 + (w + 24) * u0, x1 = -w / 2 - 12 + (w + 24) * u1;
+    shape(g, [x0, -bodyH, x1, -bodyH, apex, -h], i % 2 ? PAL.cream2 : b, { seed: seed + 40 + i, amp: 1.6 + r() * 2, w: 2.4 + r() * 2, shade: INK });
+  });
+  // scalloped valance, widths and depths all different, one flag missing
+  const sc = 8;
+  cuts(sc).forEach(([u0, u1], i) => {
+    const x0 = -w / 2 - 12 + (w + 24) * u0;
+    const sw = (w + 24) * (u1 - u0);
+    const dep = 14 + r() * 18;
     const pts: number[] = [x0, -bodyH];
     for (let k = 0; k <= 8; k++) {
       const a2 = (k / 8) * Math.PI;
-      pts.push(x0 + sw / 2 - Math.cos(a2) * (sw / 2), -bodyH + Math.sin(a2) * 24);
+      pts.push(x0 + sw / 2 - Math.cos(a2) * (sw / 2), -bodyH + Math.sin(a2) * dep);
     }
     pts.push(x0 + sw, -bodyH);
-    shape(g, pts, i % 2 ? PAL.mustard : PAL.red, { seed: seed + 60 + i, amp: 1.2, w: 3 });
-  }
+    shape(g, pts, i === 5 ? PAL.teal : r() > 0.5 ? PAL.mustard : PAL.red, { seed: seed + 60 + i, amp: 1.2, w: 2.4 + r() * 1.6 });
+  });
   // finial + pennant
-  line(g, 0, -h, 0, -h - 56, 5, INK, seed);
-  shape(g, [0, -h - 56, 46, -h - 42, 0, -h - 28], PAL.red, { seed: seed + 90, amp: 2, w: 3.5 });
+  line(g, apex, -h, apex + 3, -h - 50 - r() * 14, 5, INK, seed);
+  shape(g, [apex + 3, -h - 56, apex + 3 + 30 + r() * 26, -h - 42 + r() * 8, apex + 3, -h - 28], PAL.red, { seed: seed + 90, amp: 2, w: 3.5 });
   g.position.set(x, 0);
   c.addChild(g);
 }
@@ -62,46 +107,56 @@ function ferris(c: Container, x: number, r: number, seed: number) {
   const g = new Container();
   const rr = rng(seed);
   const cy = -r - 70;
-  // A-frame legs with a cross brace
-  shape(g, [-r * 0.62, 0, -r * 0.5, 0, 5, cy + 6, -9, cy + 6], PAL.wood2, { seed, amp: 2, w: 4 });
-  shape(g, [r * 0.62, 0, r * 0.5, 0, 9, cy + 6, -5, cy + 6], PAL.wood2, { seed: seed + 1, amp: 2, w: 4 });
-  line(g, -r * 0.5, -r * 0.45, r * 0.5, -r * 0.45, 4, PAL.wood2, seed + 2);
-  // rim: two passes that do not quite close, like a hand drawn circle
+  const hx = 5, hy = cy + 4; // hub sits a little off the rim's centre
+  // legs: uneven, one with a prop beam, a brace that is not level
+  shape(g, [-r * 0.7, 0, -r * 0.52, 0, hx + 4, hy + 6, hx - 11, hy + 4], PAL.wood2, { seed, amp: 2.4, w: 4.5 });
+  shape(g, [r * 0.55, 0, r * 0.42, 0, hx + 11, hy + 8, hx - 3, hy + 6], PAL.wood2, { seed: seed + 1, amp: 2, w: 3.6 });
+  line(g, -r * 0.46, -r * 0.5, r * 0.4, -r * 0.38, 4, PAL.wood2, seed + 2);
+  line(g, r * 0.2, 0, hx + 4, hy + 30, 3, PAL.wood2, seed + 3);
+  // rim: slightly squashed, drawn in three sweeps that overlap and miss
   const rim = new Graphics();
-  const arc = (rad: number, a0: number, sweep: number, w: number, col: number, wob: number) => {
+  const sweep = (rad: number, a0: number, len: number, w: number, col: number, wob: number, sq: number) => {
     const p: number[] = [];
-    for (let i = 0; i <= 44; i++) {
-      const a = a0 + (i / 44) * sweep;
-      const k = rad + (rr() - 0.5) * wob + Math.sin(a * 3 + seed) * wob;
-      p.push(Math.cos(a) * k, cy + Math.sin(a) * k);
+    const n = Math.ceil(len * 14);
+    for (let i = 0; i <= n; i++) {
+      const a = a0 + (i / n) * len;
+      const k = rad + (rr() - 0.5) * wob + Math.sin(a * 3 + seed) * wob * 1.4 + Math.sin(a * 1.3) * 2;
+      p.push(Math.cos(a) * k * sq, cy + Math.sin(a) * k);
     }
     rim.poly(p, false).stroke({ width: w, color: col, cap: 'round', join: 'round' });
   };
-  arc(r, 0.4, Math.PI * 2 + 0.25, 8, INK, 1.6);
-  arc(r, 0.46, Math.PI * 2 + 0.1, 3.5, PAL.mustard, 1.2);
+  sweep(r, 0.3, 2.3, 8, INK, 1.8, 0.97);
+  sweep(r + 1, 2.4, 2.1, 7, INK, 1.5, 0.97);
+  sweep(r - 1, 4.4, 2.1, 8.5, INK, 2.1, 0.97);
+  sweep(r, 0.5, 2.0, 3.2, PAL.mustard, 1.2, 0.97);
+  sweep(r, 2.7, 2.6, 3.8, PAL.mustard, 1.2, 0.97);
+  sweep(r - 1, 5.0, 1.6, 3, PAL.mustard, 1.2, 0.97);
   g.addChild(rim);
-  const nsp = 10;
-  for (let i = 0; i < nsp; i++) {
-    const a = (i / nsp) * Math.PI * 2 + 0.2;
-    line(g, 0, cy, Math.cos(a) * r, cy + Math.sin(a) * r, 2.6, INK, seed + i);
-  }
-  const cols = [PAL.red, PAL.mustard, PAL.red, PAL.teal, PAL.cream, PAL.red, PAL.mustard];
-  for (let i = 0; i < nsp; i++) {
-    const a = (i / nsp) * Math.PI * 2 + 0.2;
-    const px = Math.cos(a) * r, py = cy + Math.sin(a) * r;
-    const sw = (rr() - 0.5) * 0.35;
+  // spokes: unevenly spaced, a couple doubled up, one missing
+  const angs: number[] = [];
+  let a0 = 0.15;
+  for (let i = 0; i < 11; i++) { angs.push(a0); a0 += (Math.PI * 2 / 11) * (0.55 + rr() * 0.9); if (a0 > Math.PI * 2 + 0.15) break; }
+  angs.forEach((a, i) => {
+    if (i === 4) return;
+    line(g, hx, hy, Math.cos(a) * r * 0.97, cy + Math.sin(a) * r, 1.8 + rr() * 1.6, INK, seed + i);
+  });
+  const cols = [PAL.red, PAL.mustard, PAL.teal, PAL.cream, PAL.red, PAL.navy, PAL.mustard];
+  angs.forEach((a, i) => {
+    if (i % 4 === 3 && i > 5) return; // a car was taken off for repairs
+    const px = Math.cos(a) * r * 0.97, py = cy + Math.sin(a) * r;
     const gc = new Container();
-    // hanger lines to the pivot, then a small gondola with a striped roof
-    line(gc, 0, 0, -13, 24, 2.4, INK, seed + 20 + i);
-    line(gc, 0, 0, 13, 24, 2.4, INK, seed + 40 + i);
-    shape(gc, [-17, 22, 17, 22, 14, 50, -14, 50], cols[(i * 3) % 7], { seed: seed + 60 + i, amp: 1.6, w: 3.2 });
-    shape(gc, [-20, 22, 0, 12, 20, 22], PAL.cream2, { seed: seed + 80 + i, amp: 1.2, w: 3 });
+    const w2 = 12 + rr() * 8, h2 = 22 + rr() * 12;
+    line(gc, 0, 0, -w2 * 0.7, 24, 2 + rr(), INK, seed + 20 + i);
+    line(gc, 0, 0, w2 * 0.8, 22 + rr() * 5, 2 + rr(), INK, seed + 40 + i);
+    shape(gc, [-w2, 22, w2, 22 + rr() * 3, w2 - 3, 22 + h2, -w2 + 2, 22 + h2 + rr() * 4], cols[(i * 5 + 2) % 7], { seed: seed + 60 + i, amp: 1.6, w: 2.6 + rr() * 1.4 });
+    if (rr() > 0.35) shape(gc, [-w2 - 4, 22, 0, 10 + rr() * 6, w2 + 4, 22], rr() > 0.5 ? PAL.cream2 : PAL.mustard, { seed: seed + 80 + i, amp: 1.2, w: 2.8 });
     gc.position.set(px, py);
-    gc.rotation = sw;
+    gc.rotation = (rr() - 0.5) * 0.7;
     g.addChild(gc);
-  }
-  shape(g, ellipsePts(0, cy, 16, 16, 14), PAL.brass, { seed: seed + 99, amp: 1.2, w: 4.5, light: 0xffffff });
+  });
+  shape(g, ellipsePts(hx, hy, 15, 13, 14), PAL.brass, { seed: seed + 99, amp: 1.6, w: 4.5, light: 0xffffff });
   g.position.set(x, 0);
+  g.rotation = -0.012;
   c.addChild(g);
 }
 
@@ -201,6 +256,8 @@ export function buildFairground(): Container {
   });
 
   ferris(c, -190, 135, 300);
+  person(c, { x: 176, y: 4, h: 62, w: 16, col: PAL.mustard, hat: 2, flip: -1 }, 2900);
+  person(c, { x: -20, y: 2, h: 56, w: 15, col: PAL.cream2, hat: 1, kind: 'arm' }, 2910);
   tent(c, 285, 250, 280, PAL.teal, PAL.teal, 500);
   tent(c, -48, 170, 190, PAL.red, PAL.red, 600);
 
@@ -217,9 +274,8 @@ export function buildFairground(): Container {
   for (let i = 0; i < 44; i++) {
     const x = -740 + r() * 1480, y = 30 + r() * 300;
     if (Math.abs(x) < 140 + y * 0.45) continue;
-    line(gr, x, y, x - 8, y - 22, 3, PAL.grass2, i);
-    line(gr, x, y, x + 2, y - 28, 3, PAL.grass2, i + 100);
-    line(gr, x, y, x + 10, y - 20, 3, PAL.grass2, i + 200);
+    const nb = 1 + Math.floor(r() * 4);
+    for (let q = 0; q < nb; q++) { const lh = 10 + r() * 26; line(gr, x + q * 3, y, x + (r() - 0.5) * 24, y - lh, 2 + r() * 2.2, r() > 0.25 ? PAL.grass2 : PAL.dirt2, i * 7 + q); }
   }
   c.addChild(gr);
 
@@ -237,14 +293,16 @@ export function buildFairground(): Container {
 
   // props
   hay(c, -420, 60, 1, 1000);
+  person(c, { x: 425, y: 60, h: 66, w: 16, col: PAL.red, hat: 3 }, 2920);
   hay(c, 440, 70, 1.15, 1010);
   crate(c, -330, 52, 1, 1020);
   crate(c, 345, 40, 0.8, 1030);
 
   // picket fence along the front
-  for (let x = -760; x <= 760; x += 46) {
-    if (Math.abs(x) < 70) continue;
-    shape(c, [x - 13, 372, x - 13, 318, x, 304, x + 13, 318, x + 13, 372], PAL.cream, { seed: 3000 + x, amp: 1.6, w: 4, shade: 0x8a6a3a });
+  for (let x = -760; x <= 760; x += 40 + r() * 14) {
+    if (Math.abs(x) < 70 || r() < 0.07) continue;
+    const hh = 300 + r() * 14, lw = 10 + r() * 6, lean = (r() - 0.5) * 7;
+    shape(c, [x - lw, 372, x - lw + lean, hh + 14, x + lean, hh, x + lw + lean, hh + 14 + r() * 4, x + lw, 372], r() < 0.15 ? PAL.cream2 : PAL.cream, { seed: 3000 + Math.floor(x), amp: 1.6, w: 3 + r() * 2, shade: 0x8a6a3a });
   }
   shape(c, rectPts(-760, 326, 690, 12), PAL.cream2, { seed: 3101, amp: 1.2, w: 3.5 });
   shape(c, rectPts(70, 326, 690, 12), PAL.cream2, { seed: 3102, amp: 1.2, w: 3.5 });

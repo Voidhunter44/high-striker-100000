@@ -3,7 +3,7 @@ import { Mic, makeContext, unlock } from './mic';
 import { Sound } from './sound';
 import { MAX_FLOORS, altOf, biomeAt, floorsOf, skyAt } from './biomes';
 import { WORLD_H, buildWorld, label, INK, yOfAlt } from './world';
-import { PAL, title } from './fairground';
+import { PAL, plain } from './fairground';
 import { shape } from './art';
 
 const VW = 720, VH = 1280; // logical portrait stage, scaled to any screen
@@ -103,8 +103,8 @@ async function boot() {
   sub.position.set(VW / 2, 200);
   const biomeTxt = label('', 34, 0xfff3d6, INK, 7);
   biomeTxt.position.set(VW / 2, 250);
-  const prompt = title('', 64, PAL.red, 'Rye', INK, 0, 560);
-  const small = title('', 26, PAL.navy, 'Bowlby One', INK, 0, 520);
+  const prompt = plain('', 64, PAL.red, 'Rye', 560);
+  const small = plain('', 26, PAL.navy, 'Rye', 520);
   const plate = new Container();
   let plateKey = '';
   const PLATE_Y = 1120;

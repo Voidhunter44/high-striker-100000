@@ -1,7 +1,7 @@
 import { Container } from 'pixi.js';
 import { BIOMES, altOf } from './biomes';
 import { INK, rng, shape, ellipsePts } from './art';
-import { PAL, buildFairground, buildSign, buildTower, title } from './fairground';
+import { PAL, buildFairground, buildSign, buildTower, plain, title } from './fairground';
 import { banner, buildSky } from './sky';
 
 export { INK };
@@ -9,7 +9,7 @@ export const WORLD_H = 9000; // pixels from the ground to the bell
 export const yOfAlt = (a: number) => -a * WORLD_H;
 
 export function label(txt: string, size: number, fill = 0xfff3d6, stroke = INK, sw = 8) {
-  return title(txt, size, fill, 'Bowlby One', stroke, sw);
+  return plain(txt, size, fill, 'Rye', 0, stroke, sw);
 }
 
 export function buildWorld(): Container {
