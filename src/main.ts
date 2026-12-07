@@ -1,7 +1,7 @@
 import { Application, Container, Culler, Graphics, Texture, TilingSprite, Rectangle } from 'pixi.js';
 import { Mic, makeContext, unlock } from './mic';
 import { Sound } from './sound';
-import { MAX_FLOORS, altOf, biomeAt, floorsOf, skyAt } from './biomes';
+import { BIOMES, MAX_FLOORS, altOf, biomeAt, floorsOf, skyAt } from './biomes';
 import { WORLD_H, buildWorld, label, INK, yOfAlt } from './world';
 import { PAL, plain } from './fairground';
 import { shape } from './art';
@@ -142,6 +142,7 @@ async function boot() {
   let state: State = 'start';
   let ctx: AudioContext | null = null;
   let snd: Sound | null = null;
+  let lastBi = -1;
   const mic = new Mic();
   let micOk = false;
   let held = false; // pointer / space fallback
@@ -312,9 +313,14 @@ async function boot() {
       const target = Math.min(MAX_FLOORS, Math.max(0, floorsOf(Math.min(1, effort)) - 1));
       floors = Math.max(floors, target);
       altNow += (altOf(floors) - altNow) * Math.min(1, dt * 7);
+      snd?.climb(altNow, true);
+      const bi = BIOMES.indexOf(biomeAt(floors));
+      if (bi !== lastBi) { if (bi > lastBi && lastBi >= 0) snd?.chime(bi); lastBi = bi; }
       if (quietT > 0.35 || chargeT > 3.2) { state = 'hang'; hangT = 0; }
     }
 
+    if (state !== 'charge') snd?.climb(0, false);
+    if (state === 'ready') lastBi = -1;
     if (state === 'hang') {
       hangT += dt;
       altNow += (altOf(floors) - altNow) * Math.min(1, dt * 7);

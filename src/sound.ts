@@ -74,4 +74,61 @@ export class Sound {
   tick() {
     this.tone(1500, this.ctx.currentTime, 0.05, 0.08, 'square');
   }
+
+  private climbO: OscillatorNode | null = null;
+  private climbO2: OscillatorNode | null = null;
+  private climbG: GainNode | null = null;
+
+  /** a wobbly sideshow-whistle that follows the puck up the tower */
+  climb(alt: number, on: boolean) {
+    const t = this.ctx.currentTime;
+    if (on && !this.climbO) {
+      const g = this.ctx.createGain();
+      g.gain.value = 0.0001;
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 2400;
+      const o = this.ctx.createOscillator();
+      const o2 = this.ctx.createOscillator();
+      o.type = 'triangle';
+      o2.type = 'sine';
+      const lfo = this.ctx.createOscillator();
+      const lg = this.ctx.createGain();
+      lfo.frequency.value = 5.3;
+      lg.gain.value = 14;
+      lfo.connect(lg);
+      lg.connect(o.detune);
+      lg.connect(o2.detune);
+      lfo.start();
+      o.connect(lp);
+      o2.connect(lp);
+      lp.connect(g).connect(this.ctx.destination);
+      o.start();
+      o2.start();
+      this.climbO = o; this.climbO2 = o2; this.climbG = g;
+    }
+    if (!this.climbO || !this.climbG) return;
+    if (on) {
+      const f = 180 * Math.pow(2, alt * 5);
+      this.climbO.frequency.setTargetAtTime(f, t, 0.05);
+      this.climbO2!.frequency.setTargetAtTime(f * 1.5, t, 0.05);
+      // thins out toward the vacuum
+      this.climbG.gain.setTargetAtTime(0.09 * (1 - alt * 0.7), t, 0.04);
+    } else {
+      this.climbG.gain.setTargetAtTime(0.0001, t, 0.06);
+      const o = this.climbO, o2 = this.climbO2!;
+      this.climbO = this.climbO2 = null;
+      this.climbG = null;
+      o.stop(t + 0.4);
+      o2.stop(t + 0.4);
+    }
+  }
+
+  /** small tin ding when the puck crosses into a new biome */
+  chime(i: number) {
+    const t = this.ctx.currentTime;
+    const f = 523 * Math.pow(2, [0, 2, 4, 7, 9, 12, 14, 16][i % 8] / 12);
+    this.tone(f, t, 0.9, 0.12, 'triangle');
+    this.tone(f * 2.76, t, 0.35, 0.04, 'sine');
+  }
 }
