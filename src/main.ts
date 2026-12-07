@@ -233,6 +233,9 @@ async function boot() {
     wroot.scale.set(sw);
     wroot.x = W / 2;
     wroot.y = W / VW < H / Hv ? (H - VH * sw) / 2 + VH * 0.66 * sw : H * (0.66 + 0.16 * t);
+    // keep the masthead on screen when a wide window pushes the scene down
+    const sg = (world as unknown as { sign?: Container }).sign;
+    if (sg) sg.y = Math.max(-790, (78 - wroot.y) / sw);
     // the prompt plate rides low on tall windows and moves up into the sky on wide ones
     plate.y = (H * (1 - 0.2 - 0.4 * t) - root.y) / s;
     best.y = (H - 30 * s - root.y) / s;

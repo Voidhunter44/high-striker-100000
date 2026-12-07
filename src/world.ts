@@ -21,6 +21,7 @@ export function buildWorld(): Container {
   w.addChild(buildTower(TOP, marks));
   const sign = buildSign();
   sign.position.set(0, -790);
+  (w as unknown as { sign: Container }).sign = sign;
   w.addChild(sign);
 
   w.addChild(buildSky(yOfAlt, altOf));
