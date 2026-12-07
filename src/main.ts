@@ -3,12 +3,17 @@ import { Mic, makeContext, unlock } from './mic';
 import { Sound } from './sound';
 import { MAX_FLOORS, altOf, biomeAt, floorsOf, skyAt } from './biomes';
 import { WORLD_H, buildWorld, label, INK, yOfAlt } from './world';
+import { PAL, title } from './fairground';
+import { shape } from './art';
 
 const VW = 720, VH = 1280; // logical portrait stage, scaled to any screen
 
 type State = 'start' | 'calib' | 'ready' | 'charge' | 'hang' | 'fall' | 'result';
 
 async function boot() {
+  try {
+    await Promise.all([document.fonts.load('48px Rye'), document.fonts.load('48px "Bowlby One"')]);
+  } catch { /* fall back to system fonts */ }
   const app = new Application();
   await app.init({
     resizeTo: window,
@@ -71,20 +76,39 @@ async function boot() {
   sub.position.set(VW / 2, 200);
   const biomeTxt = label('', 34, 0xfff3d6, INK, 7);
   biomeTxt.position.set(VW / 2, 250);
-  const prompt = label('', 64, 0xfff3d6, INK, 10);
-  prompt.position.set(VW / 2, VH * 0.5);
-  const small = label('', 34, 0xfff3d6, INK, 7);
-  small.position.set(VW / 2, VH * 0.5 + 100);
+  const prompt = title('', 64, PAL.red, 'Rye', INK, 0, 560);
+  const small = title('', 26, PAL.navy, 'Bowlby One', INK, 0, 520);
+  const plate = new Container();
+  let plateKey = '';
+  const PLATE_Y = 1120;
+  function layoutPlate() {
+    const key = prompt.text + '|' + small.text + '|' + prompt.style.fontSize;
+    if (key === plateKey) return;
+    plateKey = key;
+    plate.removeChildren().forEach((c) => c.destroy({ children: true }));
+    if (!prompt.text) return;
+    const ph = prompt.height, sh = small.text ? small.height : 0;
+    const h = ph + sh + (sh ? 56 : 40);
+    const w = Math.max(360, Math.min(640, Math.max(prompt.width, small.width) + 96));
+    const top = -h / 2;
+    // ticket with notched sides
+    const n = 14;
+    const pts = [-w / 2, top, w / 2, top, w / 2, -n + top + h / 2 - 8];
+    pts.push(w / 2 - n, top + h / 2, w / 2, top + h / 2 + 8, w / 2, top + h, -w / 2, top + h, -w / 2, top + h / 2 + 8, -w / 2 + n, top + h / 2, -w / 2, top + h / 2 - 8);
+    shape(plate, pts, PAL.cream, { seed: 321, amp: 2.4, w: 6, shade: 0x8a6a3a, light: 0xffffff });
+    shape(plate, [-w / 2 + 14, top + 12, w / 2 - 14, top + 12, w / 2 - 14, top + h - 12, -w / 2 + 14, top + h - 12], PAL.cream, { seed: 322, amp: 1.2, w: 2.2, off: 0 });
+    prompt.position.set(0, top + 22 + ph / 2);
+    small.position.set(0, top + 22 + ph + 14 + sh / 2);
+    plate.addChild(prompt, small);
+  }
+  plate.position.set(VW / 2, PLATE_Y);
   const best = label('', 30, 0xf6d23a, INK, 6);
-  best.position.set(VW / 2, VH - 60);
-  const panel = new Graphics();
-  panel.roundRect(40, VH * 0.5 - 90, VW - 80, 250, 28).fill({ color: 0x1b0f14, alpha: 0.72 });
-  panel.stroke({ width: 6, color: INK });
+  best.position.set(VW / 2, VH - 36);
   const meterBack = new Graphics();
-  meterBack.roundRect(30, VH - 160, VW - 60, 36, 18).fill(0x3a2620);
+  meterBack.roundRect(30, VH - 110, VW - 60, 36, 18).fill(0x3a2620);
   meterBack.stroke({ width: 5, color: INK });
   const meter = new Graphics();
-  hud.addChild(panel, counter, sub, biomeTxt, prompt, small, best, meterBack, meter);
+  hud.addChild(counter, sub, biomeTxt, plate, best, meterBack, meter);
 
   // ---- state ----
   let state: State = 'start';
@@ -100,7 +124,7 @@ async function boot() {
   const CAL = [
     { say: 'WHISPER', secs: 1.8 },
     { say: 'TALK', secs: 1.8 },
-    { say: 'SCREAM!', secs: 2.2 },
+    { say: 'SCREAM', secs: 2.2 },
   ];
 
   let bestFloors = Number(localStorage.getItem('hs-best') || 0);
@@ -121,7 +145,7 @@ async function boot() {
     state = 'ready';
     effort = tAbove = quietT = chargeT = 0;
     floors = 0; altNow = 0; fallT = 0; whooshed = false;
-    setText(micOk ? 'SCREAM!' : 'HOLD TO SCREAM', micOk ? 'louder = higher. longer = higher.' : 'mic is off: hold tap or space');
+    setText(micOk ? 'SCREAM' : 'HOLD TO SCREAM', micOk ? 'louder goes higher, and so does longer' : 'no mic, so hold a tap or the space bar');
   }
 
   async function begin() {
@@ -131,10 +155,10 @@ async function boot() {
       await mic.start(ctx);
       micOk = true;
       state = 'calib'; calibStep = 0; calibT = 0; calibPeak = -90;
-      setText(CAL[0].say, 'get ready');
+      setText(CAL[0].say, 'step 1 of 3');
     } catch {
       micOk = false;
-      setText('NO MIC', 'tap to play with the hold button instead');
+      setText('NO MIC', 'tap again to play by holding instead');
       state = 'start';
       small.text = 'mic blocked. tap again for hold-to-scream mode';
       // second tap goes straight to play
@@ -157,8 +181,8 @@ async function boot() {
   window.addEventListener('keyup', (e) => { if (e.code === 'Space') release(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx) void unlock(ctx); });
 
-  setText('HIGH STRIKER', 'tap to start. needs your microphone.');
-  prompt.style.fontSize = 76;
+  setText('TAP TO START', 'needs your microphone. you will have to scream.');
+  prompt.style.fontSize = 60;
   counter.visible = false; sub.visible = false;
 
   // ---- layout ----
@@ -211,7 +235,7 @@ async function boot() {
           hi = Math.max(calibPeaks[2], lo + 24);
           localStorage.setItem('hs-cal', JSON.stringify({ lo, hi }));
           toReady();
-        } else setText(CAL[calibStep].say, calibStep === 2 ? 'as loud as you can' : 'normal voice');
+        } else setText(CAL[calibStep].say, calibStep === 2 ? 'step 3 of 3. as loud as you can' : 'step 2 of 3. normal voice');
       }
       level = Math.max(0, Math.min(1, (mic.db + 70) / 60));
     }
@@ -243,7 +267,7 @@ async function boot() {
           bestFloors = Math.max(bestFloors, floors);
           localStorage.setItem('hs-best', String(bestFloors)); refreshBest();
           state = 'result';
-          setText('DING!', 'you rang the bell. 100,000 floors. tap to go again');
+          setText('DING', 'you rang the bell at 100,000 floors. tap to go again');
         } else {
           state = 'fall'; fallT = 0; fallFrom = altNow; snd?.fall();
         }
@@ -259,8 +283,8 @@ async function boot() {
         if (f > bestFloors) { bestFloors = f; localStorage.setItem('hs-best', String(f)); refreshBest(); }
         const b = biomeAt(f);
         state = 'result';
-        setText(`${fmt(f)}`, `${b.name}. tap to try again`);
-        prompt.style.fontSize = 110;
+        setText(`${fmt(f)}`, `${b.name.toLowerCase()}. tap to try again`);
+        prompt.style.fontSize = 84;
       }
     }
 
@@ -270,23 +294,24 @@ async function boot() {
     counter.visible = sub.visible = live && state !== 'result';
     counter.text = fmt(state === 'fall' ? floorsOf(altNow) : shownFloors);
     biomeTxt.text = '';
-    if (state !== 'result') prompt.style.fontSize = state === 'start' ? 76 : 64;
+    if (state !== 'result') prompt.style.fontSize = state === 'start' ? 60 : 56;
 
-    panel.visible = prompt.text !== '' && state !== 'charge' && state !== 'hang' && state !== 'fall';
+    layoutPlate();
+    plate.visible = prompt.text !== '' && state !== 'charge' && state !== 'hang' && state !== 'fall';
     // meter
     meter.clear();
     const showMeter = state === 'ready' || state === 'charge' || state === 'calib' || state === 'hang';
     if (showMeter) {
       const w = (VW - 80) * Math.min(1, level);
       const col = level > 0.85 ? 0xd9534f : level > 0.5 ? 0xf6d23a : 0x58b368;
-      if (w > 4) meter.roundRect(40, VH - 154, w, 24, 12).fill(col);
+      if (w > 4) meter.roundRect(40, VH - 104, w, 24, 12).fill(col);
     }
     meterBack.visible = showMeter;
 
     // camera: follow puck altitude, keep it ~62% down the screen
     camAlt += (altNow - camAlt) * Math.min(1, dt * 8);
     world.y = VH * 0.66 + camAlt * WORLD_H;
-    puck.y = yOfAlt(altNow) - 34;
+    puck.y = yOfAlt(altNow) - 34 - 160;
     puck.x = Math.sin(performance.now() / 90) * (state === 'charge' ? level * 6 : 0);
     puck.rotation += dt * (state === 'charge' ? 6 : 0.5);
     if (shake > 0) { shake -= dt; world.x = VW / 2 + (Math.random() - 0.5) * 24 * shake; } else world.x = VW / 2;

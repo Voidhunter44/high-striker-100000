@@ -1,5 +1,6 @@
 import { Container, Graphics, Text } from 'pixi.js';
 import { BIOMES, MAX_FLOORS, altOf } from './biomes';
+import { buildFairground, buildSign, buildTower, title } from './fairground';
 
 export const WORLD_H = 9000; // pixels from the ground to the bell
 export const INK = 0x2a1a14;
@@ -20,11 +21,7 @@ function rng(seed: number) {
 const outline = (g: Graphics, w = 6) => g.stroke({ width: w, color: INK, join: 'round', cap: 'round' });
 
 export function label(txt: string, size: number, fill = 0xfff3d6, stroke = INK, sw = 8) {
-  const t = new Text({
-    text: txt,
-    style: { fontFamily: 'Impact, "Arial Black", sans-serif', fontSize: size, fill, stroke: { color: stroke, width: sw, join: 'round' }, align: 'center', letterSpacing: 2 },
-  });
-  t.anchor.set(0.5);
+  const t = title(txt, size, fill, 'Bowlby One', stroke, sw);
   return t;
 }
 
@@ -194,56 +191,14 @@ export function buildWorld(): Container {
   const w = new Container();
   const R = rng(1234);
 
-  // ---- the tower itself: a striped pole with decade markers ----
-  const tw = new Graphics();
+  // ---- fairground at ground level, then the tower ----
+  w.addChild(buildFairground());
   const TOP = yOfAlt(1);
-  const segH = 90;
-  for (let y = 0; y > TOP; y -= segH) {
-    tw.rect(-20, y - segH, 40, segH).fill(Math.round(-y / segH) % 2 ? 0xd9534f : 0xfff3d6);
-  }
-  tw.rect(-20, TOP, 40, -TOP);
-  outline(tw, 6);
-  tw.rect(-70, -26, 140, 26).fill(0x7c4e32);
-  outline(tw, 6);
-  w.addChild(tw);
-
-  // tick marks at 10, 100, 1k, 10k, 100k floors
-  [1, 10, 100, 1000, 10000, 100000].forEach((f) => {
-    const y = yOfAlt(altOf(f));
-    const g = new Graphics();
-    g.rect(-40, y - 4, 80, 8).fill(0xf6d23a);
-    outline(g, 4);
-    w.addChild(g);
-    const t = label(f.toLocaleString('en-US'), 34, 0xfff3d6, INK, 6);
-    t.anchor.set(0, 0.5);
-    t.position.set(52, y);
-    w.addChild(t);
-  });
-
-  // ---- fairground ----
-  w.addChild(tent(-260, 220, 190, 0xd9534f, 0xf1c27d));
-  w.addChild(tent(250, 260, 230, 0x3566c9, 0xe8d2a6));
-  w.addChild(wheel(-90 - 200, 130));
-  const ground = new Graphics();
-  ground.rect(-1000, 0, 2000, 1200).fill(0x6f9a4a);
-  outline(ground, 7);
-  ground.rect(-1000, 0, 2000, 18).fill(0x86b35a);
-  w.addChildAt(ground, 0);
-  // bunting
-  const bunt = new Graphics();
-  bunt.moveTo(-340, -260).quadraticCurveTo(0, -150, 340, -260).stroke({ width: 4, color: INK });
-  for (let i = 0; i <= 14; i++) {
-    const t = i / 14;
-    const x = -340 + 680 * t;
-    const y = -260 + 4 * t * (1 - t) * 110;
-    bunt.poly([x - 14, y, x + 14, y, x, y + 34]).fill([0xd9534f, 0xf6d23a, 0x3566c9, 0xfff3d6][i % 4]);
-    outline(bunt, 3);
-  }
-  w.addChild(bunt);
-  const sign = label('HIGH STRIKER', 64, 0xf6d23a, INK, 10);
-  sign.position.set(0, 90);
+  const marks = [10, 100, 1000, 10000].map((f) => ({ y: yOfAlt(altOf(f)), text: f.toLocaleString('en-US') }));
+  w.addChild(buildTower(TOP, marks));
+  const sign = buildSign();
+  sign.position.set(0, -430);
   w.addChild(sign);
-  for (let i = 0; i < 14; i++) w.addChild(balloon(-330 + R() * 660, yOfAlt(0.02 + R() * 0.25), [0xd9534f, 0xf6d23a, 0x3566c9, 0x58b368][i % 4]));
 
   // ---- rooftop row ----
   for (let i = 0; i < 4; i++) w.addChild(waterTower(i % 2 ? 230 + R() * 60 : -280 - R() * 60, yOfAlt(0.31 + i * 0.045)));
