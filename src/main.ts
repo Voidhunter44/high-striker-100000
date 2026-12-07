@@ -353,6 +353,20 @@ async function boot() {
     if (counter.text !== ct) counter.text = ct;
     if (state !== 'result') setSize(state === 'start' ? 60 : 56);
 
+    // painted ribbons slide out of the way of the big counter and the mic meter
+    {
+      const cb = counter.getBounds(), sb = sub.getBounds(), mb = meterBack.getBounds();
+      const bands: [number, number][] = [];
+      if (counter.visible) bands.push([cb.y - 30, Math.max(cb.y + cb.height, sb.y + sb.height) + 30]);
+      if (meterBack.visible) bands.push([mb.y - 26, mb.y + mb.height + 26]);
+      for (const ch of world.children) {
+        if (ch.label !== 'banner') continue;
+        const gy = ch.getGlobalPosition().y;
+        let d = 99;
+        for (const [t, bt] of bands) d = Math.min(d, gy < t ? t - gy : gy > bt ? gy - bt : 0);
+        ch.alpha = Math.max(0, Math.min(1, (d - 4) / 10));
+      }
+    }
     layoutPlate();
     plate.visible = prompt.text !== '' && state !== 'charge' && state !== 'hang' && state !== 'fall';
     // meter

@@ -31,6 +31,7 @@ export function buildWorld(): Container {
     if (b.from === 0) return;
     const bn = banner(b.name);
     bn.position.set(0, yOfAlt(altOf(b.from)));
+    bn.label = 'banner';
     w.addChild(bn);
   });
 
