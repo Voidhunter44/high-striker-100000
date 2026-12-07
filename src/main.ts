@@ -384,7 +384,7 @@ async function boot() {
 
   // test hooks (used by automated checks, harmless in production)
   (window as unknown as { __hs: unknown }).__hs = {
-    get state() { return state; }, get floors() { return floors; }, get micOk() { return micOk; }, get level() { return level; },
+    get state() { return state; }, get floors() { return floors; }, get micOk() { return micOk; }, get level() { return level; }, get step() { return calibStep; },
     app, world, hud, bg,
     count() { let n = 0, g = 0, m = 0; const w = (c: Container) => { n++; if (c instanceof Graphics) g++; if (c.mask) m++; c.children.forEach((k) => w(k as Container)); }; w(app.stage); return { n, g, m }; },
   };
