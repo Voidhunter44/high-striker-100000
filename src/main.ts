@@ -1,0 +1,312 @@
+import { Application, Container, Graphics, Texture, TilingSprite } from 'pixi.js';
+import { Mic, makeContext, unlock } from './mic';
+import { Sound } from './sound';
+import { MAX_FLOORS, altOf, biomeAt, floorsOf, skyAt } from './biomes';
+import { WORLD_H, buildWorld, label, INK, yOfAlt } from './world';
+
+const VW = 720, VH = 1280; // logical portrait stage, scaled to any screen
+
+type State = 'start' | 'calib' | 'ready' | 'charge' | 'hang' | 'fall' | 'result';
+
+async function boot() {
+  const app = new Application();
+  await app.init({
+    resizeTo: window,
+    background: 0x1b0f14,
+    antialias: true,
+    resolution: Math.min(window.devicePixelRatio || 1, 2),
+    autoDensity: true,
+    preference: 'webgl',
+  });
+  document.getElementById('app')!.appendChild(app.canvas);
+
+  // ---- layers ----
+  const bg = new Graphics();
+  const stars = new Container();
+  const root = new Container(); // logical 720x1280 space, centred and scaled
+  const world = buildWorld();
+  const hud = new Container();
+  app.stage.addChild(bg, stars, root);
+  root.addChild(world, hud);
+  world.x = VW / 2;
+
+  // stars (screen-space, fade in with altitude)
+  const starG = new Graphics();
+  let sr = 99;
+  const rnd = () => ((sr = (sr * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 160; i++) starG.circle(rnd() * 1600 - 440, rnd() * 2400 - 560, 1 + rnd() * 3).fill(0xfff3d6);
+  stars.addChild(starG);
+  stars.alpha = 0;
+
+  // grain: noise tile over everything so flat colour reads painted
+  const nc = document.createElement('canvas');
+  nc.width = nc.height = 192;
+  const nx = nc.getContext('2d')!;
+  const img = nx.createImageData(192, 192);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = 90 + Math.random() * 120;
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+    img.data[i + 3] = 255;
+  }
+  nx.putImageData(img, 0, 0);
+  const grain = new TilingSprite({ texture: Texture.from(nc), width: 10, height: 10 });
+  grain.alpha = 0.09;
+  grain.blendMode = 'multiply';
+  app.stage.addChild(grain);
+
+  // ---- puck ----
+  const puck = new Container();
+  const pg = new Graphics();
+  pg.circle(0, 0, 34).fill(0xf6d23a);
+  pg.stroke({ width: 7, color: INK });
+  pg.circle(0, 0, 20).stroke({ width: 4, color: INK });
+  pg.circle(-10, -12, 7).fill({ color: 0xffffff, alpha: 0.6 });
+  puck.addChild(pg);
+  world.addChild(puck);
+
+  // ---- HUD ----
+  const counter = label('0', 120, 0xfff3d6, INK, 14);
+  counter.position.set(VW / 2, 120);
+  const sub = label('FLOORS', 36, 0xf6d23a, INK, 8);
+  sub.position.set(VW / 2, 200);
+  const biomeTxt = label('', 34, 0xfff3d6, INK, 7);
+  biomeTxt.position.set(VW / 2, 250);
+  const prompt = label('', 64, 0xfff3d6, INK, 10);
+  prompt.position.set(VW / 2, VH * 0.5);
+  const small = label('', 34, 0xfff3d6, INK, 7);
+  small.position.set(VW / 2, VH * 0.5 + 100);
+  const best = label('', 30, 0xf6d23a, INK, 6);
+  best.position.set(VW / 2, VH - 60);
+  const panel = new Graphics();
+  panel.roundRect(40, VH * 0.5 - 90, VW - 80, 250, 28).fill({ color: 0x1b0f14, alpha: 0.72 });
+  panel.stroke({ width: 6, color: INK });
+  const meterBack = new Graphics();
+  meterBack.roundRect(30, VH - 160, VW - 60, 36, 18).fill(0x3a2620);
+  meterBack.stroke({ width: 5, color: INK });
+  const meter = new Graphics();
+  hud.addChild(panel, counter, sub, biomeTxt, prompt, small, best, meterBack, meter);
+
+  // ---- state ----
+  let state: State = 'start';
+  let ctx: AudioContext | null = null;
+  let snd: Sound | null = null;
+  const mic = new Mic();
+  let micOk = false;
+  let held = false; // pointer / space fallback
+
+  let lo = -60, hi = -20; // calibration: whisper-ish floor, scream ceiling (dB)
+  let calibStep = 0, calibT = 0, calibPeak = -90;
+  const calibPeaks: number[] = [];
+  const CAL = [
+    { say: 'WHISPER', secs: 1.8 },
+    { say: 'TALK', secs: 1.8 },
+    { say: 'SCREAM!', secs: 2.2 },
+  ];
+
+  let bestFloors = Number(localStorage.getItem('hs-best') || 0);
+  const refreshBest = () => { best.text = bestFloors ? `BEST: ${bestFloors.toLocaleString('en-US')} FLOORS` : ''; };
+  refreshBest();
+
+  let effort = 0, tAbove = 0, quietT = 0, chargeT = 0;
+  let floors = 0, shownFloors = 0, altNow = 0, camAlt = 0, hangT = 0, fallT = 0, fallFrom = 0;
+  let level = 0; // 0..1 normalized current loudness
+  let whooshed = false, shake = 0;
+
+  const norm = (db: number) => Math.max(0, Math.min(1.15, (db - lo) / (hi - lo)));
+  const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
+
+  function setText(p: string, s = '') { prompt.text = p; small.text = s; }
+
+  function toReady() {
+    state = 'ready';
+    effort = tAbove = quietT = chargeT = 0;
+    floors = 0; altNow = 0; fallT = 0; whooshed = false;
+    setText(micOk ? 'SCREAM!' : 'HOLD TO SCREAM', micOk ? 'louder = higher. longer = higher.' : 'mic is off: hold tap or space');
+  }
+
+  async function begin() {
+    if (!ctx) { ctx = makeContext(); snd = new Sound(ctx); }
+    await unlock(ctx);
+    try {
+      await mic.start(ctx);
+      micOk = true;
+      state = 'calib'; calibStep = 0; calibT = 0; calibPeak = -90;
+      setText(CAL[0].say, 'get ready');
+    } catch {
+      micOk = false;
+      setText('NO MIC', 'tap to play with the hold button instead');
+      state = 'start';
+      small.text = 'mic blocked. tap again for hold-to-scream mode';
+      // second tap goes straight to play
+      (begin as unknown as { noMic?: boolean }).noMic = true;
+    }
+  }
+
+  function press() {
+    held = true;
+    if (state === 'start') {
+      if ((begin as unknown as { noMic?: boolean }).noMic) { if (!ctx) { ctx = makeContext(); snd = new Sound(ctx); } void unlock(ctx!); toReady(); }
+      else void begin();
+    } else if (state === 'result') toReady();
+  }
+  const release = () => { held = false; };
+  window.addEventListener('pointerdown', press);
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
+  window.addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); if (!held) press(); held = true; } });
+  window.addEventListener('keyup', (e) => { if (e.code === 'Space') release(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx) void unlock(ctx); });
+
+  setText('HIGH STRIKER', 'tap to start. needs your microphone.');
+  prompt.style.fontSize = 76;
+  counter.visible = false; sub.visible = false;
+
+  // ---- layout ----
+  function layout() {
+    const s = Math.min(app.screen.width / VW, app.screen.height / VH);
+    root.scale.set(s);
+    root.position.set((app.screen.width - VW * s) / 2, (app.screen.height - VH * s) / 2);
+    grain.width = app.screen.width;
+    grain.height = app.screen.height;
+  }
+  app.renderer.on('resize', layout);
+  layout();
+
+  function drawBg(alt: number) {
+    const { top, bottom } = skyAt(alt);
+    bg.clear();
+    const W = app.screen.width, H = app.screen.height, N = 14;
+    for (let i = 0; i < N; i++) {
+      const t = i / (N - 1);
+      const r1 = (top >> 16) & 255, g1 = (top >> 8) & 255, b1 = top & 255;
+      const r2 = (bottom >> 16) & 255, g2 = (bottom >> 8) & 255, b2 = bottom & 255;
+      const c = ((r1 + (r2 - r1) * t) << 16) | ((g1 + (g2 - g1) * t) << 8) | (b1 + (b2 - b1) * t) | 0;
+      bg.rect(0, (H / N) * i, W, H / N + 1).fill(c);
+    }
+    stars.alpha = Math.max(0, Math.min(1, (alt - 0.78) / 0.12));
+  }
+
+  // ---- main loop ----
+  let last = performance.now();
+  app.ticker.add(() => {
+    const now = performance.now();
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+
+    // input level
+    if (micOk && mic.ready) level = norm(mic.sample());
+    else if (state !== 'start') level = held ? Math.min(1, level + dt / 1.6) : Math.max(0, level - dt * 3);
+    else level = 0;
+    if (micOk && !mic.ready && state !== 'start') { micOk = false; }
+
+    if (state === 'calib') {
+      // raw dB capture during calibration (norm isn't set yet)
+      calibT += dt;
+      calibPeak = Math.max(calibPeak, mic.db);
+      if (calibT >= CAL[calibStep].secs) {
+        calibPeaks.push(calibPeak);
+        calibStep++; calibT = 0; calibPeak = -90;
+        if (calibStep >= CAL.length) {
+          lo = Math.min(calibPeaks[0] + 3, calibPeaks[1] - 4);
+          hi = Math.max(calibPeaks[2], lo + 24);
+          localStorage.setItem('hs-cal', JSON.stringify({ lo, hi }));
+          toReady();
+        } else setText(CAL[calibStep].say, calibStep === 2 ? 'as loud as you can' : 'normal voice');
+      }
+      level = Math.max(0, Math.min(1, (mic.db + 70) / 60));
+    }
+
+    if (state === 'ready' && level > 0.22) {
+      state = 'charge'; chargeT = 0; tAbove = 0; quietT = 0; effort = 0;
+      setText('', '');
+      snd?.whoosh(3.2, 0.9); whooshed = true;
+    }
+
+    if (state === 'charge') {
+      chargeT += dt;
+      if (level > 0.18) { tAbove += dt; quietT = 0; } else quietT += dt;
+      const sustain = Math.min(1, tAbove / 1.8);
+      const e = Math.min(1.1, level * 0.72 + level * sustain * 0.28 + (level > 1 ? (level - 1) * 0.4 : 0));
+      effort = Math.max(effort, e);
+      const target = Math.min(MAX_FLOORS, Math.max(0, floorsOf(Math.min(1, effort)) - 1));
+      floors = Math.max(floors, target);
+      altNow += (altOf(floors) - altNow) * Math.min(1, dt * 7);
+      if (quietT > 0.35 || chargeT > 3.2) { state = 'hang'; hangT = 0; }
+    }
+
+    if (state === 'hang') {
+      hangT += dt;
+      altNow += (altOf(floors) - altNow) * Math.min(1, dt * 7);
+      if (hangT > 0.7) {
+        if (floors >= MAX_FLOORS - 1) {
+          floors = MAX_FLOORS; snd?.bell(7); shake = 1.4;
+          bestFloors = Math.max(bestFloors, floors);
+          localStorage.setItem('hs-best', String(bestFloors)); refreshBest();
+          state = 'result';
+          setText('DING!', 'you rang the bell. 100,000 floors. tap to go again');
+        } else {
+          state = 'fall'; fallT = 0; fallFrom = altNow; snd?.fall();
+        }
+      }
+    }
+
+    if (state === 'fall') {
+      fallT += dt;
+      const k = Math.min(1, fallT / 1.1);
+      altNow = fallFrom * (1 - k * k);
+      if (k >= 1) {
+        const f = Math.floor(floors);
+        if (f > bestFloors) { bestFloors = f; localStorage.setItem('hs-best', String(f)); refreshBest(); }
+        const b = biomeAt(f);
+        state = 'result';
+        setText(`${fmt(f)}`, `${b.name}. tap to try again`);
+        prompt.style.fontSize = 110;
+      }
+    }
+
+    // counter
+    shownFloors += (floors - shownFloors) * Math.min(1, dt * 12);
+    const live = state === 'charge' || state === 'hang' || state === 'fall' || state === 'result';
+    counter.visible = sub.visible = live && state !== 'result';
+    counter.text = fmt(state === 'fall' ? floorsOf(altNow) : shownFloors);
+    biomeTxt.text = '';
+    if (state !== 'result') prompt.style.fontSize = state === 'start' ? 76 : 64;
+
+    panel.visible = prompt.text !== '' && state !== 'charge' && state !== 'hang' && state !== 'fall';
+    // meter
+    meter.clear();
+    const showMeter = state === 'ready' || state === 'charge' || state === 'calib' || state === 'hang';
+    if (showMeter) {
+      const w = (VW - 80) * Math.min(1, level);
+      const col = level > 0.85 ? 0xd9534f : level > 0.5 ? 0xf6d23a : 0x58b368;
+      if (w > 4) meter.roundRect(40, VH - 154, w, 24, 12).fill(col);
+    }
+    meterBack.visible = showMeter;
+
+    // camera: follow puck altitude, keep it ~62% down the screen
+    camAlt += (altNow - camAlt) * Math.min(1, dt * 8);
+    world.y = VH * 0.66 + camAlt * WORLD_H;
+    puck.y = yOfAlt(altNow) - 34;
+    puck.x = Math.sin(performance.now() / 90) * (state === 'charge' ? level * 6 : 0);
+    puck.rotation += dt * (state === 'charge' ? 6 : 0.5);
+    if (shake > 0) { shake -= dt; world.x = VW / 2 + (Math.random() - 0.5) * 24 * shake; } else world.x = VW / 2;
+    void whooshed;
+
+    drawBg(camAlt);
+    // hide world scenery that we are far from? Pixi culls off-screen by default render cost is small.
+  });
+
+  // ?demo=<floors> jumps straight to a mid-flight state (used for screenshots)
+  const demo = Number(new URLSearchParams(location.search).get('demo'));
+  if (demo > 0) {
+    state = 'hang'; hangT = -999; floors = demo; shownFloors = demo; altNow = camAlt = altOf(demo);
+    setText('', ''); micOk = false;
+  }
+
+  // test hooks (used by automated checks, harmless in production)
+  (window as unknown as { __hs: unknown }).__hs = {
+    get state() { return state; }, get floors() { return floors; }, get micOk() { return micOk; }, get level() { return level; },
+  };
+}
+
+boot();
