@@ -13,7 +13,8 @@ export function makeContext(): AudioContext {
  *  after the tab is backgrounded. Call from a tap and on visibilitychange. */
 export async function unlock(ctx: AudioContext) {
   if (ctx.state !== 'running') {
-    try { await ctx.resume(); } catch { /* retried on the next gesture */ }
+    // resume() can hang forever with no output device; never let it block the start
+    try { await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 700))]); } catch { /* retried on the next gesture */ }
   }
   // iOS quirk: a silent one-sample buffer played inside the gesture wakes output
   try {
