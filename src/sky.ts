@@ -155,6 +155,36 @@ function washing(c: Container, x: number, y: number, seed: number) {
   place(c, g, x, y, 1, -0.04);
 }
 
+/** a sun drawn with a crayon: lopsided disc, rays of different lengths */
+function sun(c: Container, x: number, y: number, s: number, seed: number) {
+  const g = new Container();
+  const r = rng(seed);
+  for (let i = 0; i < 13; i++) {
+    const a = (i / 13) * Math.PI * 2 + (r() - 0.5) * 0.2, d0 = 58 + r() * 6, d1 = d0 + 16 + r() * 34;
+    pen(g, [Math.cos(a) * d0, Math.sin(a) * d0, Math.cos(a) * d1, Math.sin(a) * d1], 3.2, seed + i, 0xb8452f, { over: 0 });
+  }
+  const disc = blob(0, 0, 52, 50, seed, 13);
+  wash(g, disc, 0xf6d23a, seed + 1, 5);
+  loop(g, disc, 3.4, seed + 2, 0xb8452f);
+  pen(g, [-14, -4, -12, -2], 4, seed + 3); pen(g, [12, -5, 14, -3], 4, seed + 4);
+  pen(g, [-14, 14, 0, 20, 16, 12], 3, seed + 5);
+  place(c, g, x, y, s);
+}
+
+function ringPlanet(c: Container, x: number, y: number, s: number, seed: number) {
+  const g = new Container();
+  const body = blob(0, 0, 70, 68, seed, 14);
+  wash(g, body, 0xc9703a, seed + 1, 6);
+  loop(g, body, 3.4, seed + 2, PALE);
+  for (let i = 0; i < 3; i++) pen(g, [-62 + i * 6, -26 + i * 24, -10, -34 + i * 24 + (i % 2) * 6, 56 - i * 8, -22 + i * 24], 3, seed + 3 + i, 0x8a3f1f);
+  const ring: number[] = [];
+  for (let k = 0; k <= 22; k++) { const a = (k / 22) * Math.PI * 2; ring.push(Math.cos(a) * 130, Math.sin(a) * 28 - 0); }
+  pen(g, ring.slice(0, 40), 3.4, seed + 9, PALE);
+  pen(g, ring.slice(28), 3.4, seed + 10, PALE);
+  g.rotation = -0.3;
+  place(c, g, x, y, s);
+}
+
 function hotAirBalloon(c: Container, x: number, y: number, s: number, seed: number) {
   const g = new Container();
   const env = blob(0, -66, 54 + (seed % 3) * 4, 74, seed, 14);
@@ -180,8 +210,9 @@ function kite(c: Container, x: number, y: number, s: number, seed: number) {
 
 function pig(c: Container, x: number, y: number, s: number, dir: number, seed: number) {
   const g = new Container();
-  const body = blob(0, 0, 54, 36, seed, 13);
-  inked(g, body, 0xf0a6a0, seed, 3.4);
+  const pk = seed % 2 ? 0xf0a6a0 : 0xe8b98f;
+  const body = blob(0, 0, 54 - (seed % 2) * 8, 36 + (seed % 2) * 6, seed, 13);
+  inked(g, body, pk, seed, 3.4);
   inked(g, blob(58, -6, 22, 20, seed + 1, 10), 0xf0a6a0, seed + 1, 3.2);
   inked(g, blob(78, -2, 9, 8, seed + 2, 8), 0xe08882, seed + 2, 2.4, INK, 1.5);
   pen(g, [76, -4, 77, -2], 3, seed + 3); pen(g, [82, -3, 82, -1], 3, seed + 4);
@@ -469,6 +500,7 @@ export function buildSky(yOf: (alt: number) => number, altOf: (floors: number) =
   const c = new Container();
   const Y = (f: number) => yOf(altOf(f));
 
+  sun(c, -250, Y(160) - 220, 1.2, 77);
   // rooftop row: 30 .. 300. Crowded in one corner, empty in the other.
   waterTower(c, -270, Y(48), 1.05, 101);
   signPost(c, 215, Y(36), 1, 'YOU ARE HERE', 330);
@@ -507,6 +539,7 @@ export function buildSky(yOf: (alt: number) => number, altOf: (floors: number) =
 
   // low orbit: 10000 .. 40000
   starfield(c, Y(100000), Y(10200), 170, 77);
+  ringPlanet(c, 130, Y(16500), 0.9, 88);
   satellite(c, -230, Y(12500), 0.9, 0.5, 500);
   ufo(c, 190, Y(14200), 1, 480);
   rocket(c, -200, Y(19000), 0.85, 0.7, 490);
