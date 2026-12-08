@@ -1,16 +1,16 @@
 import { Application, Container, Culler, Graphics, Rectangle } from 'pixi.js';
 import { Mic, makeContext, unlock } from './mic.js';
 import { Sound } from './sound.js';
-import { BIOMES, MAX_FLOORS, altOf, biomeAt, floorsOf, skyAt } from './biomes.js';
-import { WORLD_H, buildWorld, label, INK, yOfAlt } from './world.js';
-import { PAL, plain } from './fairground.js';
-import { shape, rng } from './art.js';
+import { BIOMES, MAX_FLOORS, altOf, biomeAt, floorsOf } from './biomes.js';
+import { WORLD_H, buildWorld, yOfAlt } from './world.js';
 import { dailyBeaten, dailyMark, rankOf, setDailyBeaten, shareCard, touchStreak } from './meta.js';
-import { loop, pen, wash } from './sketch.js';
 import { buildCameos } from './cameos.js';
 import { VH, VW } from './stage.js';
 import { BoardView, hits as hitC } from './board-view.js';
 import { buildBoardButton, buildShareButton } from './buttons.js';
+import { Hud } from './hud.js';
+import { buildPennant } from './pennant.js';
+import { drawBackdrop } from './backdrop.js';
 import { buildPuck } from './puck.js';
 import { addPaperGrain, buildStars } from './grain.js';
 import { submit } from './board.js';
@@ -37,11 +37,9 @@ async function boot() {
     const stars = new Container();
     const root = new Container(); // logical 720x1280 space, centred and scaled
     const world = buildWorld();
-    const hud = new Container();
     const wroot = new Container(); // the scene, scaled on its own so it can fill any window shape
     app.stage.addChild(bg, stars, wroot, root);
     wroot.addChild(world);
-    root.addChild(hud);
     // only draw what is on screen: mark each prop (two levels down) as cullable
     const markCull = (c, depth) => {
         c.children.forEach((k) => {
@@ -68,69 +66,17 @@ async function boot() {
     const puck = buildPuck();
     world.addChild(puck);
     // hud
-    const counter = label('0', 120, 0xfff3d6, INK, 14);
-    counter.position.set(VW / 2, 120);
-    counter.rotation = -0.022;
-    const sub = label('FLOORS', 36, 0xf6d23a, INK, 8);
-    sub.position.set(VW / 2, 200);
-    sub.rotation = 0.015;
-    const biomeTxt = label('', 34, 0xfff3d6, INK, 7);
-    biomeTxt.position.set(VW / 2, 250);
-    const prompt = plain('', 64, PAL.red, 'Rye', 560);
-    const small = plain('', 26, PAL.navy, 'Rye', 520);
-    const plate = new Container();
-    let plateKey = '';
-    const PLATE_Y = 1120;
-    function layoutPlate() {
-        const key = prompt.text + '|' + small.text + '|' + prompt.style.fontSize;
-        if (key === plateKey)
-            return;
-        plateKey = key;
-        plate.removeChildren().forEach((c) => { if (c !== prompt && c !== small)
-            c.destroy({ children: true }); });
-        if (!prompt.text)
-            return;
-        const ph = prompt.height, sh = small.text ? small.height : 0;
-        const h = ph + sh + (sh ? 56 : 40);
-        const w = Math.max(360, Math.min(640, Math.max(prompt.width, small.width) + 96));
-        const top = -h / 2;
-        // ticket with notched sides
-        const n = 14;
-        const pts = [-w / 2, top, w / 2, top, w / 2, -n + top + h / 2 - 8];
-        pts.push(w / 2 - n, top + h / 2, w / 2, top + h / 2 + 8, w / 2, top + h, -w / 2, top + h, -w / 2, top + h / 2 + 8, -w / 2 + n, top + h / 2, -w / 2, top + h / 2 - 8);
-        shape(plate, pts, PAL.cream, { seed: 321, amp: 2.4, w: 6, shade: 0x8a6a3a, light: 0xffffff });
-        shape(plate, [-w / 2 + 14, top + 12, w / 2 - 14, top + 12, w / 2 - 14, top + h - 12, -w / 2 + 14, top + h - 12], PAL.cream, { seed: 322, amp: 1.2, w: 2.2, off: 0 });
-        prompt.position.set(0, top + 22 + ph / 2);
-        small.position.set(0, top + 22 + ph + 14 + sh / 2);
-        plate.addChild(prompt, small);
-    }
-    plate.position.set(VW / 2, PLATE_Y);
-    const best = label('', 25, 0xf6d23a, INK, 6);
-    best.position.set(VW / 2, VH - 36);
+    const hud = new Hud();
+    root.addChild(hud.view);
+    const { counter, sub, biomeTxt, prompt, small, plate, best, meterBack } = hud;
+    const setText = (big, little = '') => hud.setText(big, little);
+    const setSize = (n) => hud.setSize(n);
     const shareBtn = buildShareButton();
     const boardBtn = buildBoardButton();
     const boardOverlay = new BoardView();
-    const meterBack = new Container();
-    {
-        // a hand-cut wooden trough for the loudness meter: uneven stain, nailed down
-        const mp = [30, VH - 112, VW / 2, VH - 109, VW - 31, VH - 113, VW - 28, VH - 92, VW - 32, VH - 73, VW / 2 + 40, VH - 76, 33, VH - 72, 27, VH - 92];
-        shape(meterBack, mp, 0x3a2620, { seed: 41, amp: 3.4, w: 6, shade: 0x201210, light: 0x6a4a3a, off: 2 });
-        const r41 = rng(43);
-        const d = new Graphics();
-        for (const nx of [46 + r41() * 8, VW - 52 + r41() * 8]) {
-            d.circle(nx, VH - 92 + (r41() - 0.5) * 6, 3).fill(0x180c0a);
-            d.circle(nx - 0.8, VH - 92.8, 3).stroke({ width: 1.1, color: 0x6a4a3a });
-        }
-        // a couple of grain streaks along the trough
-        for (let i = 0; i < 6; i++) {
-            const x0 = 60 + r41() * (VW - 140), y0 = VH - 108 + r41() * 30;
-            d.moveTo(x0, y0).lineTo(x0 + 30 + r41() * 60, y0 + (r41() - 0.5) * 5);
-        }
-        d.stroke({ width: 1.4, color: 0x201210, alpha: 0.8, cap: 'round' });
-        meterBack.addChild(d);
-    }
-    const meter = new Graphics();
-    hud.addChild(counter, sub, biomeTxt, plate, best, shareBtn, boardBtn, meterBack, meter, boardOverlay.view);
+    hud.view.addChild(shareBtn, boardBtn);
+    hud.addMeter();
+    hud.view.addChild(boardOverlay.view);
     // state
     let state = 'start';
     let ctx = null;
@@ -160,21 +106,8 @@ async function boot() {
     const cameos = buildCameos();
     cameos.forEach((cm) => world.addChild(cm.node));
     // personal best: a little pennant planted on the pole
-    const flag = new Container();
-    {
-        const fl = new Container();
-        pen(fl, [0, 0, 1, -50, -1, -100], 4, 91);
-        const pn = [2, -100, 70, -88, 56, -76, 72, -62, 2, -56];
-        wash(fl, pn, PAL.red, 92, 3);
-        loop(fl, pn, 3, 93);
-        const t = plain('BEST', 22, 0xfff3d6, 'Rye', 0, INK, 5);
-        t.position.set(32, -78);
-        t.rotation = 0.06;
-        fl.addChild(t);
-        fl.position.set(26, 0);
-        flag.addChild(fl);
-        world.addChild(flag);
-    }
+    const flag = buildPennant();
+    world.addChild(flag);
     refreshBest();
     let effort = 0, tAbove = 0, quietT = 0, chargeT = 0;
     let floors = 0, shownFloors = 0, altNow = 0, camAlt = 0, hangT = 0, fallT = 0, fallFrom = 0;
@@ -182,9 +115,6 @@ async function boot() {
     let whooshed = false, shake = 0, lastResult = 0;
     const norm = (db) => Math.max(0, Math.min(1.15, (db - lo) / (hi - lo)));
     const fmt = (n) => Math.round(n).toLocaleString('en-US');
-    function setSize(n) { if (prompt.style.fontSize !== n)
-        prompt.style.fontSize = n; }
-    function setText(p, s = '') { prompt.text = p; small.text = s; }
     function toReady() {
         state = 'ready';
         effort = tAbove = quietT = chargeT = 0;
@@ -332,25 +262,6 @@ async function boot() {
     }
     app.renderer.on('resize', layout);
     layout();
-    function drawBg(alt) {
-        const { top, bottom } = skyAt(alt);
-        bg.clear();
-        const W = app.screen.width, H = app.screen.height, N = 7;
-        const r1 = (top >> 16) & 255, g1 = (top >> 8) & 255, b1 = top & 255;
-        const r2 = (bottom >> 16) & 255, g2 = (bottom >> 8) & 255, b2 = bottom & 255;
-        // stepped bands with soft hand-cut edges, like a graded print run
-        for (let i = 0; i < N; i++) {
-            const t = i / (N - 1);
-            const c = ((r1 + (r2 - r1) * t) << 16) | ((g1 + (g2 - g1) * t) << 8) | (b1 + (b2 - b1) * t) | 0;
-            const y0 = (H / N) * i;
-            const pts = [0, i === 0 ? -40 : y0];
-            for (let x = 0; x <= W + 40; x += 40)
-                pts.push(x, (i === 0 ? -40 : y0) + Math.sin(x * 0.013 + i * 2.1) * (5.5 + ((i * 2.3) % 6)) + Math.sin(x * (0.031 + i * 0.005) + i) * 4);
-            pts.push(W + 40, H + 10, 0, H + 10);
-            bg.poly(pts).fill(c);
-        }
-        stars.alpha = Math.max(0, Math.min(1, (alt - 0.78) / 0.12));
-    }
     // loop
     let last = performance.now();
     app.ticker.add(() => {
@@ -482,43 +393,15 @@ async function boot() {
             counter.text = ct;
         if (state !== 'result')
             setSize(state === 'start' ? 60 : 56);
-        // painted ribbons slide out of the way of the big counter and the mic meter
-        {
-            const cb = counter.getBounds(), sb = sub.getBounds(), mb = meterBack.getBounds();
-            const bands = [];
-            if (counter.visible)
-                bands.push([cb.y - 30, Math.max(cb.y + cb.height, sb.y + sb.height) + 30]);
-            if (meterBack.visible)
-                bands.push([mb.y - 26, mb.y + mb.height + 26]);
-            for (const ch of world.children) {
-                if (ch.label !== 'banner')
-                    continue;
-                const gy = ch.getGlobalPosition().y;
-                let d = 99;
-                for (const [t, bt] of bands)
-                    d = Math.min(d, gy < t ? t - gy : gy > bt ? gy - bt : 0);
-                ch.alpha = Math.max(0, Math.min(1, (d - 4) / 10));
-            }
-        }
+        hud.clearBanners(world);
         shareBtn.visible = state === 'result';
         plate.pivot.y = state === 'ready' ? 56 : 0; // lift the plate clear of the meter
         shareBtn.position.set(VW / 2, plate.y + 188);
         boardBtn.visible = (state === 'result' || state === 'start') && !boardOverlay.visible;
         boardBtn.position.set(VW / 2, plate.y + (state === 'result' ? 252 : 162));
-        layoutPlate();
+        hud.layoutPlate();
         plate.visible = prompt.text !== '' && state !== 'charge' && state !== 'hang' && state !== 'fall';
-        // meter
-        meter.clear();
-        const showMeter = state === 'ready' || state === 'charge' || state === 'hang';
-        if (showMeter) {
-            const w = (VW - 80) * Math.min(1, level);
-            const col = level > 0.85 ? 0xd9534f : level > 0.5 ? 0xf6d23a : 0x58b368;
-            if (w > 4) {
-                const x1 = 40 + w;
-                meter.poly([40, VH - 103, x1 * 0.5 + 20, VH - 105, x1, VH - 102, x1 + 2, VH - 92, x1 - 1, VH - 82, x1 * 0.5 + 18, VH - 80, 41, VH - 81, 38, VH - 92]).fill(col);
-            }
-        }
-        meterBack.visible = showMeter;
+        hud.drawMeter(level, state === 'ready' || state === 'charge' || state === 'hang');
         // camera: follow puck altitude, keep it ~62% down the screen
         camAlt += (altNow - camAlt) * Math.min(1, dt * 8);
         world.y = camAlt * WORLD_H;
@@ -532,7 +415,7 @@ async function boot() {
         else
             world.x = 0;
         void whooshed;
-        drawBg(camAlt);
+        drawBackdrop(bg, stars, camAlt, app.screen.width, app.screen.height);
         // hide world scenery that we are far from? Pixi culls off-screen by default render cost is small.
     });
     // ?demo=<floors> jumps straight to a mid-flight state (used for screenshots)
@@ -549,7 +432,7 @@ async function boot() {
     // test hooks (used by automated checks, harmless in production)
     window.__hs = {
         get state() { return state; }, get floors() { return floors; }, get micOk() { return micOk; }, get level() { return level; }, get step() { return 0; }, get ambient() { return ambient; }, micInfo: () => ({ tracks: mic.trackStates(), ctx: ctx ? ctx.state : lastCtx ? lastCtx.state : 'none', released: micReleased }),
-        app, world, hud, bg, share: () => shareCard(98765, rankOf(98765), 3),
+        app, world, hud: hud.view, bg, share: () => shareCard(98765, rankOf(98765), 3),
         count() { let n = 0, g = 0, m = 0; const w = (c) => { n++; if (c instanceof Graphics)
             g++; if (c.mask)
             m++; c.children.forEach((k) => w(k)); }; w(app.stage); return { n, g, m }; },
