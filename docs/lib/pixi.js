@@ -296,8 +296,212 @@ var init_Extensions = __esm({
        * @see {@link Object.getOwnPropertyDescriptors} For details on property copying
        */
       mixin(Target, ...sources2) {
-        for (const source3 of sources2) {
-          Object.defineProperties(Target.prototype, Object.getOwnPropertyDescriptors(source3));
+        for (const source2 of sources2) {
+          Object.defineProperties(Target.prototype, Object.getOwnPropertyDescriptors(source2));
+        }
+      }
+    };
+  }
+});
+
+// stub:stub-1
+var require_stub_1 = __commonJS({
+  "stub:stub-1"() {
+  }
+});
+
+// node_modules/pixi.js/lib/maths/point/ObservablePoint.mjs
+var ObservablePoint;
+var init_ObservablePoint = __esm({
+  "node_modules/pixi.js/lib/maths/point/ObservablePoint.mjs"() {
+    "use strict";
+    ObservablePoint = class _ObservablePoint {
+      /**
+       * Creates a new `ObservablePoint`
+       * @param observer - Observer to pass to listen for change events.
+       * @param {number} [x=0] - position of the point on the x axis
+       * @param {number} [y=0] - position of the point on the y axis
+       */
+      constructor(observer, x2, y2) {
+        this._x = x2 || 0;
+        this._y = y2 || 0;
+        this._observer = observer;
+      }
+      /**
+       * Creates a clone of this point.
+       * @example
+       * ```ts
+       * // Basic cloning
+       * const point = new ObservablePoint(observer, 100, 200);
+       * const copy = point.clone();
+       *
+       * // Clone with new observer
+       * const newObserver = {
+       *     _onUpdate: (p) => console.log(`Clone updated: (${p.x}, ${p.y})`)
+       * };
+       * const watched = point.clone(newObserver);
+       *
+       * // Verify independence
+       * watched.set(300, 400); // Only triggers new observer
+       * ```
+       * @param observer - Optional observer to pass to the new observable point
+       * @returns A copy of this observable point
+       * @see {@link ObservablePoint.copyFrom} For copying into existing point
+       * @see {@link Observer} For observer interface details
+       */
+      clone(observer) {
+        return new _ObservablePoint(observer ?? this._observer, this._x, this._y);
+      }
+      /**
+       * Sets the point to a new x and y position.
+       *
+       * If y is omitted, both x and y will be set to x.
+       * @example
+       * ```ts
+       * // Basic position setting
+       * const point = new ObservablePoint(observer);
+       * point.set(100, 200);
+       *
+       * // Set both x and y to same value
+       * point.set(50); // x=50, y=50
+       * ```
+       * @param x - Position on the x axis
+       * @param y - Position on the y axis, defaults to x
+       * @returns The point instance itself
+       * @see {@link ObservablePoint.copyFrom} For copying from another point
+       * @see {@link ObservablePoint.equals} For comparing positions
+       */
+      set(x2 = 0, y2 = x2) {
+        if (this._x !== x2 || this._y !== y2) {
+          this._x = x2;
+          this._y = y2;
+          this._observer._onUpdate(this);
+        }
+        return this;
+      }
+      /**
+       * Copies x and y from the given point into this point.
+       * @example
+       * ```ts
+       * // Basic copying
+       * const source = new ObservablePoint(observer, 100, 200);
+       * const target = new ObservablePoint();
+       * target.copyFrom(source);
+       *
+       * // Copy and chain operations
+       * const point = new ObservablePoint()
+       *     .copyFrom(source)
+       *     .set(x + 50, y + 50);
+       *
+       * // Copy from any PointData
+       * const data = { x: 10, y: 20 };
+       * point.copyFrom(data);
+       * ```
+       * @param p - The point to copy from
+       * @returns The point instance itself
+       * @see {@link ObservablePoint.copyTo} For copying to another point
+       * @see {@link ObservablePoint.clone} For creating new point copy
+       */
+      copyFrom(p2) {
+        if (this._x !== p2.x || this._y !== p2.y) {
+          this._x = p2.x;
+          this._y = p2.y;
+          this._observer._onUpdate(this);
+        }
+        return this;
+      }
+      /**
+       * Copies this point's x and y into the given point.
+       * @example
+       * ```ts
+       * // Basic copying
+       * const source = new ObservablePoint(100, 200);
+       * const target = new ObservablePoint();
+       * source.copyTo(target);
+       * ```
+       * @param p - The point to copy to. Can be any type that is or extends `PointLike`
+       * @returns The point (`p`) with values updated
+       * @see {@link ObservablePoint.copyFrom} For copying from another point
+       * @see {@link ObservablePoint.clone} For creating new point copy
+       */
+      copyTo(p2) {
+        p2.set(this._x, this._y);
+        return p2;
+      }
+      /**
+       * Checks if another point is equal to this point.
+       *
+       * Compares x and y values using strict equality.
+       * @example
+       * ```ts
+       * // Basic equality check
+       * const p1 = new ObservablePoint(100, 200);
+       * const p2 = new ObservablePoint(100, 200);
+       * console.log(p1.equals(p2)); // true
+       *
+       * // Compare with PointData
+       * const data = { x: 100, y: 200 };
+       * console.log(p1.equals(data)); // true
+       *
+       * // Check different points
+       * const p3 = new ObservablePoint(200, 300);
+       * console.log(p1.equals(p3)); // false
+       * ```
+       * @param p - The point to check
+       * @returns `true` if both `x` and `y` are equal
+       * @see {@link ObservablePoint.copyFrom} For making points equal
+       * @see {@link PointData} For point data interface
+       */
+      equals(p2) {
+        return p2.x === this._x && p2.y === this._y;
+      }
+      toString() {
+        return `[pixi.js/math:ObservablePoint x=${this._x} y=${this._y} scope=${this._observer}]`;
+      }
+      /**
+       * Position of the observable point on the x axis.
+       * Triggers observer callback when value changes.
+       * @example
+       * ```ts
+       * // Basic x position
+       * const point = new ObservablePoint(observer);
+       * point.x = 100; // Triggers observer
+       *
+       * // Use in calculations
+       * const width = rightPoint.x - leftPoint.x;
+       * ```
+       * @default 0
+       */
+      get x() {
+        return this._x;
+      }
+      set x(value) {
+        if (this._x !== value) {
+          this._x = value;
+          this._observer._onUpdate(this);
+        }
+      }
+      /**
+       * Position of the observable point on the y axis.
+       * Triggers observer callback when value changes.
+       * @example
+       * ```ts
+       * // Basic y position
+       * const point = new ObservablePoint(observer);
+       * point.y = 200; // Triggers observer
+       *
+       * // Use in calculations
+       * const height = bottomPoint.y - topPoint.y;
+       * ```
+       * @default 0
+       */
+      get y() {
+        return this._y;
+      }
+      set y(value) {
+        if (this._y !== value) {
+          this._y = value;
+          this._observer._onUpdate(this);
         }
       }
     };
@@ -472,6 +676,3673 @@ var init_eventemitter3 = __esm({
   "node_modules/eventemitter3/index.mjs"() {
     import_index = __toESM(require_eventemitter3(), 1);
     eventemitter3_default = import_index.default;
+  }
+});
+
+// node_modules/pixi.js/lib/maths/misc/const.mjs
+var PI_2, RAD_TO_DEG, DEG_TO_RAD;
+var init_const = __esm({
+  "node_modules/pixi.js/lib/maths/misc/const.mjs"() {
+    "use strict";
+    PI_2 = Math.PI * 2;
+    RAD_TO_DEG = 180 / Math.PI;
+    DEG_TO_RAD = Math.PI / 180;
+  }
+});
+
+// node_modules/pixi.js/lib/maths/point/Point.mjs
+var Point, tempPoint;
+var init_Point = __esm({
+  "node_modules/pixi.js/lib/maths/point/Point.mjs"() {
+    "use strict";
+    Point = class _Point {
+      /**
+       * Creates a new `Point`
+       * @param {number} [x=0] - position of the point on the x axis
+       * @param {number} [y=0] - position of the point on the y axis
+       */
+      constructor(x2 = 0, y2 = 0) {
+        this.x = 0;
+        this.y = 0;
+        this.x = x2;
+        this.y = y2;
+      }
+      /**
+       * Creates a clone of this point, which is a new instance with the same `x` and `y` values.
+       * @example
+       * ```ts
+       * // Basic point cloning
+       * const original = new Point(100, 200);
+       * const copy = original.clone();
+       *
+       * // Clone and modify
+       * const modified = original.clone();
+       * modified.set(300, 400);
+       *
+       * // Verify independence
+       * console.log(original); // Point(100, 200)
+       * console.log(modified); // Point(300, 400)
+       * ```
+       * @remarks
+       * - Creates new Point instance
+       * - Deep copies x and y values
+       * - Independent from original
+       * - Useful for preserving values
+       * @returns A clone of this point
+       * @see {@link Point.copyFrom} For copying into existing point
+       * @see {@link Point.copyTo} For copying to existing point
+       */
+      clone() {
+        return new _Point(this.x, this.y);
+      }
+      /**
+       * Copies x and y from the given point into this point.
+       * @example
+       * ```ts
+       * // Basic copying
+       * const source = new Point(100, 200);
+       * const target = new Point();
+       * target.copyFrom(source);
+       *
+       * // Copy and chain operations
+       * const point = new Point()
+       *     .copyFrom(source)
+       *     .set(x + 50, y + 50);
+       *
+       * // Copy from any PointData
+       * const data = { x: 10, y: 20 };
+       * point.copyFrom(data);
+       * ```
+       * @param p - The point to copy from
+       * @returns The point instance itself
+       * @see {@link Point.copyTo} For copying to another point
+       * @see {@link Point.clone} For creating new point copy
+       */
+      copyFrom(p2) {
+        this.set(p2.x, p2.y);
+        return this;
+      }
+      /**
+       * Copies this point's x and y into the given point.
+       * @example
+       * ```ts
+       * // Basic copying
+       * const source = new Point(100, 200);
+       * const target = new Point();
+       * source.copyTo(target);
+       * ```
+       * @param p - The point to copy to. Can be any type that is or extends `PointLike`
+       * @returns The point (`p`) with values updated
+       * @see {@link Point.copyFrom} For copying from another point
+       * @see {@link Point.clone} For creating new point copy
+       */
+      copyTo(p2) {
+        p2.set(this.x, this.y);
+        return p2;
+      }
+      /**
+       * Checks if another point is equal to this point.
+       *
+       * Compares x and y values using strict equality.
+       * @example
+       * ```ts
+       * // Basic equality check
+       * const p1 = new Point(100, 200);
+       * const p2 = new Point(100, 200);
+       * console.log(p1.equals(p2)); // true
+       *
+       * // Compare with PointData
+       * const data = { x: 100, y: 200 };
+       * console.log(p1.equals(data)); // true
+       *
+       * // Check different points
+       * const p3 = new Point(200, 300);
+       * console.log(p1.equals(p3)); // false
+       * ```
+       * @param p - The point to check
+       * @returns `true` if both `x` and `y` are equal
+       * @see {@link Point.copyFrom} For making points equal
+       * @see {@link PointData} For point data interface
+       */
+      equals(p2) {
+        return p2.x === this.x && p2.y === this.y;
+      }
+      /**
+       * Sets the point to a new x and y position.
+       *
+       * If y is omitted, both x and y will be set to x.
+       * @example
+       * ```ts
+       * // Basic position setting
+       * const point = new Point();
+       * point.set(100, 200);
+       *
+       * // Set both x and y to same value
+       * point.set(50); // x=50, y=50
+       *
+       * // Chain with other operations
+       * point
+       *     .set(10, 20)
+       *     .copyTo(otherPoint);
+       * ```
+       * @param x - Position on the x axis
+       * @param y - Position on the y axis, defaults to x
+       * @returns The point instance itself
+       * @see {@link Point.copyFrom} For copying from another point
+       * @see {@link Point.equals} For comparing positions
+       */
+      set(x2 = 0, y2 = x2) {
+        this.x = x2;
+        this.y = y2;
+        return this;
+      }
+      toString() {
+        return `[pixi.js/math:Point x=${this.x} y=${this.y}]`;
+      }
+      /**
+       * A static Point object with `x` and `y` values of `0`.
+       *
+       * This shared instance is reset to zero values when accessed.
+       *
+       * > [!IMPORTANT] This point is shared and temporary. Do not store references to it.
+       * @example
+       * ```ts
+       * // Use for temporary calculations
+       * const tempPoint = Point.shared;
+       * tempPoint.set(100, 200);
+       * matrix.apply(tempPoint);
+       *
+       * // Will be reset to (0,0) on next access
+       * const fresh = Point.shared; // x=0, y=0
+       * ```
+       * @readonly
+       * @returns A fresh zeroed point for temporary use
+       * @see {@link Point.constructor} For creating new points
+       * @see {@link PointData} For basic point interface
+       */
+      static get shared() {
+        tempPoint.x = 0;
+        tempPoint.y = 0;
+        return tempPoint;
+      }
+    };
+    tempPoint = new Point();
+  }
+});
+
+// node_modules/pixi.js/lib/maths/matrix/Matrix.mjs
+var Matrix, tempMatrix, identityMatrix;
+var init_Matrix = __esm({
+  "node_modules/pixi.js/lib/maths/matrix/Matrix.mjs"() {
+    init_const();
+    init_Point();
+    Matrix = class _Matrix {
+      /**
+       * @param a - x scale
+       * @param b - y skew
+       * @param c - x skew
+       * @param d - y scale
+       * @param tx - x translation
+       * @param ty - y translation
+       */
+      constructor(a = 1, b = 0, c2 = 0, d = 1, tx = 0, ty = 0) {
+        this.array = null;
+        this.a = a;
+        this.b = b;
+        this.c = c2;
+        this.d = d;
+        this.tx = tx;
+        this.ty = ty;
+      }
+      /**
+       * Creates a Matrix object based on the given array.
+       * Populates matrix components from a flat array in column-major order.
+       *
+       * > [!NOTE] Array mapping order:
+       * > ```
+       * > array[0] = a  (x scale)
+       * > array[1] = b  (y skew)
+       * > array[2] = tx (x translation)
+       * > array[3] = c  (x skew)
+       * > array[4] = d  (y scale)
+       * > array[5] = ty (y translation)
+       * > ```
+       * @example
+       * ```ts
+       * // Create matrix from array
+       * const matrix = new Matrix();
+       * matrix.fromArray([
+       *     2, 0,  100,  // a, b, tx
+       *     0, 2,  100   // c, d, ty
+       * ]);
+       *
+       * // Create matrix from typed array
+       * const float32Array = new Float32Array([
+       *     1, 0, 0,     // Scale x1, no skew
+       *     0, 1, 0      // No skew, scale x1
+       * ]);
+       * matrix.fromArray(float32Array);
+       * ```
+       * @param array - The array to populate the matrix from
+       * @see {@link Matrix.toArray} For converting matrix to array
+       * @see {@link Matrix.set} For setting values directly
+       */
+      fromArray(array) {
+        this.a = array[0];
+        this.b = array[1];
+        this.c = array[3];
+        this.d = array[4];
+        this.tx = array[2];
+        this.ty = array[5];
+      }
+      /**
+       * Sets the matrix properties directly.
+       * All matrix components can be set in one call.
+       * @example
+       * ```ts
+       * // Set to identity matrix
+       * matrix.set(1, 0, 0, 1, 0, 0);
+       *
+       * // Set to scale matrix
+       * matrix.set(2, 0, 0, 2, 0, 0); // Scale 2x
+       *
+       * // Set to translation matrix
+       * matrix.set(1, 0, 0, 1, 100, 50); // Move 100,50
+       * ```
+       * @param a - Scale on x axis
+       * @param b - Shear on y axis
+       * @param c - Shear on x axis
+       * @param d - Scale on y axis
+       * @param tx - Translation on x axis
+       * @param ty - Translation on y axis
+       * @returns This matrix. Good for chaining method calls.
+       * @see {@link Matrix.identity} For resetting to identity
+       * @see {@link Matrix.fromArray} For setting from array
+       */
+      set(a, b, c2, d, tx, ty) {
+        this.a = a;
+        this.b = b;
+        this.c = c2;
+        this.d = d;
+        this.tx = tx;
+        this.ty = ty;
+        return this;
+      }
+      /**
+       * Creates an array from the current Matrix object.
+       *
+       * > [!NOTE] The array format is:
+       * > ```
+       * > Non-transposed:
+       * > [a, c, tx,
+       * > b, d, ty,
+       * > 0, 0, 1]
+       * >
+       * > Transposed:
+       * > [a, b, 0,
+       * > c, d, 0,
+       * > tx,ty,1]
+       * > ```
+       * @example
+       * ```ts
+       * // Basic array conversion
+       * const matrix = new Matrix(2, 0, 0, 2, 100, 100);
+       * const array = matrix.toArray();
+       *
+       * // Using existing array
+       * const float32Array = new Float32Array(9);
+       * matrix.toArray(false, float32Array);
+       *
+       * // Get transposed array
+       * const transposed = matrix.toArray(true);
+       * ```
+       * @param transpose - Whether to transpose the matrix
+       * @param out - Optional Float32Array to store the result
+       * @returns The array containing the matrix values
+       * @see {@link Matrix.fromArray} For creating matrix from array
+       * @see {@link Matrix.array} For cached array storage
+       */
+      toArray(transpose, out2) {
+        if (!this.array) {
+          this.array = new Float32Array(9);
+        }
+        const array = out2 || this.array;
+        if (transpose) {
+          array[0] = this.a;
+          array[1] = this.b;
+          array[2] = 0;
+          array[3] = this.c;
+          array[4] = this.d;
+          array[5] = 0;
+          array[6] = this.tx;
+          array[7] = this.ty;
+          array[8] = 1;
+        } else {
+          array[0] = this.a;
+          array[1] = this.c;
+          array[2] = this.tx;
+          array[3] = this.b;
+          array[4] = this.d;
+          array[5] = this.ty;
+          array[6] = 0;
+          array[7] = 0;
+          array[8] = 1;
+        }
+        return array;
+      }
+      /**
+       * Get a new position with the current transformation applied.
+       *
+       * Can be used to go from a child's coordinate space to the world coordinate space. (e.g. rendering)
+       * @example
+       * ```ts
+       * // Basic point transformation
+       * const matrix = new Matrix().translate(100, 50).rotate(Math.PI / 4);
+       * const point = new Point(10, 20);
+       * const transformed = matrix.apply(point);
+       *
+       * // Reuse existing point
+       * const output = new Point();
+       * matrix.apply(point, output);
+       * ```
+       * @param pos - The origin point to transform
+       * @param newPos - Optional point to store the result
+       * @returns The transformed point
+       * @see {@link Matrix.applyInverse} For inverse transformation
+       * @see {@link Point} For point operations
+       */
+      apply(pos, newPos) {
+        newPos = newPos || new Point();
+        const x2 = pos.x;
+        const y2 = pos.y;
+        newPos.x = this.a * x2 + this.c * y2 + this.tx;
+        newPos.y = this.b * x2 + this.d * y2 + this.ty;
+        return newPos;
+      }
+      /**
+       * Get a new position with the inverse of the current transformation applied.
+       *
+       * Can be used to go from the world coordinate space to a child's coordinate space. (e.g. input)
+       * @example
+       * ```ts
+       * // Basic inverse transformation
+       * const matrix = new Matrix().translate(100, 50).rotate(Math.PI / 4);
+       * const worldPoint = new Point(150, 100);
+       * const localPoint = matrix.applyInverse(worldPoint);
+       *
+       * // Reuse existing point
+       * const output = new Point();
+       * matrix.applyInverse(worldPoint, output);
+       *
+       * // Convert mouse position to local space
+       * const mousePoint = new Point(mouseX, mouseY);
+       * const localMouse = matrix.applyInverse(mousePoint);
+       * ```
+       * @param pos - The origin point to inverse-transform
+       * @param newPos - Optional point to store the result
+       * @returns The inverse-transformed point
+       * @see {@link Matrix.apply} For forward transformation
+       * @see {@link Matrix.invert} For getting inverse matrix
+       */
+      applyInverse(pos, newPos) {
+        newPos = newPos || new Point();
+        const a = this.a;
+        const b = this.b;
+        const c2 = this.c;
+        const d = this.d;
+        const tx = this.tx;
+        const ty = this.ty;
+        const id = 1 / (a * d + c2 * -b);
+        const x2 = pos.x;
+        const y2 = pos.y;
+        newPos.x = d * id * x2 + -c2 * id * y2 + (ty * c2 - tx * d) * id;
+        newPos.y = a * id * y2 + -b * id * x2 + (-ty * a + tx * b) * id;
+        return newPos;
+      }
+      /**
+       * Translates the matrix on the x and y axes.
+       * Adds to the position values while preserving scale, rotation and skew.
+       * @example
+       * ```ts
+       * // Basic translation
+       * const matrix = new Matrix();
+       * matrix.translate(100, 50); // Move right 100, down 50
+       *
+       * // Chain with other transformations
+       * matrix
+       *     .scale(2, 2)
+       *     .translate(100, 0)
+       *     .rotate(Math.PI / 4);
+       * ```
+       * @param x - How much to translate on the x axis
+       * @param y - How much to translate on the y axis
+       * @returns This matrix. Good for chaining method calls.
+       * @see {@link Matrix.set} For setting position directly
+       * @see {@link Matrix.setTransform} For complete transform setup
+       */
+      translate(x2, y2) {
+        this.tx += x2;
+        this.ty += y2;
+        return this;
+      }
+      /**
+       * Applies a scale transformation to the matrix.
+       * Multiplies the scale values with existing matrix components.
+       * @example
+       * ```ts
+       * // Basic scaling
+       * const matrix = new Matrix();
+       * matrix.scale(2, 3); // Scale 2x horizontally, 3x vertically
+       *
+       * // Chain with other transformations
+       * matrix
+       *     .translate(100, 100)
+       *     .scale(2, 2)     // Scales after translation
+       *     .rotate(Math.PI / 4);
+       * ```
+       * @param x - The amount to scale horizontally
+       * @param y - The amount to scale vertically
+       * @returns This matrix. Good for chaining method calls.
+       * @see {@link Matrix.setTransform} For setting scale directly
+       * @see {@link Matrix.append} For combining transformations
+       */
+      scale(x2, y2) {
+        this.a *= x2;
+        this.d *= y2;
+        this.c *= x2;
+        this.b *= y2;
+        this.tx *= x2;
+        this.ty *= y2;
+        return this;
+      }
+      /**
+       * Applies a rotation transformation to the matrix.
+       *
+       * Rotates around the origin (0,0) by the given angle in radians.
+       * @example
+       * ```ts
+       * // Basic rotation
+       * const matrix = new Matrix();
+       * matrix.rotate(Math.PI / 4); // Rotate 45 degrees
+       *
+       * // Chain with other transformations
+       * matrix
+       *     .translate(100, 100) // Move to rotation center
+       *     .rotate(Math.PI)     // Rotate 180 degrees
+       *     .scale(2, 2);        // Scale after rotation
+       *
+       * // Common angles
+       * matrix.rotate(Math.PI / 2);  // 90 degrees
+       * matrix.rotate(Math.PI);      // 180 degrees
+       * matrix.rotate(Math.PI * 2);  // 360 degrees
+       * ```
+       * @remarks
+       * - Rotates around origin point (0,0)
+       * - Affects position if translation was set
+       * - Uses counter-clockwise rotation
+       * - Order of operations matters when chaining
+       * @param angle - The angle in radians
+       * @returns This matrix. Good for chaining method calls.
+       * @see {@link Matrix.setTransform} For setting rotation directly
+       * @see {@link Matrix.append} For combining transformations
+       */
+      rotate(angle) {
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
+        const a1 = this.a;
+        const c1 = this.c;
+        const tx1 = this.tx;
+        this.a = a1 * cos - this.b * sin;
+        this.b = a1 * sin + this.b * cos;
+        this.c = c1 * cos - this.d * sin;
+        this.d = c1 * sin + this.d * cos;
+        this.tx = tx1 * cos - this.ty * sin;
+        this.ty = tx1 * sin + this.ty * cos;
+        return this;
+      }
+      /**
+       * Appends the given Matrix to this Matrix.
+       * Combines two matrices by multiplying them together: this = this * matrix
+       * @example
+       * ```ts
+       * // Basic matrix combination
+       * const matrix = new Matrix();
+       * const other = new Matrix().translate(100, 0).rotate(Math.PI / 4);
+       * matrix.append(other);
+       * ```
+       * @remarks
+       * - Order matters: A.append(B) !== B.append(A)
+       * - Modifies current matrix
+       * - Preserves transformation order
+       * - Commonly used for combining transforms
+       * @param matrix - The matrix to append
+       * @returns This matrix. Good for chaining method calls.
+       * @see {@link Matrix.prepend} For prepending transformations
+       * @see {@link Matrix.appendFrom} For appending two external matrices
+       */
+      append(matrix) {
+        const a1 = this.a;
+        const b1 = this.b;
+        const c1 = this.c;
+        const d1 = this.d;
+        this.a = matrix.a * a1 + matrix.b * c1;
+        this.b = matrix.a * b1 + matrix.b * d1;
+        this.c = matrix.c * a1 + matrix.d * c1;
+        this.d = matrix.c * b1 + matrix.d * d1;
+        this.tx = matrix.tx * a1 + matrix.ty * c1 + this.tx;
+        this.ty = matrix.tx * b1 + matrix.ty * d1 + this.ty;
+        return this;
+      }
+      /**
+       * Appends two matrices and sets the result to this matrix.
+       * Performs matrix multiplication: this = A * B
+       * @example
+       * ```ts
+       * // Basic matrix multiplication
+       * const result = new Matrix();
+       * const matrixA = new Matrix().scale(2, 2);
+       * const matrixB = new Matrix().rotate(Math.PI / 4);
+       * result.appendFrom(matrixA, matrixB);
+       * ```
+       * @remarks
+       * - Order matters: A * B !== B * A
+       * - Creates a new transformation from two others
+       * - More efficient than append() for multiple operations
+       * - Does not modify input matrices
+       * @param a - The first matrix to multiply
+       * @param b - The second matrix to multiply
+       * @returns This matrix. Good for chaining method calls.
+       * @see {@link Matrix.append} For single matrix combination
+       * @see {@link Matrix.prepend} For reverse order multiplication
+       */
+      appendFrom(a, b) {
+        const a1 = a.a;
+        const b1 = a.b;
+        const c1 = a.c;
+        const d1 = a.d;
+        const tx = a.tx;
+        const ty = a.ty;
+        const a2 = b.a;
+        const b2 = b.b;
+        const c2 = b.c;
+        const d2 = b.d;
+        this.a = a1 * a2 + b1 * c2;
+        this.b = a1 * b2 + b1 * d2;
+        this.c = c1 * a2 + d1 * c2;
+        this.d = c1 * b2 + d1 * d2;
+        this.tx = tx * a2 + ty * c2 + b.tx;
+        this.ty = tx * b2 + ty * d2 + b.ty;
+        return this;
+      }
+      /**
+       * Sets the matrix based on all the available properties.
+       * Combines position, scale, rotation, skew and pivot in a single operation.
+       * @example
+       * ```ts
+       * // Basic transform setup
+       * const matrix = new Matrix();
+       * matrix.setTransform(
+       *     100, 100,    // position
+       *     0, 0,        // pivot
+       *     2, 2,        // scale
+       *     Math.PI / 4, // rotation (45 degrees)
+       *     0, 0         // skew
+       * );
+       * ```
+       * @remarks
+       * - Updates all matrix components at once
+       * - More efficient than separate transform calls
+       * - Uses radians for rotation and skew
+       * - Pivot affects rotation center
+       * @param x - Position on the x axis
+       * @param y - Position on the y axis
+       * @param pivotX - Pivot on the x axis
+       * @param pivotY - Pivot on the y axis
+       * @param scaleX - Scale on the x axis
+       * @param scaleY - Scale on the y axis
+       * @param rotation - Rotation in radians
+       * @param skewX - Skew on the x axis
+       * @param skewY - Skew on the y axis
+       * @returns This matrix. Good for chaining method calls.
+       * @see {@link Matrix.decompose} For extracting transform properties
+       * @see {@link TransformableObject} For transform data structure
+       */
+      setTransform(x2, y2, pivotX, pivotY, scaleX, scaleY, rotation, skewX, skewY) {
+        this.a = Math.cos(rotation + skewY) * scaleX;
+        this.b = Math.sin(rotation + skewY) * scaleX;
+        this.c = -Math.sin(rotation - skewX) * scaleY;
+        this.d = Math.cos(rotation - skewX) * scaleY;
+        this.tx = x2 - (pivotX * this.a + pivotY * this.c);
+        this.ty = y2 - (pivotX * this.b + pivotY * this.d);
+        return this;
+      }
+      /**
+       * Prepends the given Matrix to this Matrix.
+       * Combines two matrices by multiplying them together: this = matrix * this
+       * @example
+       * ```ts
+       * // Basic matrix prepend
+       * const matrix = new Matrix().scale(2, 2);
+       * const other = new Matrix().translate(100, 0);
+       * matrix.prepend(other); // Translation happens before scaling
+       * ```
+       * @remarks
+       * - Order matters: A.prepend(B) !== B.prepend(A)
+       * - Modifies current matrix
+       * - Reverses transformation order compared to append()
+       * @param matrix - The matrix to prepend
+       * @returns This matrix. Good for chaining method calls.
+       * @see {@link Matrix.append} For appending transformations
+       * @see {@link Matrix.appendFrom} For combining external matrices
+       */
+      prepend(matrix) {
+        const tx1 = this.tx;
+        if (matrix.a !== 1 || matrix.b !== 0 || matrix.c !== 0 || matrix.d !== 1) {
+          const a1 = this.a;
+          const c1 = this.c;
+          this.a = a1 * matrix.a + this.b * matrix.c;
+          this.b = a1 * matrix.b + this.b * matrix.d;
+          this.c = c1 * matrix.a + this.d * matrix.c;
+          this.d = c1 * matrix.b + this.d * matrix.d;
+        }
+        this.tx = tx1 * matrix.a + this.ty * matrix.c + matrix.tx;
+        this.ty = tx1 * matrix.b + this.ty * matrix.d + matrix.ty;
+        return this;
+      }
+      /**
+       * Decomposes the matrix into its individual transform components.
+       * Extracts position, scale, rotation and skew values from the matrix.
+       * @example
+       * ```ts
+       * // Basic decomposition
+       * const matrix = new Matrix()
+       *     .translate(100, 100)
+       *     .rotate(Math.PI / 4)
+       *     .scale(2, 2);
+       *
+       * const transform = {
+       *     position: new Point(),
+       *     scale: new Point(),
+       *     pivot: new Point(),
+       *     skew: new Point(),
+       *     rotation: 0
+       * };
+       *
+       * matrix.decompose(transform);
+       * console.log(transform.position); // Point(100, 100)
+       * console.log(transform.rotation); // ~0.785 (PI/4)
+       * console.log(transform.scale); // Point(2, 2)
+       * ```
+       * @remarks
+       * - Handles combined transformations
+       * - Accounts for pivot points
+       * - Chooses between rotation/skew based on transform type
+       * - Uses radians for rotation and skew
+       * @param transform - The transform object to store the decomposed values
+       * @returns The transform with the newly applied properties
+       * @see {@link Matrix.setTransform} For composing from components
+       * @see {@link TransformableObject} For transform structure
+       */
+      decompose(transform) {
+        const a = this.a;
+        const b = this.b;
+        const c2 = this.c;
+        const d = this.d;
+        const pivot = transform.pivot;
+        const skewX = -Math.atan2(-c2, d);
+        const skewY = Math.atan2(b, a);
+        const delta = Math.abs(skewX + skewY);
+        let scaleX = Math.sqrt(a * a + b * b);
+        if (delta < 1e-5 || Math.abs(PI_2 - delta) < 1e-5) {
+          transform.rotation = skewY;
+          transform.skew.x = transform.skew.y = 0;
+        } else if (Math.abs(Math.PI - delta) < 1e-5) {
+          transform.rotation = skewY - Math.PI;
+          transform.skew.x = transform.skew.y = 0;
+          scaleX = -scaleX;
+        } else {
+          transform.rotation = 0;
+          transform.skew.x = skewX;
+          transform.skew.y = skewY;
+        }
+        transform.scale.x = scaleX;
+        transform.scale.y = Math.sqrt(c2 * c2 + d * d);
+        transform.position.x = this.tx + (pivot.x * a + pivot.y * c2);
+        transform.position.y = this.ty + (pivot.x * b + pivot.y * d);
+        return transform;
+      }
+      /**
+       * Inverts this matrix.
+       * Creates the matrix that when multiplied with this matrix results in an identity matrix.
+       * @example
+       * ```ts
+       * // Basic matrix inversion
+       * const matrix = new Matrix()
+       *     .translate(100, 50)
+       *     .scale(2, 2);
+       *
+       * matrix.invert(); // Now transforms in opposite direction
+       *
+       * // Verify inversion
+       * const point = new Point(50, 50);
+       * const transformed = matrix.apply(point);
+       * const original = matrix.invert().apply(transformed);
+       * // original ≈ point
+       * ```
+       * @remarks
+       * - Modifies the current matrix
+       * - Useful for reversing transformations
+       * - Cannot invert matrices with zero determinant
+       * @returns This matrix. Good for chaining method calls.
+       * @see {@link Matrix.identity} For resetting to identity
+       * @see {@link Matrix.applyInverse} For inverse transformations
+       */
+      invert() {
+        const a1 = this.a;
+        const b1 = this.b;
+        const c1 = this.c;
+        const d1 = this.d;
+        const tx1 = this.tx;
+        const n = a1 * d1 - b1 * c1;
+        this.a = d1 / n;
+        this.b = -b1 / n;
+        this.c = -c1 / n;
+        this.d = a1 / n;
+        this.tx = (c1 * this.ty - d1 * tx1) / n;
+        this.ty = -(a1 * this.ty - b1 * tx1) / n;
+        return this;
+      }
+      /**
+       * Checks if this matrix is an identity matrix.
+       *
+       * An identity matrix has no transformations applied (default state).
+       * @example
+       * ```ts
+       * // Check if matrix is identity
+       * const matrix = new Matrix();
+       * console.log(matrix.isIdentity()); // true
+       *
+       * // Check after transformations
+       * matrix.translate(100, 0);
+       * console.log(matrix.isIdentity()); // false
+       *
+       * // Reset and verify
+       * matrix.identity();
+       * console.log(matrix.isIdentity()); // true
+       * ```
+       * @remarks
+       * - Verifies a = 1, d = 1 (no scale)
+       * - Verifies b = 0, c = 0 (no skew)
+       * - Verifies tx = 0, ty = 0 (no translation)
+       * @returns True if matrix has no transformations
+       * @see {@link Matrix.identity} For resetting to identity
+       * @see {@link Matrix.IDENTITY} For constant identity matrix
+       */
+      isIdentity() {
+        return this.a === 1 && this.b === 0 && this.c === 0 && this.d === 1 && this.tx === 0 && this.ty === 0;
+      }
+      /**
+       * Resets this Matrix to an identity (default) matrix.
+       * Sets all components to their default values: scale=1, no skew, no translation.
+       * @example
+       * ```ts
+       * // Reset transformed matrix
+       * const matrix = new Matrix()
+       *     .scale(2, 2)
+       *     .rotate(Math.PI / 4);
+       * matrix.identity(); // Back to default state
+       *
+       * // Chain after reset
+       * matrix
+       *     .identity()
+       *     .translate(100, 100)
+       *     .scale(2, 2);
+       *
+       * // Compare with identity constant
+       * const isDefault = matrix.equals(Matrix.IDENTITY);
+       * ```
+       * @remarks
+       * - Sets a=1, d=1 (default scale)
+       * - Sets b=0, c=0 (no skew)
+       * - Sets tx=0, ty=0 (no translation)
+       * @returns This matrix. Good for chaining method calls.
+       * @see {@link Matrix.IDENTITY} For constant identity matrix
+       * @see {@link Matrix.isIdentity} For checking identity state
+       */
+      identity() {
+        this.a = 1;
+        this.b = 0;
+        this.c = 0;
+        this.d = 1;
+        this.tx = 0;
+        this.ty = 0;
+        return this;
+      }
+      /**
+       * Creates a new Matrix object with the same values as this one.
+       * @returns A copy of this matrix. Good for chaining method calls.
+       */
+      clone() {
+        const matrix = new _Matrix();
+        matrix.a = this.a;
+        matrix.b = this.b;
+        matrix.c = this.c;
+        matrix.d = this.d;
+        matrix.tx = this.tx;
+        matrix.ty = this.ty;
+        return matrix;
+      }
+      /**
+       * Creates a new Matrix object with the same values as this one.
+       * @param matrix
+       * @example
+       * ```ts
+       * // Basic matrix cloning
+       * const matrix = new Matrix()
+       *     .translate(100, 100)
+       *     .rotate(Math.PI / 4);
+       * const copy = matrix.clone();
+       *
+       * // Clone and modify
+       * const modified = matrix.clone()
+       *     .scale(2, 2);
+       *
+       * // Compare matrices
+       * console.log(matrix.equals(copy));     // true
+       * console.log(matrix.equals(modified)); // false
+       * ```
+       * @returns A copy of this matrix. Good for chaining method calls.
+       * @see {@link Matrix.copyTo} For copying to existing matrix
+       * @see {@link Matrix.copyFrom} For copying from another matrix
+       */
+      copyTo(matrix) {
+        matrix.a = this.a;
+        matrix.b = this.b;
+        matrix.c = this.c;
+        matrix.d = this.d;
+        matrix.tx = this.tx;
+        matrix.ty = this.ty;
+        return matrix;
+      }
+      /**
+       * Changes the values of the matrix to be the same as the ones in given matrix.
+       * @example
+       * ```ts
+       * // Basic matrix copying
+       * const source = new Matrix()
+       *     .translate(100, 100)
+       *     .rotate(Math.PI / 4);
+       * const target = new Matrix();
+       * target.copyFrom(source);
+       * ```
+       * @param matrix - The matrix to copy from
+       * @returns This matrix. Good for chaining method calls.
+       * @see {@link Matrix.clone} For creating new matrix copy
+       * @see {@link Matrix.copyTo} For copying to another matrix
+       */
+      copyFrom(matrix) {
+        this.a = matrix.a;
+        this.b = matrix.b;
+        this.c = matrix.c;
+        this.d = matrix.d;
+        this.tx = matrix.tx;
+        this.ty = matrix.ty;
+        return this;
+      }
+      /**
+       * Checks if this matrix equals another matrix.
+       * Compares all components for exact equality.
+       * @example
+       * ```ts
+       * // Basic equality check
+       * const m1 = new Matrix();
+       * const m2 = new Matrix();
+       * console.log(m1.equals(m2)); // true
+       *
+       * // Compare transformed matrices
+       * const transform = new Matrix()
+       *     .translate(100, 100)
+       * const clone = new Matrix()
+       *     .scale(2, 2);
+       * console.log(transform.equals(clone)); // false
+       * ```
+       * @param matrix - The matrix to compare to
+       * @returns True if matrices are identical
+       * @see {@link Matrix.copyFrom} For copying matrix values
+       * @see {@link Matrix.isIdentity} For identity comparison
+       */
+      equals(matrix) {
+        return matrix.a === this.a && matrix.b === this.b && matrix.c === this.c && matrix.d === this.d && matrix.tx === this.tx && matrix.ty === this.ty;
+      }
+      toString() {
+        return `[pixi.js:Matrix a=${this.a} b=${this.b} c=${this.c} d=${this.d} tx=${this.tx} ty=${this.ty}]`;
+      }
+      /**
+       * A default (identity) matrix with no transformations applied.
+       *
+       * > [!IMPORTANT] This is a shared read-only object. Create a new Matrix if you need to modify it.
+       * @example
+       * ```ts
+       * // Get identity matrix reference
+       * const identity = Matrix.IDENTITY;
+       * console.log(identity.isIdentity()); // true
+       *
+       * // Compare with identity
+       * const matrix = new Matrix();
+       * console.log(matrix.equals(Matrix.IDENTITY)); // true
+       *
+       * // Create new matrix instead of modifying IDENTITY
+       * const transform = new Matrix()
+       *     .copyFrom(Matrix.IDENTITY)
+       *     .translate(100, 100);
+       * ```
+       * @readonly
+       * @returns A read-only identity matrix
+       * @see {@link Matrix.shared} For temporary calculations
+       * @see {@link Matrix.identity} For resetting matrices
+       */
+      static get IDENTITY() {
+        return identityMatrix.identity();
+      }
+      /**
+       * A static Matrix that can be used to avoid creating new objects.
+       * Will always ensure the matrix is reset to identity when requested.
+       *
+       * > [!IMPORTANT] This matrix is shared and temporary. Do not store references to it.
+       * @example
+       * ```ts
+       * // Use for temporary calculations
+       * const tempMatrix = Matrix.shared;
+       * tempMatrix.translate(100, 100).rotate(Math.PI / 4);
+       * const point = tempMatrix.apply({ x: 10, y: 20 });
+       *
+       * // Will be reset to identity on next access
+       * const fresh = Matrix.shared; // Back to identity
+       * ```
+       * @remarks
+       * - Always returns identity matrix
+       * - Safe to modify temporarily
+       * - Not safe to store references
+       * - Useful for one-off calculations
+       * @readonly
+       * @returns A fresh identity matrix for temporary use
+       * @see {@link Matrix.IDENTITY} For immutable identity matrix
+       * @see {@link Matrix.identity} For resetting matrices
+       */
+      static get shared() {
+        return tempMatrix.identity();
+      }
+    };
+    tempMatrix = new Matrix();
+    identityMatrix = new Matrix();
+  }
+});
+
+// node_modules/pixi.js/lib/maths/matrix/groupD8.mjs
+function init() {
+  for (let i = 0; i < 16; i++) {
+    const row = [];
+    rotationCayley.push(row);
+    for (let j2 = 0; j2 < 16; j2++) {
+      const _ux = signum(ux[i] * ux[j2] + vx[i] * uy[j2]);
+      const _uy = signum(uy[i] * ux[j2] + vy[i] * uy[j2]);
+      const _vx = signum(ux[i] * vx[j2] + vx[i] * vy[j2]);
+      const _vy = signum(uy[i] * vx[j2] + vy[i] * vy[j2]);
+      for (let k = 0; k < 16; k++) {
+        if (ux[k] === _ux && uy[k] === _uy && vx[k] === _vx && vy[k] === _vy) {
+          row.push(k);
+          break;
+        }
+      }
+    }
+  }
+  for (let i = 0; i < 16; i++) {
+    const mat = new Matrix();
+    mat.set(ux[i], uy[i], vx[i], vy[i], 0, 0);
+    rotationMatrices.push(mat);
+  }
+}
+var ux, uy, vx, vy, rotationCayley, rotationMatrices, signum, groupD8;
+var init_groupD8 = __esm({
+  "node_modules/pixi.js/lib/maths/matrix/groupD8.mjs"() {
+    init_Matrix();
+    ux = [1, 1, 0, -1, -1, -1, 0, 1, 1, 1, 0, -1, -1, -1, 0, 1];
+    uy = [0, 1, 1, 1, 0, -1, -1, -1, 0, 1, 1, 1, 0, -1, -1, -1];
+    vx = [0, -1, -1, -1, 0, 1, 1, 1, 0, 1, 1, 1, 0, -1, -1, -1];
+    vy = [1, 1, 0, -1, -1, -1, 0, 1, -1, -1, 0, 1, 1, 1, 0, -1];
+    rotationCayley = [];
+    rotationMatrices = [];
+    signum = Math.sign;
+    init();
+    groupD8 = {
+      /**
+       * | Rotation | Direction |
+       * |----------|-----------|
+       * | 0°       | East      |
+       * @group groupD8
+       * @type {GD8Symmetry}
+       */
+      E: 0,
+      /**
+       * | Rotation | Direction |
+       * |----------|-----------|
+       * | 45°↻     | Southeast |
+       * @group groupD8
+       * @type {GD8Symmetry}
+       */
+      SE: 1,
+      /**
+       * | Rotation | Direction |
+       * |----------|-----------|
+       * | 90°↻     | South     |
+       * @group groupD8
+       * @type {GD8Symmetry}
+       */
+      S: 2,
+      /**
+       * | Rotation | Direction |
+       * |----------|-----------|
+       * | 135°↻    | Southwest |
+       * @group groupD8
+       * @type {GD8Symmetry}
+       */
+      SW: 3,
+      /**
+       * | Rotation | Direction |
+       * |----------|-----------|
+       * | 180°     | West      |
+       * @group groupD8
+       * @type {GD8Symmetry}
+       */
+      W: 4,
+      /**
+       * | Rotation    | Direction    |
+       * |-------------|--------------|
+       * | -135°/225°↻ | Northwest    |
+       * @group groupD8
+       * @type {GD8Symmetry}
+       */
+      NW: 5,
+      /**
+       * | Rotation    | Direction    |
+       * |-------------|--------------|
+       * | -90°/270°↻  | North        |
+       * @group groupD8
+       * @type {GD8Symmetry}
+       */
+      N: 6,
+      /**
+       * | Rotation    | Direction    |
+       * |-------------|--------------|
+       * | -45°/315°↻  | Northeast    |
+       * @group groupD8
+       * @type {GD8Symmetry}
+       */
+      NE: 7,
+      /**
+       * Reflection about Y-axis.
+       * @group groupD8
+       * @type {GD8Symmetry}
+       */
+      MIRROR_VERTICAL: 8,
+      /**
+       * Reflection about the main diagonal.
+       * @group groupD8
+       * @type {GD8Symmetry}
+       */
+      MAIN_DIAGONAL: 10,
+      /**
+       * Reflection about X-axis.
+       * @group groupD8
+       * @type {GD8Symmetry}
+       */
+      MIRROR_HORIZONTAL: 12,
+      /**
+       * Reflection about reverse diagonal.
+       * @group groupD8
+       * @type {GD8Symmetry}
+       */
+      REVERSE_DIAGONAL: 14,
+      /**
+       * @group groupD8
+       * @param {GD8Symmetry} ind - sprite rotation angle.
+       * @returns {GD8Symmetry} The X-component of the U-axis
+       *    after rotating the axes.
+       */
+      uX: (ind) => ux[ind],
+      /**
+       * @group groupD8
+       * @param {GD8Symmetry} ind - sprite rotation angle.
+       * @returns {GD8Symmetry} The Y-component of the U-axis
+       *    after rotating the axes.
+       */
+      uY: (ind) => uy[ind],
+      /**
+       * @group groupD8
+       * @param {GD8Symmetry} ind - sprite rotation angle.
+       * @returns {GD8Symmetry} The X-component of the V-axis
+       *    after rotating the axes.
+       */
+      vX: (ind) => vx[ind],
+      /**
+       * @group groupD8
+       * @param {GD8Symmetry} ind - sprite rotation angle.
+       * @returns {GD8Symmetry} The Y-component of the V-axis
+       *    after rotating the axes.
+       */
+      vY: (ind) => vy[ind],
+      /**
+       * @group groupD8
+       * @param {GD8Symmetry} rotation - symmetry whose opposite
+       *   is needed. Only rotations have opposite symmetries while
+       *   reflections don't.
+       * @returns {GD8Symmetry} The opposite symmetry of `rotation`
+       */
+      inv: (rotation) => {
+        if (rotation & 8) {
+          return rotation & 15;
+        }
+        return -rotation & 7;
+      },
+      /**
+       * Composes the two D8 operations.
+       *
+       * Taking `^` as reflection:
+       *
+       * |       | E=0 | S=2 | W=4 | N=6 | E^=8 | S^=10 | W^=12 | N^=14 |
+       * |-------|-----|-----|-----|-----|------|-------|-------|-------|
+       * | E=0   | E   | S   | W   | N   | E^   | S^    | W^    | N^    |
+       * | S=2   | S   | W   | N   | E   | S^   | W^    | N^    | E^    |
+       * | W=4   | W   | N   | E   | S   | W^   | N^    | E^    | S^    |
+       * | N=6   | N   | E   | S   | W   | N^   | E^    | S^    | W^    |
+       * | E^=8  | E^  | N^  | W^  | S^  | E    | N     | W     | S     |
+       * | S^=10 | S^  | E^  | N^  | W^  | S    | E     | N     | W     |
+       * | W^=12 | W^  | S^  | E^  | N^  | W    | S     | E     | N     |
+       * | N^=14 | N^  | W^  | S^  | E^  | N    | W     | S     | E     |
+       *
+       * [This is a Cayley table]{@link https://en.wikipedia.org/wiki/Cayley_table}
+       * @group groupD8
+       * @param {GD8Symmetry} rotationSecond - Second operation, which
+       *   is the row in the above cayley table.
+       * @param {GD8Symmetry} rotationFirst - First operation, which
+       *   is the column in the above cayley table.
+       * @returns {GD8Symmetry} Composed operation
+       */
+      add: (rotationSecond, rotationFirst) => rotationCayley[rotationSecond][rotationFirst],
+      /**
+       * Reverse of `add`.
+       * @group groupD8
+       * @param {GD8Symmetry} rotationSecond - Second operation
+       * @param {GD8Symmetry} rotationFirst - First operation
+       * @returns {GD8Symmetry} Result
+       */
+      sub: (rotationSecond, rotationFirst) => rotationCayley[rotationSecond][groupD8.inv(rotationFirst)],
+      /**
+       * Adds 180 degrees to rotation, which is a commutative
+       * operation.
+       * @group groupD8
+       * @param {number} rotation - The number to rotate.
+       * @returns {number} Rotated number
+       */
+      rotate180: (rotation) => rotation ^ 4,
+      /**
+       * Checks if the rotation angle is vertical, i.e. south
+       * or north. It doesn't work for reflections.
+       * @group groupD8
+       * @param {GD8Symmetry} rotation - The number to check.
+       * @returns {boolean} Whether or not the direction is vertical
+       */
+      isVertical: (rotation) => (rotation & 3) === 2,
+      // rotation % 4 === 2
+      /**
+       * Approximates the vector `V(dx,dy)` into one of the
+       * eight directions provided by `groupD8`.
+       * @group groupD8
+       * @param {number} dx - X-component of the vector
+       * @param {number} dy - Y-component of the vector
+       * @returns {GD8Symmetry} Approximation of the vector into
+       *  one of the eight symmetries.
+       */
+      byDirection: (dx, dy) => {
+        if (Math.abs(dx) * 2 <= Math.abs(dy)) {
+          if (dy >= 0) {
+            return groupD8.S;
+          }
+          return groupD8.N;
+        } else if (Math.abs(dy) * 2 <= Math.abs(dx)) {
+          if (dx > 0) {
+            return groupD8.E;
+          }
+          return groupD8.W;
+        } else if (dy > 0) {
+          if (dx > 0) {
+            return groupD8.SE;
+          }
+          return groupD8.SW;
+        } else if (dx > 0) {
+          return groupD8.NE;
+        }
+        return groupD8.NW;
+      },
+      /**
+       * Helps sprite to compensate texture packer rotation.
+       * @group groupD8
+       * @param {Matrix} matrix - sprite world matrix
+       * @param {GD8Symmetry} rotation - The rotation factor to use.
+       * @param {number} tx - sprite anchoring
+       * @param {number} ty - sprite anchoring
+       * @param {number} dw - sprite width
+       * @param {number} dh - sprite height
+       */
+      matrixAppendRotationInv: (matrix, rotation, tx = 0, ty = 0, dw = 0, dh = 0) => {
+        const mat = rotationMatrices[groupD8.inv(rotation)];
+        const a = mat.a;
+        const b = mat.b;
+        const c2 = mat.c;
+        const d = mat.d;
+        const finalTx = tx - Math.min(0, a * dw, c2 * dh, a * dw + c2 * dh);
+        const finalTy = ty - Math.min(0, b * dw, d * dh, b * dw + d * dh);
+        const a1 = matrix.a;
+        const b1 = matrix.b;
+        const c1 = matrix.c;
+        const d1 = matrix.d;
+        matrix.a = a * a1 + b * c1;
+        matrix.b = a * b1 + b * d1;
+        matrix.c = c2 * a1 + d * c1;
+        matrix.d = c2 * b1 + d * d1;
+        matrix.tx = finalTx * a1 + finalTy * c1 + matrix.tx;
+        matrix.ty = finalTx * b1 + finalTy * d1 + matrix.ty;
+      },
+      /**
+       * Transforms rectangle coordinates based on texture packer rotation.
+       * Used when texture atlas pages are rotated and coordinates need to be adjusted.
+       * @group groupD8
+       * @param {RectangleLike} rect - Rectangle with original coordinates to transform
+       * @param {RectangleLike} sourceFrame - Source texture frame (includes offset and dimensions)
+       * @param {GD8Symmetry} rotation - The groupD8 rotation value
+       * @param {Rectangle} out - Rectangle to store the result
+       * @returns {Rectangle} Transformed coordinates (includes source frame offset)
+       */
+      transformRectCoords: (rect, sourceFrame, rotation, out2) => {
+        const { x: x2, y: y2, width, height } = rect;
+        const { x: frameX, y: frameY, width: frameWidth, height: frameHeight } = sourceFrame;
+        if (rotation === groupD8.E) {
+          out2.set(x2 + frameX, y2 + frameY, width, height);
+          return out2;
+        } else if (rotation === groupD8.S) {
+          return out2.set(
+            frameWidth - y2 - height + frameX,
+            x2 + frameY,
+            height,
+            width
+          );
+        } else if (rotation === groupD8.W) {
+          return out2.set(
+            frameWidth - x2 - width + frameX,
+            frameHeight - y2 - height + frameY,
+            width,
+            height
+          );
+        } else if (rotation === groupD8.N) {
+          return out2.set(
+            y2 + frameX,
+            frameHeight - x2 - width + frameY,
+            height,
+            width
+          );
+        }
+        return out2.set(x2 + frameX, y2 + frameY, width, height);
+      }
+    };
+  }
+});
+
+// node_modules/pixi.js/lib/maths/shapes/Rectangle.mjs
+var tempPoints, Rectangle;
+var init_Rectangle = __esm({
+  "node_modules/pixi.js/lib/maths/shapes/Rectangle.mjs"() {
+    init_Point();
+    tempPoints = [new Point(), new Point(), new Point(), new Point()];
+    Rectangle = class _Rectangle {
+      /**
+       * @param x - The X coordinate of the upper-left corner of the rectangle
+       * @param y - The Y coordinate of the upper-left corner of the rectangle
+       * @param width - The overall width of the rectangle
+       * @param height - The overall height of the rectangle
+       */
+      constructor(x2 = 0, y2 = 0, width = 0, height = 0) {
+        this.type = "rectangle";
+        this.x = Number(x2);
+        this.y = Number(y2);
+        this.width = Number(width);
+        this.height = Number(height);
+      }
+      /**
+       * Returns the left edge (x-coordinate) of the rectangle.
+       * @example
+       * ```ts
+       * // Get left edge position
+       * const rect = new Rectangle(100, 100, 200, 150);
+       * console.log(rect.left); // 100
+       *
+       * // Use in alignment calculations
+       * sprite.x = rect.left + padding;
+       *
+       * // Compare positions
+       * if (point.x > rect.left) {
+       *     console.log('Point is right of rectangle');
+       * }
+       * ```
+       * @readonly
+       * @returns The x-coordinate of the left edge
+       * @see {@link Rectangle.right} For right edge position
+       * @see {@link Rectangle.x} For direct x-coordinate access
+       */
+      get left() {
+        return this.x;
+      }
+      /**
+       * Returns the right edge (x + width) of the rectangle.
+       * @example
+       * ```ts
+       * // Get right edge position
+       * const rect = new Rectangle(100, 100, 200, 150);
+       * console.log(rect.right); // 300
+       *
+       * // Align to right edge
+       * sprite.x = rect.right - sprite.width;
+       *
+       * // Check boundaries
+       * if (point.x < rect.right) {
+       *     console.log('Point is inside right bound');
+       * }
+       * ```
+       * @readonly
+       * @returns The x-coordinate of the right edge
+       * @see {@link Rectangle.left} For left edge position
+       * @see {@link Rectangle.width} For width value
+       */
+      get right() {
+        return this.x + this.width;
+      }
+      /**
+       * Returns the top edge (y-coordinate) of the rectangle.
+       * @example
+       * ```ts
+       * // Get top edge position
+       * const rect = new Rectangle(100, 100, 200, 150);
+       * console.log(rect.top); // 100
+       *
+       * // Position above rectangle
+       * sprite.y = rect.top - sprite.height;
+       *
+       * // Check vertical position
+       * if (point.y > rect.top) {
+       *     console.log('Point is below top edge');
+       * }
+       * ```
+       * @readonly
+       * @returns The y-coordinate of the top edge
+       * @see {@link Rectangle.bottom} For bottom edge position
+       * @see {@link Rectangle.y} For direct y-coordinate access
+       */
+      get top() {
+        return this.y;
+      }
+      /**
+       * Returns the bottom edge (y + height) of the rectangle.
+       * @example
+       * ```ts
+       * // Get bottom edge position
+       * const rect = new Rectangle(100, 100, 200, 150);
+       * console.log(rect.bottom); // 250
+       *
+       * // Stack below rectangle
+       * sprite.y = rect.bottom + margin;
+       *
+       * // Check vertical bounds
+       * if (point.y < rect.bottom) {
+       *     console.log('Point is above bottom edge');
+       * }
+       * ```
+       * @readonly
+       * @returns The y-coordinate of the bottom edge
+       * @see {@link Rectangle.top} For top edge position
+       * @see {@link Rectangle.height} For height value
+       */
+      get bottom() {
+        return this.y + this.height;
+      }
+      /**
+       * Determines whether the Rectangle is empty (has no area).
+       * @example
+       * ```ts
+       * // Check zero dimensions
+       * const rect = new Rectangle(100, 100, 0, 50);
+       * console.log(rect.isEmpty()); // true
+       * ```
+       * @returns True if the rectangle has no area
+       * @see {@link Rectangle.width} For width value
+       * @see {@link Rectangle.height} For height value
+       */
+      isEmpty() {
+        return this.left === this.right || this.top === this.bottom;
+      }
+      /**
+       * A constant empty rectangle. This is a new object every time the property is accessed.
+       * @example
+       * ```ts
+       * // Get fresh empty rectangle
+       * const empty = Rectangle.EMPTY;
+       * console.log(empty.isEmpty()); // true
+       * ```
+       * @returns A new empty rectangle instance
+       * @see {@link Rectangle.isEmpty} For empty state testing
+       */
+      static get EMPTY() {
+        return new _Rectangle(0, 0, 0, 0);
+      }
+      /**
+       * Creates a clone of this Rectangle
+       * @example
+       * ```ts
+       * // Basic cloning
+       * const original = new Rectangle(100, 100, 200, 150);
+       * const copy = original.clone();
+       *
+       * // Clone and modify
+       * const modified = original.clone();
+       * modified.width *= 2;
+       * modified.height += 50;
+       *
+       * // Verify independence
+       * console.log(original.width);  // 200
+       * console.log(modified.width);  // 400
+       * ```
+       * @returns A copy of the rectangle
+       * @see {@link Rectangle.copyFrom} For copying into existing rectangle
+       * @see {@link Rectangle.copyTo} For copying to another rectangle
+       */
+      clone() {
+        return new _Rectangle(this.x, this.y, this.width, this.height);
+      }
+      /**
+       * Converts a Bounds object to a Rectangle object.
+       * @example
+       * ```ts
+       * // Convert bounds to rectangle
+       * const bounds = container.getBounds();
+       * const rect = new Rectangle().copyFromBounds(bounds);
+       * ```
+       * @param bounds - The bounds to copy and convert to a rectangle
+       * @returns Returns itself
+       * @see {@link Bounds} For bounds object structure
+       * @see {@link Rectangle.getBounds} For getting rectangle bounds
+       */
+      copyFromBounds(bounds) {
+        this.x = bounds.minX;
+        this.y = bounds.minY;
+        this.width = bounds.maxX - bounds.minX;
+        this.height = bounds.maxY - bounds.minY;
+        return this;
+      }
+      /**
+       * Copies another rectangle to this one.
+       * @example
+       * ```ts
+       * // Basic copying
+       * const source = new Rectangle(100, 100, 200, 150);
+       * const target = new Rectangle();
+       * target.copyFrom(source);
+       *
+       * // Chain with other operations
+       * const rect = new Rectangle()
+       *     .copyFrom(source)
+       *     .pad(10);
+       * ```
+       * @param rectangle - The rectangle to copy from
+       * @returns Returns itself
+       * @see {@link Rectangle.copyTo} For copying to another rectangle
+       * @see {@link Rectangle.clone} For creating new rectangle copy
+       */
+      copyFrom(rectangle) {
+        this.x = rectangle.x;
+        this.y = rectangle.y;
+        this.width = rectangle.width;
+        this.height = rectangle.height;
+        return this;
+      }
+      /**
+       * Copies this rectangle to another one.
+       * @example
+       * ```ts
+       * // Basic copying
+       * const source = new Rectangle(100, 100, 200, 150);
+       * const target = new Rectangle();
+       * source.copyTo(target);
+       *
+       * // Chain with other operations
+       * const result = source
+       *     .copyTo(new Rectangle())
+       *     .getBounds();
+       * ```
+       * @param rectangle - The rectangle to copy to
+       * @returns Returns given parameter
+       * @see {@link Rectangle.copyFrom} For copying from another rectangle
+       * @see {@link Rectangle.clone} For creating new rectangle copy
+       */
+      copyTo(rectangle) {
+        rectangle.copyFrom(this);
+        return rectangle;
+      }
+      /**
+       * Checks whether the x and y coordinates given are contained within this Rectangle
+       * @example
+       * ```ts
+       * // Basic containment check
+       * const rect = new Rectangle(100, 100, 200, 150);
+       * const isInside = rect.contains(150, 125); // true
+       * // Check edge cases
+       * console.log(rect.contains(100, 100)); // true (on edge)
+       * console.log(rect.contains(300, 250)); // false (outside)
+       * ```
+       * @param x - The X coordinate of the point to test
+       * @param y - The Y coordinate of the point to test
+       * @returns Whether the x/y coordinates are within this Rectangle
+       * @see {@link Rectangle.containsRect} For rectangle containment
+       * @see {@link Rectangle.strokeContains} For checking stroke intersection
+       */
+      contains(x2, y2) {
+        if (this.width <= 0 || this.height <= 0) {
+          return false;
+        }
+        if (x2 >= this.x && x2 < this.x + this.width) {
+          if (y2 >= this.y && y2 < this.y + this.height) {
+            return true;
+          }
+        }
+        return false;
+      }
+      /**
+       * Checks whether the x and y coordinates given are contained within this rectangle including the stroke.
+       * @example
+       * ```ts
+       * // Basic stroke check
+       * const rect = new Rectangle(100, 100, 200, 150);
+       * const isOnStroke = rect.strokeContains(150, 100, 4); // 4px line width
+       *
+       * // Check with different alignments
+       * const innerStroke = rect.strokeContains(150, 100, 4, 1);   // Inside
+       * const centerStroke = rect.strokeContains(150, 100, 4, 0.5); // Centered
+       * const outerStroke = rect.strokeContains(150, 100, 4, 0);   // Outside
+       * ```
+       * @param x - The X coordinate of the point to test
+       * @param y - The Y coordinate of the point to test
+       * @param strokeWidth - The width of the line to check
+       * @param alignment - The alignment of the stroke (1 = inner, 0.5 = centered, 0 = outer)
+       * @returns Whether the x/y coordinates are within this rectangle's stroke
+       * @see {@link Rectangle.contains} For checking fill containment
+       * @see {@link Rectangle.getBounds} For getting stroke bounds
+       */
+      strokeContains(x2, y2, strokeWidth, alignment = 0.5) {
+        const { width, height } = this;
+        if (width <= 0 || height <= 0) return false;
+        const _x = this.x;
+        const _y = this.y;
+        const strokeWidthOuter = strokeWidth * (1 - alignment);
+        const strokeWidthInner = strokeWidth - strokeWidthOuter;
+        const outerLeft = _x - strokeWidthOuter;
+        const outerRight = _x + width + strokeWidthOuter;
+        const outerTop = _y - strokeWidthOuter;
+        const outerBottom = _y + height + strokeWidthOuter;
+        const innerLeft = _x + strokeWidthInner;
+        const innerRight = _x + width - strokeWidthInner;
+        const innerTop = _y + strokeWidthInner;
+        const innerBottom = _y + height - strokeWidthInner;
+        return x2 >= outerLeft && x2 <= outerRight && y2 >= outerTop && y2 <= outerBottom && !(x2 > innerLeft && x2 < innerRight && y2 > innerTop && y2 < innerBottom);
+      }
+      /**
+       * Determines whether the `other` Rectangle transformed by `transform` intersects with `this` Rectangle object.
+       * Returns true only if the area of the intersection is >0, this means that Rectangles
+       * sharing a side are not overlapping. Another side effect is that an arealess rectangle
+       * (width or height equal to zero) can't intersect any other rectangle.
+       * @param {Rectangle} other - The Rectangle to intersect with `this`.
+       * @param {Matrix} transform - The transformation matrix of `other`.
+       * @returns {boolean} A value of `true` if the transformed `other` Rectangle intersects with `this`; otherwise `false`.
+       */
+      /**
+       * Determines whether the `other` Rectangle transformed by `transform` intersects with `this` Rectangle object.
+       *
+       * Returns true only if the area of the intersection is greater than 0.
+       * This means that rectangles sharing only a side are not considered intersecting.
+       * @example
+       * ```ts
+       * // Basic intersection check
+       * const rect1 = new Rectangle(0, 0, 100, 100);
+       * const rect2 = new Rectangle(50, 50, 100, 100);
+       * console.log(rect1.intersects(rect2)); // true
+       *
+       * // With transformation matrix
+       * const matrix = new Matrix();
+       * matrix.rotate(Math.PI / 4); // 45 degrees
+       * console.log(rect1.intersects(rect2, matrix)); // Checks with rotation
+       *
+       * // Edge cases
+       * const zeroWidth = new Rectangle(0, 0, 0, 100);
+       * console.log(rect1.intersects(zeroWidth)); // false (no area)
+       * ```
+       * @remarks
+       * - Returns true only if intersection area is > 0
+       * - Rectangles sharing only a side are not intersecting
+       * - Zero-area rectangles cannot intersect anything
+       * - Supports optional transformation matrix
+       * @param other - The Rectangle to intersect with `this`
+       * @param transform - Optional transformation matrix of `other`
+       * @returns True if the transformed `other` Rectangle intersects with `this`
+       * @see {@link Rectangle.containsRect} For containment testing
+       * @see {@link Rectangle.contains} For point testing
+       */
+      intersects(other, transform) {
+        if (!transform) {
+          const x02 = this.x < other.x ? other.x : this.x;
+          const x12 = this.right > other.right ? other.right : this.right;
+          if (x12 <= x02) {
+            return false;
+          }
+          const y02 = this.y < other.y ? other.y : this.y;
+          const y12 = this.bottom > other.bottom ? other.bottom : this.bottom;
+          return y12 > y02;
+        }
+        const x0 = this.left;
+        const x1 = this.right;
+        const y0 = this.top;
+        const y1 = this.bottom;
+        if (x1 <= x0 || y1 <= y0) {
+          return false;
+        }
+        const lt = tempPoints[0].set(other.left, other.top);
+        const lb = tempPoints[1].set(other.left, other.bottom);
+        const rt = tempPoints[2].set(other.right, other.top);
+        const rb = tempPoints[3].set(other.right, other.bottom);
+        if (rt.x <= lt.x || lb.y <= lt.y) {
+          return false;
+        }
+        const s = Math.sign(transform.a * transform.d - transform.b * transform.c);
+        if (s === 0) {
+          return false;
+        }
+        transform.apply(lt, lt);
+        transform.apply(lb, lb);
+        transform.apply(rt, rt);
+        transform.apply(rb, rb);
+        if (Math.max(lt.x, lb.x, rt.x, rb.x) <= x0 || Math.min(lt.x, lb.x, rt.x, rb.x) >= x1 || Math.max(lt.y, lb.y, rt.y, rb.y) <= y0 || Math.min(lt.y, lb.y, rt.y, rb.y) >= y1) {
+          return false;
+        }
+        const nx = s * (lb.y - lt.y);
+        const ny = s * (lt.x - lb.x);
+        const n00 = nx * x0 + ny * y0;
+        const n10 = nx * x1 + ny * y0;
+        const n01 = nx * x0 + ny * y1;
+        const n11 = nx * x1 + ny * y1;
+        if (Math.max(n00, n10, n01, n11) <= nx * lt.x + ny * lt.y || Math.min(n00, n10, n01, n11) >= nx * rb.x + ny * rb.y) {
+          return false;
+        }
+        const mx = s * (lt.y - rt.y);
+        const my = s * (rt.x - lt.x);
+        const m00 = mx * x0 + my * y0;
+        const m10 = mx * x1 + my * y0;
+        const m01 = mx * x0 + my * y1;
+        const m11 = mx * x1 + my * y1;
+        if (Math.max(m00, m10, m01, m11) <= mx * lt.x + my * lt.y || Math.min(m00, m10, m01, m11) >= mx * rb.x + my * rb.y) {
+          return false;
+        }
+        return true;
+      }
+      /**
+       * Pads the rectangle making it grow in all directions.
+       *
+       * If paddingY is omitted, both paddingX and paddingY will be set to paddingX.
+       * @example
+       * ```ts
+       * // Basic padding
+       * const rect = new Rectangle(100, 100, 200, 150);
+       * rect.pad(10); // Adds 10px padding on all sides
+       *
+       * // Different horizontal and vertical padding
+       * const uiRect = new Rectangle(0, 0, 100, 50);
+       * uiRect.pad(20, 10); // 20px horizontal, 10px vertical
+       * ```
+       * @remarks
+       * - Adjusts x/y by subtracting padding
+       * - Increases width/height by padding * 2
+       * - Common in UI layout calculations
+       * - Chainable with other methods
+       * @param paddingX - The horizontal padding amount
+       * @param paddingY - The vertical padding amount
+       * @returns Returns itself
+       * @see {@link Rectangle.enlarge} For growing to include another rectangle
+       * @see {@link Rectangle.fit} For shrinking to fit within another rectangle
+       */
+      pad(paddingX = 0, paddingY = paddingX) {
+        this.x -= paddingX;
+        this.y -= paddingY;
+        this.width += paddingX * 2;
+        this.height += paddingY * 2;
+        return this;
+      }
+      /**
+       * Fits this rectangle around the passed one.
+       * @example
+       * ```ts
+       * // Basic fitting
+       * const container = new Rectangle(0, 0, 100, 100);
+       * const content = new Rectangle(25, 25, 200, 200);
+       * content.fit(container); // Clips to container bounds
+       * ```
+       * @param rectangle - The rectangle to fit around
+       * @returns Returns itself
+       * @see {@link Rectangle.enlarge} For growing to include another rectangle
+       * @see {@link Rectangle.pad} For adding padding around the rectangle
+       */
+      fit(rectangle) {
+        const x1 = Math.max(this.x, rectangle.x);
+        const x2 = Math.min(this.x + this.width, rectangle.x + rectangle.width);
+        const y1 = Math.max(this.y, rectangle.y);
+        const y2 = Math.min(this.y + this.height, rectangle.y + rectangle.height);
+        this.x = x1;
+        this.width = Math.max(x2 - x1, 0);
+        this.y = y1;
+        this.height = Math.max(y2 - y1, 0);
+        return this;
+      }
+      /**
+       * Enlarges rectangle so that its corners lie on a grid defined by resolution.
+       * @example
+       * ```ts
+       * // Basic grid alignment
+       * const rect = new Rectangle(10.2, 10.6, 100.8, 100.4);
+       * rect.ceil(); // Aligns to whole pixels
+       *
+       * // Custom resolution grid
+       * const uiRect = new Rectangle(5.3, 5.7, 50.2, 50.8);
+       * uiRect.ceil(0.5); // Aligns to half pixels
+       *
+       * // Use with precision value
+       * const preciseRect = new Rectangle(20.001, 20.999, 100.001, 100.999);
+       * preciseRect.ceil(1, 0.01); // Handles small decimal variations
+       * ```
+       * @param resolution - The grid size to align to (1 = whole pixels)
+       * @param eps - Small number to prevent floating point errors
+       * @returns Returns itself
+       * @see {@link Rectangle.fit} For constraining to bounds
+       * @see {@link Rectangle.enlarge} For growing dimensions
+       */
+      ceil(resolution = 1, eps = 1e-3) {
+        const x2 = Math.ceil((this.x + this.width - eps) * resolution) / resolution;
+        const y2 = Math.ceil((this.y + this.height - eps) * resolution) / resolution;
+        this.x = Math.floor((this.x + eps) * resolution) / resolution;
+        this.y = Math.floor((this.y + eps) * resolution) / resolution;
+        this.width = x2 - this.x;
+        this.height = y2 - this.y;
+        return this;
+      }
+      /**
+       * Scales the rectangle's dimensions and position by the specified factors.
+       * @example
+       * ```ts
+       * const rect = new Rectangle(50, 50, 100, 100);
+       *
+       * // Scale uniformly
+       * rect.scale(0.5, 0.5);
+       * // rect is now: x=25, y=25, width=50, height=50
+       *
+       * // non-uniformly
+       * rect.scale(0.5, 1);
+       * // rect is now: x=25, y=50, width=50, height=100
+       * ```
+       * @param x - The factor by which to scale the horizontal properties (x, width).
+       * @param y - The factor by which to scale the vertical properties (y, height).
+       * @returns Returns itself
+       */
+      scale(x2, y2 = x2) {
+        this.x *= x2;
+        this.y *= y2;
+        this.width *= x2;
+        this.height *= y2;
+        return this;
+      }
+      /**
+       * Enlarges this rectangle to include the passed rectangle.
+       * @example
+       * ```ts
+       * // Basic enlargement
+       * const rect = new Rectangle(50, 50, 100, 100);
+       * const other = new Rectangle(0, 0, 200, 75);
+       * rect.enlarge(other);
+       * // rect is now: x=0, y=0, width=200, height=150
+       *
+       * // Use for bounding box calculation
+       * const bounds = new Rectangle();
+       * objects.forEach((obj) => {
+       *     bounds.enlarge(obj.getBounds());
+       * });
+       * ```
+       * @param rectangle - The rectangle to include
+       * @returns Returns itself
+       * @see {@link Rectangle.fit} For shrinking to fit within another rectangle
+       * @see {@link Rectangle.pad} For adding padding around the rectangle
+       */
+      enlarge(rectangle) {
+        const x1 = Math.min(this.x, rectangle.x);
+        const x2 = Math.max(this.x + this.width, rectangle.x + rectangle.width);
+        const y1 = Math.min(this.y, rectangle.y);
+        const y2 = Math.max(this.y + this.height, rectangle.y + rectangle.height);
+        this.x = x1;
+        this.width = x2 - x1;
+        this.y = y1;
+        this.height = y2 - y1;
+        return this;
+      }
+      /**
+       * Returns the framing rectangle of the rectangle as a Rectangle object
+       * @example
+       * ```ts
+       * // Basic bounds retrieval
+       * const rect = new Rectangle(100, 100, 200, 150);
+       * const bounds = rect.getBounds();
+       *
+       * // Reuse existing rectangle
+       * const out = new Rectangle();
+       * rect.getBounds(out);
+       * ```
+       * @param out - Optional rectangle to store the result
+       * @returns The framing rectangle
+       * @see {@link Rectangle.copyFrom} For direct copying
+       * @see {@link Rectangle.clone} For creating new copy
+       */
+      getBounds(out2) {
+        out2 || (out2 = new _Rectangle());
+        out2.copyFrom(this);
+        return out2;
+      }
+      /**
+       * Determines whether another Rectangle is fully contained within this Rectangle.
+       *
+       * Rectangles that occupy the same space are considered to be containing each other.
+       *
+       * Rectangles without area (width or height equal to zero) can't contain anything,
+       * not even other arealess rectangles.
+       * @example
+       * ```ts
+       * // Check if one rectangle contains another
+       * const container = new Rectangle(0, 0, 100, 100);
+       * const inner = new Rectangle(25, 25, 50, 50);
+       *
+       * console.log(container.containsRect(inner)); // true
+       *
+       * // Check overlapping rectangles
+       * const partial = new Rectangle(75, 75, 50, 50);
+       * console.log(container.containsRect(partial)); // false
+       *
+       * // Zero-area rectangles can't contain anything
+       * const empty = new Rectangle(0, 0, 0, 100);
+       * console.log(empty.containsRect(inner)); // false
+       * ```
+       * @param other - The Rectangle to check for containment
+       * @returns True if other is fully contained within this Rectangle
+       * @see {@link Rectangle.contains} For point containment
+       * @see {@link Rectangle.intersects} For overlap testing
+       */
+      containsRect(other) {
+        if (this.width <= 0 || this.height <= 0) return false;
+        const x1 = other.x;
+        const y1 = other.y;
+        const x2 = other.x + other.width;
+        const y2 = other.y + other.height;
+        return x1 >= this.x && x1 < this.x + this.width && y1 >= this.y && y1 < this.y + this.height && x2 >= this.x && x2 <= this.x + this.width && y2 >= this.y && y2 <= this.y + this.height;
+      }
+      /**
+       * Sets the position and dimensions of the rectangle.
+       * @example
+       * ```ts
+       * // Basic usage
+       * const rect = new Rectangle();
+       * rect.set(100, 100, 200, 150);
+       *
+       * // Chain with other operations
+       * const bounds = new Rectangle()
+       *     .set(0, 0, 100, 100)
+       *     .pad(10);
+       * ```
+       * @param x - The X coordinate of the upper-left corner of the rectangle
+       * @param y - The Y coordinate of the upper-left corner of the rectangle
+       * @param width - The overall width of the rectangle
+       * @param height - The overall height of the rectangle
+       * @returns Returns itself for method chaining
+       * @see {@link Rectangle.copyFrom} For copying from another rectangle
+       * @see {@link Rectangle.clone} For creating a new copy
+       */
+      set(x2, y2, width, height) {
+        this.x = x2;
+        this.y = y2;
+        this.width = width;
+        this.height = height;
+        return this;
+      }
+      toString() {
+        return `[pixi.js/math:Rectangle x=${this.x} y=${this.y} width=${this.width} height=${this.height}]`;
+      }
+    };
+  }
+});
+
+// node_modules/pixi.js/lib/utils/data/uid.mjs
+function uid(name = "default") {
+  if (uidCache[name] === void 0) {
+    uidCache[name] = -1;
+  }
+  return ++uidCache[name];
+}
+var uidCache;
+var init_uid = __esm({
+  "node_modules/pixi.js/lib/utils/data/uid.mjs"() {
+    "use strict";
+    uidCache = {
+      default: -1
+    };
+  }
+});
+
+// node_modules/pixi.js/lib/utils/logging/deprecation.mjs
+var warnings, v8_0_0, v8_3_4, v8_21_0, v8_22_0, deprecationState, deprecation;
+var init_deprecation = __esm({
+  "node_modules/pixi.js/lib/utils/logging/deprecation.mjs"() {
+    "use strict";
+    warnings = new Set();
+    v8_0_0 = "8.0.0";
+    v8_3_4 = "8.3.4";
+    v8_21_0 = "8.21.0";
+    v8_22_0 = "8.22.0";
+    deprecationState = {
+      quiet: false,
+      noColor: false
+    };
+    deprecation = ((version, message, ignoreDepth = 3) => {
+      if (deprecationState.quiet || warnings.has(message)) return;
+      let stack = new Error().stack;
+      const deprecationMessage = `${message}
+Deprecated since v${version}`;
+      const useGroup = typeof console.groupCollapsed === "function" && !deprecationState.noColor;
+      if (typeof stack === "undefined") {
+        console.warn("PixiJS Deprecation Warning: ", deprecationMessage);
+      } else {
+        stack = stack.split("\n").splice(ignoreDepth).join("\n");
+        if (useGroup) {
+          console.groupCollapsed(
+            "%cPixiJS Deprecation Warning: %c%s",
+            "color:#614108;background:#fffbe6",
+            "font-weight:normal;color:#614108;background:#fffbe6",
+            deprecationMessage
+          );
+          console.warn(stack);
+          console.groupEnd();
+        } else {
+          console.warn("PixiJS Deprecation Warning: ", deprecationMessage);
+          console.warn(stack);
+        }
+      }
+      warnings.add(message);
+    });
+    Object.defineProperties(deprecation, {
+      quiet: {
+        get: () => deprecationState.quiet,
+        set: (value) => {
+          deprecationState.quiet = value;
+        },
+        enumerable: true,
+        configurable: false
+      },
+      noColor: {
+        get: () => deprecationState.noColor,
+        set: (value) => {
+          deprecationState.noColor = value;
+        },
+        enumerable: true,
+        configurable: false
+      }
+    });
+  }
+});
+
+// node_modules/pixi.js/lib/utils/misc/NOOP.mjs
+var NOOP;
+var init_NOOP = __esm({
+  "node_modules/pixi.js/lib/utils/misc/NOOP.mjs"() {
+    "use strict";
+    NOOP = () => {
+    };
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/shared/texture/utils/isIntegerFormat.mjs
+function isIntegerFormat(format) {
+  return format.endsWith("int");
+}
+var init_isIntegerFormat = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/shared/texture/utils/isIntegerFormat.mjs"() {
+    "use strict";
+  }
+});
+
+// node_modules/pixi.js/lib/maths/misc/pow2.mjs
+function nextPow2(v2) {
+  v2 += v2 === 0 ? 1 : 0;
+  --v2;
+  v2 |= v2 >>> 1;
+  v2 |= v2 >>> 2;
+  v2 |= v2 >>> 4;
+  v2 |= v2 >>> 8;
+  v2 |= v2 >>> 16;
+  return v2 + 1;
+}
+function isPow2(v2) {
+  return !(v2 & v2 - 1) && !!v2;
+}
+var init_pow2 = __esm({
+  "node_modules/pixi.js/lib/maths/misc/pow2.mjs"() {
+    "use strict";
+  }
+});
+
+// node_modules/pixi.js/lib/scene/container/utils/definedProps.mjs
+function definedProps(obj) {
+  const result = {};
+  for (const key in obj) {
+    if (obj[key] !== void 0) {
+      result[key] = obj[key];
+    }
+  }
+  return result;
+}
+var init_definedProps = __esm({
+  "node_modules/pixi.js/lib/scene/container/utils/definedProps.mjs"() {
+    "use strict";
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/shared/texture/TextureStyle.mjs
+function createResourceIdFromString(value) {
+  const id = idHash[value];
+  if (id === void 0) {
+    idHash[value] = uid("resource");
+  }
+  return id;
+}
+var idHash, _TextureStyle, TextureStyle;
+var init_TextureStyle = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/shared/texture/TextureStyle.mjs"() {
+    init_eventemitter3();
+    init_uid();
+    init_deprecation();
+    idHash = Object.create(null);
+    _TextureStyle = class _TextureStyle2 extends eventemitter3_default {
+      /**
+       * @param options - options for the style
+       */
+      constructor(options = {}) {
+        super();
+        this._resourceType = "textureSampler";
+        this._maxAnisotropy = 1;
+        this.destroyed = false;
+        options = { ..._TextureStyle2.defaultOptions, ...options };
+        this.addressMode = options.addressMode;
+        this.addressModeU = options.addressModeU ?? this.addressModeU;
+        this.addressModeV = options.addressModeV ?? this.addressModeV;
+        this.addressModeW = options.addressModeW ?? this.addressModeW;
+        this.scaleMode = options.scaleMode;
+        this.magFilter = options.magFilter ?? this.magFilter;
+        this.minFilter = options.minFilter ?? this.minFilter;
+        this.mipmapFilter = options.mipmapFilter ?? this.mipmapFilter;
+        this.lodMinClamp = options.lodMinClamp;
+        this.lodMaxClamp = options.lodMaxClamp;
+        this.compare = options.compare;
+        this.maxAnisotropy = options.maxAnisotropy ?? 1;
+      }
+      set addressMode(value) {
+        this.addressModeU = value;
+        this.addressModeV = value;
+        this.addressModeW = value;
+      }
+      /** setting this will set wrapModeU,wrapModeV and wrapModeW all at once! */
+      get addressMode() {
+        return this.addressModeU;
+      }
+      set wrapMode(value) {
+        deprecation(v8_0_0, "TextureStyle.wrapMode is now TextureStyle.addressMode");
+        this.addressMode = value;
+      }
+      get wrapMode() {
+        return this.addressMode;
+      }
+      set scaleMode(value) {
+        this.magFilter = value;
+        this.minFilter = value;
+        this.mipmapFilter = value;
+      }
+      /** setting this will set magFilter,minFilter and mipmapFilter all at once!  */
+      get scaleMode() {
+        return this.magFilter;
+      }
+      /** Specifies the maximum anisotropy value clamp used by the sampler. */
+      set maxAnisotropy(value) {
+        this._maxAnisotropy = Math.min(value, 16);
+        if (this._maxAnisotropy > 1) {
+          this.scaleMode = "linear";
+        }
+      }
+      get maxAnisotropy() {
+        return this._maxAnisotropy;
+      }
+      get _resourceId() {
+        return this._sharedResourceId || this._generateResourceId();
+      }
+      update() {
+        this._sharedResourceId = null;
+        this.emit("change", this);
+      }
+      _generateResourceId() {
+        const bigKey = `${this.addressModeU}-${this.addressModeV}-${this.addressModeW}-${this.magFilter}-${this.minFilter}-${this.mipmapFilter}-${this.lodMinClamp}-${this.lodMaxClamp}-${this.compare}-${this._maxAnisotropy}`;
+        this._sharedResourceId = createResourceIdFromString(bigKey);
+        return this._resourceId;
+      }
+      /** Destroys the style */
+      destroy() {
+        this.destroyed = true;
+        this.emit("destroy", this);
+        this.emit("change", this);
+        this.removeAllListeners();
+      }
+    };
+    _TextureStyle.defaultOptions = {
+      addressMode: "clamp-to-edge",
+      scaleMode: "linear"
+    };
+    TextureStyle = _TextureStyle;
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/shared/texture/sources/TextureSource.mjs
+function resolveViewDimension(options) {
+  if (options.viewDimension) return options.viewDimension;
+  if (options.depth) return "3d";
+  return options.arrayLayerCount > 1 ? "2d-array" : "2d";
+}
+function validateTextureShape(options, viewDimension, dimension) {
+  if (options.depth !== void 0 && typeof options.depth !== "number") {
+    throw new Error(`[TextureSource] depth is a 3D texture's depth in texels, but got ${options.depth}. For a depth buffer, use the depth option of a RenderTarget or the renderer.`);
+  }
+  if (options.depth && options.arrayLayerCount > 1) {
+    throw new Error("[TextureSource] depth and arrayLayerCount can't be combined: use depth for a 3D texture or arrayLayerCount for a 2D array.");
+  }
+  if (options.depth && viewDimension !== "3d") {
+    throw new Error(`[TextureSource] depth makes a 3D texture, but viewDimension is '${viewDimension}'. Use arrayLayerCount for layered textures.`);
+  }
+  if (viewDimension === "3d" && options.arrayLayerCount > 1) {
+    throw new Error("[TextureSource] a 3D texture takes depth, not arrayLayerCount.");
+  }
+  if (options.dimensions && options.dimensions !== dimension) {
+    throw new Error(`[TextureSource] dimensions '${options.dimensions}' doesn't match viewDimension '${viewDimension}'. Leave dimensions out; it is derived from the view.`);
+  } else if (options.dimensions) {
+    deprecation(v8_22_0, "TextureSource dimensions is derived from viewDimension and depth; leave it out.");
+  }
+  if (dimension === "3d" && options.antialias) {
+    throw new Error("[TextureSource] a 3D texture can't be antialiased: WebGPU has no multisampled 3D textures.");
+  }
+}
+var _TextureSource, TextureSource;
+var init_TextureSource = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/shared/texture/sources/TextureSource.mjs"() {
+    init_eventemitter3();
+    init_pow2();
+    init_definedProps();
+    init_uid();
+    init_deprecation();
+    init_TextureStyle();
+    _TextureSource = class _TextureSource2 extends eventemitter3_default {
+      /**
+       * @param options - options for creating a new TextureSource
+       */
+      constructor(options = {}) {
+        super();
+        this.options = options;
+        this._gpuData = Object.create(null);
+        this._gcLastUsed = -1;
+        this.uid = uid("textureSource");
+        this._resourceType = "textureSource";
+        this._resourceId = uid("resource");
+        this.uploadMethodId = "unknown";
+        this._resolution = 1;
+        this.pixelWidth = 1;
+        this.pixelHeight = 1;
+        this.width = 1;
+        this.height = 1;
+        this.sampleCount = 1;
+        this.mipLevelCount = 1;
+        this.autoGenerateMipmaps = false;
+        this.format = "rgba8unorm";
+        this.dimension = "2d";
+        this.viewDimension = "2d";
+        this.arrayLayerCount = 1;
+        this.depth = 1;
+        this._ownsStyle = false;
+        this.antialias = false;
+        this.transient = false;
+        this.storage = false;
+        this._batchTick = -1;
+        this._textureBindLocation = -1;
+        const passedOptions = options;
+        options = { ..._TextureSource2.defaultOptions, ...options };
+        const viewDimension = resolveViewDimension(options);
+        const dimension = viewDimension === "3d" || viewDimension === "1d" ? viewDimension : "2d";
+        validateTextureShape(passedOptions, viewDimension, dimension);
+        this.label = options.label ?? "";
+        this.resource = options.resource;
+        this.autoGarbageCollect = options.autoGarbageCollect;
+        this._resolution = options.resolution;
+        if (options.width) {
+          this.pixelWidth = options.width * this._resolution;
+        } else {
+          this.pixelWidth = this.resource ? this.resourceWidth ?? 1 : 1;
+        }
+        if (options.height) {
+          this.pixelHeight = options.height * this._resolution;
+        } else {
+          this.pixelHeight = this.resource ? this.resourceHeight ?? 1 : 1;
+        }
+        this.width = this.pixelWidth / this._resolution;
+        this.height = this.pixelHeight / this._resolution;
+        this.format = options.format;
+        this.dimension = dimension;
+        this.viewDimension = viewDimension;
+        this.arrayLayerCount = options.arrayLayerCount;
+        this.depth = dimension === "3d" ? options.depth ?? 1 : 1;
+        this.mipLevelCount = options.mipLevelCount;
+        this.autoGenerateMipmaps = options.autoGenerateMipmaps;
+        this.sampleCount = options.sampleCount;
+        this.antialias = dimension === "3d" ? false : options.antialias;
+        this.transient = options.transient ?? false;
+        this.storage = options.storage ?? false;
+        this.alphaMode = options.alphaMode;
+        this.style = new TextureStyle(definedProps(options));
+        this._ownsStyle = true;
+        this.destroyed = false;
+        this._refreshPOT();
+      }
+      /**
+       * The size along z that the GPU allocates: {@link TextureSource#depth} for a 3D texture,
+       * {@link TextureSource#arrayLayerCount} otherwise. WebGPU's `depthOrArrayLayers`.
+       */
+      get depthOrArrayLayers() {
+        return this.dimension === "3d" ? this.depth : this.arrayLayerCount || 1;
+      }
+      /** returns itself */
+      get source() {
+        return this;
+      }
+      /** the style of the texture */
+      get style() {
+        return this._style;
+      }
+      set style(value) {
+        if (this.style === value) return;
+        this._ownsStyle = false;
+        this._style?.off("change", this._onStyleChange, this);
+        this._style = value;
+        this._style?.on("change", this._onStyleChange, this);
+        this._onStyleChange();
+      }
+      /** Specifies the maximum anisotropy value clamp used by the sampler. */
+      set maxAnisotropy(value) {
+        this._style.maxAnisotropy = value;
+      }
+      get maxAnisotropy() {
+        return this._style.maxAnisotropy;
+      }
+      /** setting this will set wrapModeU, wrapModeV and wrapModeW all at once! */
+      get addressMode() {
+        return this._style.addressMode;
+      }
+      set addressMode(value) {
+        this._style.addressMode = value;
+      }
+      /** setting this will set wrapModeU, wrapModeV and wrapModeW all at once! */
+      get repeatMode() {
+        return this._style.addressMode;
+      }
+      set repeatMode(value) {
+        this._style.addressMode = value;
+      }
+      /** Specifies the sampling behavior when the sample footprint is smaller than or equal to one texel. */
+      get magFilter() {
+        return this._style.magFilter;
+      }
+      set magFilter(value) {
+        this._style.magFilter = value;
+      }
+      /** Specifies the sampling behavior when the sample footprint is larger than one texel. */
+      get minFilter() {
+        return this._style.minFilter;
+      }
+      set minFilter(value) {
+        this._style.minFilter = value;
+      }
+      /** Specifies behavior for sampling between mipmap levels. */
+      get mipmapFilter() {
+        return this._style.mipmapFilter;
+      }
+      set mipmapFilter(value) {
+        this._style.mipmapFilter = value;
+      }
+      /** Specifies the minimum and maximum levels of detail, respectively, used internally when sampling a texture. */
+      get lodMinClamp() {
+        return this._style.lodMinClamp;
+      }
+      set lodMinClamp(value) {
+        this._style.lodMinClamp = value;
+      }
+      /** Specifies the minimum and maximum levels of detail, respectively, used internally when sampling a texture. */
+      get lodMaxClamp() {
+        return this._style.lodMaxClamp;
+      }
+      set lodMaxClamp(value) {
+        this._style.lodMaxClamp = value;
+      }
+      _onStyleChange() {
+        this.emit("styleChange", this);
+      }
+      /** call this if you have modified the texture outside of the constructor */
+      update() {
+        if (this.resource) {
+          const resolution = this._resolution;
+          const didResize = this.resize(this.resourceWidth / resolution, this.resourceHeight / resolution);
+          if (didResize) return;
+        }
+        this.emit("update", this);
+      }
+      /** Destroys this texture source */
+      destroy() {
+        this.destroyed = true;
+        this.unload();
+        this.emit("destroy", this);
+        if (this._style) {
+          if (this._ownsStyle) this._style.destroy();
+          this._style = null;
+        }
+        this.uploadMethodId = null;
+        this.resource = null;
+        this.removeAllListeners();
+      }
+      /**
+       * This will unload the Texture source from the GPU. This will free up the GPU memory
+       * As soon as it is required fore rendering, it will be re-uploaded.
+       */
+      unload() {
+        this._resourceId = uid("resource");
+        this.emit("change", this);
+        this.emit("unload", this);
+        for (const key in this._gpuData) {
+          this._gpuData[key]?.destroy?.();
+        }
+        this._gpuData = Object.create(null);
+      }
+      /** the width of the resource. This is the REAL pure number, not accounting resolution   */
+      get resourceWidth() {
+        const { resource } = this;
+        return resource.naturalWidth || resource.videoWidth || resource.displayWidth || resource.width;
+      }
+      /** the height of the resource. This is the REAL pure number, not accounting resolution */
+      get resourceHeight() {
+        const { resource } = this;
+        return resource.naturalHeight || resource.videoHeight || resource.displayHeight || resource.height;
+      }
+      /**
+       * the resolution of the texture. Changing this number, will not change the number of pixels in the actual texture
+       * but will the size of the texture when rendered.
+       *
+       * changing the resolution of this texture to 2 for example will make it appear twice as small when rendered (as pixel
+       * density will have increased)
+       */
+      get resolution() {
+        return this._resolution;
+      }
+      set resolution(resolution) {
+        if (this._resolution === resolution) return;
+        this._resolution = resolution;
+        this.width = this.pixelWidth / resolution;
+        this.height = this.pixelHeight / resolution;
+      }
+      /**
+       * Resize the texture, this is handy if you want to use the texture as a render texture
+       * @param width - the new width of the texture
+       * @param height - the new height of the texture
+       * @param resolution - the new resolution of the texture
+       * @returns - if the texture was resized
+       */
+      resize(width, height, resolution) {
+        resolution || (resolution = this._resolution);
+        width || (width = this.width);
+        height || (height = this.height);
+        const newPixelWidth = Math.round(width * resolution);
+        const newPixelHeight = Math.round(height * resolution);
+        this.width = newPixelWidth / resolution;
+        this.height = newPixelHeight / resolution;
+        this._resolution = resolution;
+        if (this.pixelWidth === newPixelWidth && this.pixelHeight === newPixelHeight) {
+          return false;
+        }
+        this._refreshPOT();
+        this.pixelWidth = newPixelWidth;
+        this.pixelHeight = newPixelHeight;
+        this.emit("resize", this);
+        this._resourceId = uid("resource");
+        this.emit("change", this);
+        return true;
+      }
+      /**
+       * Lets the renderer know that this texture has been updated and its mipmaps should be re-generated.
+       * This is only important for RenderTexture instances, as standard Texture instances will have their
+       * mipmaps generated on upload. You should call this method after you make any change to the texture
+       *
+       * The reason for this is is can be quite expensive to update mipmaps for a texture. So by default,
+       * We want you, the developer to specify when this action should happen.
+       *
+       * Generally you don't want to have mipmaps generated on Render targets that are changed every frame,
+       */
+      updateMipmaps() {
+        if (this.autoGenerateMipmaps && this.mipLevelCount > 1) {
+          this.emit("updateMipmaps", this);
+        }
+      }
+      set wrapMode(value) {
+        this._style.wrapMode = value;
+      }
+      get wrapMode() {
+        return this._style.wrapMode;
+      }
+      set scaleMode(value) {
+        this._style.scaleMode = value;
+      }
+      /** setting this will set magFilter,minFilter and mipmapFilter all at once!  */
+      get scaleMode() {
+        return this._style.scaleMode;
+      }
+      /**
+       * Refresh check for isPowerOfTwo texture based on size
+       * @private
+       */
+      _refreshPOT() {
+        this.isPowerOfTwo = isPow2(this.pixelWidth) && isPow2(this.pixelHeight);
+      }
+      static test(_resource) {
+        throw new Error("Unimplemented");
+      }
+    };
+    _TextureSource.defaultOptions = {
+      resolution: 1,
+      format: "bgra8unorm",
+      alphaMode: "premultiply-alpha-on-upload",
+      arrayLayerCount: 1,
+      mipLevelCount: 1,
+      autoGenerateMipmaps: false,
+      sampleCount: 1,
+      antialias: false,
+      autoGarbageCollect: false
+    };
+    TextureSource = _TextureSource;
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/shared/texture/sources/BufferImageSource.mjs
+var BufferImageSource;
+var init_BufferImageSource = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/shared/texture/sources/BufferImageSource.mjs"() {
+    init_Extensions();
+    init_isIntegerFormat();
+    init_TextureSource();
+    BufferImageSource = class extends TextureSource {
+      constructor(options) {
+        const depthOrArrayLayers = options.depth ?? options.arrayLayerCount ?? 1;
+        const buffer = options.resource || new Float32Array(options.width * options.height * depthOrArrayLayers * 4);
+        let format = options.format;
+        if (!format) {
+          if (buffer instanceof Float32Array) {
+            format = "rgba32float";
+          } else if (buffer instanceof Int32Array) {
+            format = "rgba32uint";
+          } else if (buffer instanceof Uint32Array) {
+            format = "rgba32uint";
+          } else if (buffer instanceof Int16Array) {
+            format = "rgba16uint";
+          } else if (buffer instanceof Uint16Array) {
+            format = "rgba16uint";
+          } else if (buffer instanceof Int8Array) {
+            format = "bgra8unorm";
+          } else {
+            format = "bgra8unorm";
+          }
+        }
+        const noPremultiply = isIntegerFormat(format) || depthOrArrayLayers > 1;
+        super({
+          ...noPremultiply && { alphaMode: "no-premultiply-alpha" },
+          ...options,
+          resource: buffer,
+          format
+        });
+        this.uploadMethodId = "buffer";
+        this._updateStart = 0;
+        this._updateEnd = Infinity;
+      }
+      /**
+       * Uploads the buffer to the GPU. Call this after changing the data in {@link TextureSource#resource}.
+       *
+       * The buffer is a flat list of texels in row-major order, so texel `i` sits at
+       * `x = i % width`, `y = floor(i / width)`. Pass a texel range to upload only that part of
+       * the texture; leave it out to upload everything.
+       *
+       * The upload happens immediately for every renderer that already holds the texture, and the
+       * range applies to this call only. If you change several parts of the buffer, track the dirty
+       * span yourself and call `update` once with the combined range. Each call has a fixed cost on
+       * top of the bytes it moves, which reaches tens of microseconds on some mobile GPUs. One span
+       * usually beats many small calls.
+       *
+       * Partial uploads assume the buffer holds exactly `width * height` texels. A 3D texture or 2D array
+       * always uploads whole, so it takes no range.
+       * @example
+       * ```ts
+       * const data = new Float32Array(4096 * 64 * 4);
+       * const source = new BufferImageSource({ resource: data, width: 4096, height: 64 });
+       *
+       * // change texels 100 to 115 (4 floats per rgba32float texel)
+       * data.fill(1, 100 * 4, 116 * 4);
+       *
+       * // upload only those 16 texels
+       * source.update(100, 116);
+       * ```
+       * @param start - index of the first texel to upload
+       * @param end - index one past the last texel to upload (exclusive, like `TypedArray.subarray`)
+       */
+      update(start = 0, end = Infinity) {
+        if ((start > 0 || end < Infinity) && this.depthOrArrayLayers > 1) {
+          throw new Error("[BufferImageSource] a 3D texture or 2D array uploads whole: call update() with no range.");
+        }
+        this._updateStart = start;
+        this._updateEnd = end;
+        super.update();
+        this._updateStart = 0;
+        this._updateEnd = Infinity;
+      }
+      static test(resource) {
+        return resource instanceof Int8Array || resource instanceof Uint8Array || resource instanceof Uint8ClampedArray || resource instanceof Int16Array || resource instanceof Uint16Array || resource instanceof Int32Array || resource instanceof Uint32Array || resource instanceof Float32Array;
+      }
+    };
+    BufferImageSource.extension = ExtensionType.TextureSource;
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/shared/texture/TextureMatrix.mjs
+var tempMat, TextureMatrix;
+var init_TextureMatrix = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/shared/texture/TextureMatrix.mjs"() {
+    init_Matrix();
+    tempMat = new Matrix();
+    TextureMatrix = class {
+      /**
+       * @param texture - observed texture
+       * @param clampMargin - Changes frame clamping, 0.5 by default. Use -0.5 for extra border.
+       */
+      constructor(texture, clampMargin) {
+        this.mapCoord = new Matrix();
+        this.uClampFrame = new Float32Array(4);
+        this.uClampOffset = new Float32Array(2);
+        this._updateID = 0;
+        this.clampOffset = 0;
+        if (typeof clampMargin === "undefined") {
+          this.clampMargin = texture.width < 10 ? 0 : 0.5;
+        } else {
+          this.clampMargin = clampMargin;
+        }
+        this.isSimple = false;
+        this.texture = texture;
+      }
+      /** Texture property. */
+      get texture() {
+        return this._texture;
+      }
+      set texture(value) {
+        if (this._texture !== value) {
+          this._texture?.removeListener("update", this.update, this);
+          this._texture = value;
+          this._texture.addListener("update", this.update, this);
+        }
+        this.update();
+      }
+      /** Releases the observed texture, removing the `update` listener from it. */
+      destroy() {
+        this._texture?.removeListener("update", this.update, this);
+        this._texture = null;
+      }
+      /**
+       * Multiplies uvs array to transform
+       * @param uvs - mesh uvs
+       * @param [out=uvs] - output
+       * @returns - output
+       */
+      multiplyUvs(uvs, out2) {
+        if (out2 === void 0) {
+          out2 = uvs;
+        }
+        const mat = this.mapCoord;
+        for (let i = 0; i < uvs.length; i += 2) {
+          const x2 = uvs[i];
+          const y2 = uvs[i + 1];
+          out2[i] = x2 * mat.a + y2 * mat.c + mat.tx;
+          out2[i + 1] = x2 * mat.b + y2 * mat.d + mat.ty;
+        }
+        return out2;
+      }
+      /**
+       * Updates matrices if texture was changed
+       * @returns - whether or not it was updated
+       */
+      update() {
+        const tex = this._texture;
+        this._updateID++;
+        const uvs = tex.uvs;
+        this.mapCoord.set(uvs.x1 - uvs.x0, uvs.y1 - uvs.y0, uvs.x3 - uvs.x0, uvs.y3 - uvs.y0, uvs.x0, uvs.y0);
+        const orig = tex.orig;
+        const trim = tex.trim;
+        if (trim) {
+          tempMat.set(
+            orig.width / trim.width,
+            0,
+            0,
+            orig.height / trim.height,
+            -trim.x / trim.width,
+            -trim.y / trim.height
+          );
+          this.mapCoord.append(tempMat);
+        }
+        const texBase = tex.source;
+        const frame = this.uClampFrame;
+        const margin = this.clampMargin / texBase._resolution;
+        const offset = this.clampOffset / texBase._resolution;
+        frame[0] = (tex.frame.x + margin + offset) / texBase.width;
+        frame[1] = (tex.frame.y + margin + offset) / texBase.height;
+        frame[2] = (tex.frame.x + tex.frame.width - margin + offset) / texBase.width;
+        frame[3] = (tex.frame.y + tex.frame.height - margin + offset) / texBase.height;
+        this.uClampOffset[0] = this.clampOffset / texBase.pixelWidth;
+        this.uClampOffset[1] = this.clampOffset / texBase.pixelHeight;
+        this.isSimple = tex.frame.width === texBase.width && tex.frame.height === texBase.height && tex.rotate === 0;
+        return true;
+      }
+    };
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/shared/texture/Texture.mjs
+var Texture;
+var init_Texture = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/shared/texture/Texture.mjs"() {
+    init_eventemitter3();
+    init_groupD8();
+    init_Rectangle();
+    init_uid();
+    init_deprecation();
+    init_NOOP();
+    init_BufferImageSource();
+    init_TextureSource();
+    init_TextureMatrix();
+    Texture = class extends eventemitter3_default {
+      /**
+       * @param {TextureOptions} options - Options for the texture
+       */
+      constructor({
+        source: source2,
+        label,
+        frame,
+        orig,
+        trim,
+        defaultAnchor,
+        defaultBorders,
+        rotate,
+        dynamic
+      } = {}) {
+        super();
+        this.uid = uid("texture");
+        this.uvs = { x0: 0, y0: 0, x1: 0, y1: 0, x2: 0, y2: 0, x3: 0, y3: 0 };
+        this.frame = new Rectangle();
+        this.noFrame = false;
+        this.dynamic = false;
+        this.isTexture = true;
+        this.label = label;
+        this.source = source2?.source ?? new TextureSource();
+        this.noFrame = !frame;
+        if (frame) {
+          this.frame.copyFrom(frame);
+        } else {
+          const { width, height } = this._source;
+          this.frame.width = width;
+          this.frame.height = height;
+        }
+        this.orig = orig || this.frame;
+        this.trim = trim;
+        this.rotate = rotate ?? 0;
+        this.defaultAnchor = defaultAnchor;
+        this.defaultBorders = defaultBorders;
+        this.destroyed = false;
+        this.dynamic = dynamic || false;
+        this.updateUvs();
+      }
+      set source(value) {
+        if (this._source) {
+          this._source.off("resize", this.update, this);
+        }
+        this._source = value;
+        value.on("resize", this.update, this);
+        this.emit("update", this);
+      }
+      /** the underlying source of the texture (equivalent of baseTexture in v7) */
+      get source() {
+        return this._source;
+      }
+      /** returns a TextureMatrix instance for this texture. By default, that object is not created because its heavy. */
+      get textureMatrix() {
+        if (!this._textureMatrix) {
+          this._textureMatrix = new TextureMatrix(this);
+        }
+        return this._textureMatrix;
+      }
+      /** The width of the Texture in pixels. */
+      get width() {
+        return this.orig.width;
+      }
+      /** The height of the Texture in pixels. */
+      get height() {
+        return this.orig.height;
+      }
+      /** Call this function when you have modified the frame of this texture. */
+      updateUvs() {
+        const { uvs, frame } = this;
+        const { width, height } = this._source;
+        const nX = frame.x / width;
+        const nY = frame.y / height;
+        const nW = frame.width / width;
+        const nH = frame.height / height;
+        let rotate = this.rotate;
+        if (rotate) {
+          const w2 = nW / 2;
+          const h2 = nH / 2;
+          const cX = nX + w2;
+          const cY = nY + h2;
+          rotate = groupD8.add(rotate, groupD8.NW);
+          uvs.x0 = cX + w2 * groupD8.uX(rotate);
+          uvs.y0 = cY + h2 * groupD8.uY(rotate);
+          rotate = groupD8.add(rotate, 2);
+          uvs.x1 = cX + w2 * groupD8.uX(rotate);
+          uvs.y1 = cY + h2 * groupD8.uY(rotate);
+          rotate = groupD8.add(rotate, 2);
+          uvs.x2 = cX + w2 * groupD8.uX(rotate);
+          uvs.y2 = cY + h2 * groupD8.uY(rotate);
+          rotate = groupD8.add(rotate, 2);
+          uvs.x3 = cX + w2 * groupD8.uX(rotate);
+          uvs.y3 = cY + h2 * groupD8.uY(rotate);
+        } else {
+          uvs.x0 = nX;
+          uvs.y0 = nY;
+          uvs.x1 = nX + nW;
+          uvs.y1 = nY;
+          uvs.x2 = nX + nW;
+          uvs.y2 = nY + nH;
+          uvs.x3 = nX;
+          uvs.y3 = nY + nH;
+        }
+      }
+      /**
+       * Destroys this texture
+       * @param destroySource - Destroy the source when the texture is destroyed.
+       */
+      destroy(destroySource = false) {
+        if (this._source) {
+          this._source.off("resize", this.update, this);
+          if (destroySource) {
+            this._source.destroy();
+            this._source = null;
+          }
+        }
+        this._textureMatrix = null;
+        this.destroyed = true;
+        this.emit("destroy", this);
+        this.removeAllListeners();
+      }
+      /**
+       * Call this if you have modified the `texture outside` of the constructor.
+       *
+       * If you have modified this texture's source, you must separately call `texture.source.update()` to see those changes.
+       */
+      update() {
+        if (this.noFrame) {
+          this.frame.width = this._source.width;
+          this.frame.height = this._source.height;
+        }
+        this.updateUvs();
+        this.emit("update", this);
+      }
+      /** @deprecated since 8.0.0 */
+      get baseTexture() {
+        deprecation(v8_0_0, "Texture.baseTexture is now Texture.source");
+        return this._source;
+      }
+    };
+    Texture.EMPTY = new Texture({
+      label: "EMPTY",
+      source: new TextureSource({
+        label: "EMPTY"
+      })
+    });
+    Texture.EMPTY.destroy = NOOP;
+    Texture.WHITE = new Texture({
+      source: new BufferImageSource({
+        resource: new Uint8Array([255, 255, 255, 255]),
+        width: 1,
+        height: 1,
+        alphaMode: "premultiply-alpha-on-upload",
+        label: "WHITE"
+      }),
+      label: "WHITE"
+    });
+    Texture.WHITE.destroy = NOOP;
+  }
+});
+
+// node_modules/pixi.js/lib/utils/data/updateQuadBounds.mjs
+function updateQuadBounds(bounds, anchor, texture) {
+  const { width, height } = texture.orig;
+  const trim = texture.trim;
+  if (trim) {
+    const sourceWidth = trim.width;
+    const sourceHeight = trim.height;
+    bounds.minX = trim.x - anchor._x * width;
+    bounds.maxX = bounds.minX + sourceWidth;
+    bounds.minY = trim.y - anchor._y * height;
+    bounds.maxY = bounds.minY + sourceHeight;
+  } else {
+    bounds.minX = -anchor._x * width;
+    bounds.maxX = bounds.minX + width;
+    bounds.minY = -anchor._y * height;
+    bounds.maxY = bounds.minY + height;
+  }
+}
+var init_updateQuadBounds = __esm({
+  "node_modules/pixi.js/lib/utils/data/updateQuadBounds.mjs"() {
+    "use strict";
+  }
+});
+
+// node_modules/pixi.js/lib/scene/container/bounds/Bounds.mjs
+var defaultMatrix, Bounds;
+var init_Bounds = __esm({
+  "node_modules/pixi.js/lib/scene/container/bounds/Bounds.mjs"() {
+    init_Matrix();
+    init_Rectangle();
+    defaultMatrix = new Matrix();
+    Bounds = class _Bounds {
+      /**
+       * Creates a new Bounds object.
+       * @param minX - The minimum X coordinate of the bounds.
+       * @param minY - The minimum Y coordinate of the bounds.
+       * @param maxX - The maximum X coordinate of the bounds.
+       * @param maxY - The maximum Y coordinate of the bounds.
+       */
+      constructor(minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity) {
+        this.minX = Infinity;
+        this.minY = Infinity;
+        this.maxX = -Infinity;
+        this.maxY = -Infinity;
+        this.matrix = defaultMatrix;
+        this.minX = minX;
+        this.minY = minY;
+        this.maxX = maxX;
+        this.maxY = maxY;
+      }
+      /**
+       * Checks if bounds are empty, meaning either width or height is zero or negative.
+       * Empty bounds occur when min values exceed max values on either axis.
+       * @example
+       * ```ts
+       * const bounds = new Bounds();
+       *
+       * // Check if newly created bounds are empty
+       * console.log(bounds.isEmpty()); // true, default bounds are empty
+       *
+       * // Add frame and check again
+       * bounds.addFrame(0, 0, 100, 100);
+       * console.log(bounds.isEmpty()); // false, bounds now have area
+       *
+       * // Clear bounds
+       * bounds.clear();
+       * console.log(bounds.isEmpty()); // true, bounds are empty again
+       * ```
+       * @returns True if bounds are empty (have no area)
+       * @see {@link Bounds#clear} For resetting bounds
+       * @see {@link Bounds#isValid} For checking validity
+       */
+      isEmpty() {
+        return this.minX > this.maxX || this.minY > this.maxY;
+      }
+      /**
+       * The bounding rectangle representation of these bounds.
+       * Lazily creates and updates a Rectangle instance based on the current bounds.
+       * @example
+       * ```ts
+       * const bounds = new Bounds(0, 0, 100, 100);
+       *
+       * // Get rectangle representation
+       * const rect = bounds.rectangle;
+       * console.log(rect.x, rect.y, rect.width, rect.height);
+       *
+       * // Use for hit testing
+       * if (bounds.rectangle.contains(mouseX, mouseY)) {
+       *     console.log('Mouse is inside bounds!');
+       * }
+       * ```
+       * @see {@link Rectangle} For rectangle methods
+       * @see {@link Bounds.isEmpty} For bounds validation
+       */
+      get rectangle() {
+        if (!this._rectangle) {
+          this._rectangle = new Rectangle();
+        }
+        const rectangle = this._rectangle;
+        if (this.minX > this.maxX || this.minY > this.maxY) {
+          rectangle.x = 0;
+          rectangle.y = 0;
+          rectangle.width = 0;
+          rectangle.height = 0;
+        } else {
+          rectangle.copyFromBounds(this);
+        }
+        return rectangle;
+      }
+      /**
+       * Clears the bounds and resets all coordinates to their default values.
+       * Resets the transformation matrix back to identity.
+       * @example
+       * ```ts
+       * const bounds = new Bounds(0, 0, 100, 100);
+       * console.log(bounds.isEmpty()); // false
+       * // Clear the bounds
+       * bounds.clear();
+       * console.log(bounds.isEmpty()); // true
+       * ```
+       * @returns This bounds object for chaining
+       */
+      clear() {
+        this.minX = Infinity;
+        this.minY = Infinity;
+        this.maxX = -Infinity;
+        this.maxY = -Infinity;
+        this.matrix = defaultMatrix;
+        return this;
+      }
+      /**
+       * Sets the bounds directly using coordinate values.
+       * Provides a way to set all bounds values at once.
+       * @example
+       * ```ts
+       * const bounds = new Bounds();
+       * bounds.set(0, 0, 100, 100);
+       * ```
+       * @param x0 - Left X coordinate of frame
+       * @param y0 - Top Y coordinate of frame
+       * @param x1 - Right X coordinate of frame
+       * @param y1 - Bottom Y coordinate of frame
+       * @see {@link Bounds#addFrame} For matrix-aware bounds setting
+       * @see {@link Bounds#clear} For resetting bounds
+       */
+      set(x0, y0, x1, y1) {
+        this.minX = x0;
+        this.minY = y0;
+        this.maxX = x1;
+        this.maxY = y1;
+      }
+      /**
+       * Adds a rectangular frame to the bounds, optionally transformed by a matrix.
+       * Updates the bounds to encompass the new frame coordinates.
+       * @example
+       * ```ts
+       * const bounds = new Bounds();
+       * bounds.addFrame(0, 0, 100, 100);
+       *
+       * // Add transformed frame
+       * const matrix = new Matrix()
+       *     .translate(50, 50)
+       *     .rotate(Math.PI / 4);
+       * bounds.addFrame(0, 0, 100, 100, matrix);
+       * ```
+       * @param x0 - Left X coordinate of frame
+       * @param y0 - Top Y coordinate of frame
+       * @param x1 - Right X coordinate of frame
+       * @param y1 - Bottom Y coordinate of frame
+       * @param matrix - Optional transformation matrix
+       * @see {@link Bounds#addRect} For adding Rectangle objects
+       * @see {@link Bounds#addBounds} For adding other Bounds
+       */
+      addFrame(x0, y0, x1, y1, matrix) {
+        matrix || (matrix = this.matrix);
+        const a = matrix.a;
+        const b = matrix.b;
+        const c2 = matrix.c;
+        const d = matrix.d;
+        const tx = matrix.tx;
+        const ty = matrix.ty;
+        let minX = this.minX;
+        let minY = this.minY;
+        let maxX = this.maxX;
+        let maxY = this.maxY;
+        let x2 = a * x0 + c2 * y0 + tx;
+        let y2 = b * x0 + d * y0 + ty;
+        if (x2 < minX) minX = x2;
+        if (y2 < minY) minY = y2;
+        if (x2 > maxX) maxX = x2;
+        if (y2 > maxY) maxY = y2;
+        x2 = a * x1 + c2 * y0 + tx;
+        y2 = b * x1 + d * y0 + ty;
+        if (x2 < minX) minX = x2;
+        if (y2 < minY) minY = y2;
+        if (x2 > maxX) maxX = x2;
+        if (y2 > maxY) maxY = y2;
+        x2 = a * x0 + c2 * y1 + tx;
+        y2 = b * x0 + d * y1 + ty;
+        if (x2 < minX) minX = x2;
+        if (y2 < minY) minY = y2;
+        if (x2 > maxX) maxX = x2;
+        if (y2 > maxY) maxY = y2;
+        x2 = a * x1 + c2 * y1 + tx;
+        y2 = b * x1 + d * y1 + ty;
+        if (x2 < minX) minX = x2;
+        if (y2 < minY) minY = y2;
+        if (x2 > maxX) maxX = x2;
+        if (y2 > maxY) maxY = y2;
+        this.minX = minX;
+        this.minY = minY;
+        this.maxX = maxX;
+        this.maxY = maxY;
+      }
+      /**
+       * Adds a rectangle to the bounds, optionally transformed by a matrix.
+       * Updates the bounds to encompass the given rectangle.
+       * @example
+       * ```ts
+       * const bounds = new Bounds();
+       * // Add simple rectangle
+       * const rect = new Rectangle(0, 0, 100, 100);
+       * bounds.addRect(rect);
+       *
+       * // Add transformed rectangle
+       * const matrix = new Matrix()
+       *     .translate(50, 50)
+       *     .rotate(Math.PI / 4);
+       * bounds.addRect(rect, matrix);
+       * ```
+       * @param rect - The rectangle to be added
+       * @param matrix - Optional transformation matrix
+       * @see {@link Bounds#addFrame} For adding raw coordinates
+       * @see {@link Bounds#addBounds} For adding other bounds
+       */
+      addRect(rect, matrix) {
+        this.addFrame(rect.x, rect.y, rect.x + rect.width, rect.y + rect.height, matrix);
+      }
+      /**
+       * Adds another bounds object to this one, optionally transformed by a matrix.
+       * Expands the bounds to include the given bounds' area.
+       * @example
+       * ```ts
+       * const bounds = new Bounds();
+       *
+       * // Add child bounds
+       * const childBounds = sprite.getBounds();
+       * bounds.addBounds(childBounds);
+       *
+       * // Add transformed bounds
+       * const matrix = new Matrix()
+       *     .scale(2, 2);
+       * bounds.addBounds(childBounds, matrix);
+       * ```
+       * @param bounds - The bounds to be added
+       * @param matrix - Optional transformation matrix
+       * @see {@link Bounds#addFrame} For adding raw coordinates
+       * @see {@link Bounds#addRect} For adding rectangles
+       */
+      addBounds(bounds, matrix) {
+        this.addFrame(bounds.minX, bounds.minY, bounds.maxX, bounds.maxY, matrix);
+      }
+      /**
+       * Adds other Bounds as a mask, creating an intersection of the two bounds.
+       * Only keeps the overlapping region between current bounds and mask bounds.
+       * @example
+       * ```ts
+       * const bounds = new Bounds(0, 0, 100, 100);
+       * // Create mask bounds
+       * const mask = new Bounds();
+       * mask.addFrame(50, 50, 150, 150);
+       * // Apply mask - results in bounds of (50,50,100,100)
+       * bounds.addBoundsMask(mask);
+       * ```
+       * @param mask - The Bounds to use as a mask
+       * @see {@link Bounds#addBounds} For union operation
+       * @see {@link Bounds#fit} For fitting to rectangle
+       */
+      addBoundsMask(mask) {
+        this.minX = this.minX > mask.minX ? this.minX : mask.minX;
+        this.minY = this.minY > mask.minY ? this.minY : mask.minY;
+        this.maxX = this.maxX < mask.maxX ? this.maxX : mask.maxX;
+        this.maxY = this.maxY < mask.maxY ? this.maxY : mask.maxY;
+      }
+      /**
+       * Applies a transformation matrix to the bounds, updating its coordinates.
+       * Transforms all corners of the bounds using the given matrix.
+       * @example
+       * ```ts
+       * const bounds = new Bounds(0, 0, 100, 100);
+       * // Apply translation
+       * const translateMatrix = new Matrix()
+       *     .translate(50, 50);
+       * bounds.applyMatrix(translateMatrix);
+       * ```
+       * @param matrix - The matrix to apply to the bounds
+       * @see {@link Matrix} For matrix operations
+       * @see {@link Bounds#addFrame} For adding transformed frames
+       */
+      applyMatrix(matrix) {
+        const minX = this.minX;
+        const minY = this.minY;
+        const maxX = this.maxX;
+        const maxY = this.maxY;
+        const { a, b, c: c2, d, tx, ty } = matrix;
+        let x2 = a * minX + c2 * minY + tx;
+        let y2 = b * minX + d * minY + ty;
+        this.minX = x2;
+        this.minY = y2;
+        this.maxX = x2;
+        this.maxY = y2;
+        x2 = a * maxX + c2 * minY + tx;
+        y2 = b * maxX + d * minY + ty;
+        this.minX = x2 < this.minX ? x2 : this.minX;
+        this.minY = y2 < this.minY ? y2 : this.minY;
+        this.maxX = x2 > this.maxX ? x2 : this.maxX;
+        this.maxY = y2 > this.maxY ? y2 : this.maxY;
+        x2 = a * minX + c2 * maxY + tx;
+        y2 = b * minX + d * maxY + ty;
+        this.minX = x2 < this.minX ? x2 : this.minX;
+        this.minY = y2 < this.minY ? y2 : this.minY;
+        this.maxX = x2 > this.maxX ? x2 : this.maxX;
+        this.maxY = y2 > this.maxY ? y2 : this.maxY;
+        x2 = a * maxX + c2 * maxY + tx;
+        y2 = b * maxX + d * maxY + ty;
+        this.minX = x2 < this.minX ? x2 : this.minX;
+        this.minY = y2 < this.minY ? y2 : this.minY;
+        this.maxX = x2 > this.maxX ? x2 : this.maxX;
+        this.maxY = y2 > this.maxY ? y2 : this.maxY;
+      }
+      /**
+       * Resizes the bounds object to fit within the given rectangle.
+       * Clips the bounds if they extend beyond the rectangle's edges.
+       * @example
+       * ```ts
+       * const bounds = new Bounds(0, 0, 200, 200);
+       * // Fit within viewport
+       * const viewport = new Rectangle(50, 50, 100, 100);
+       * bounds.fit(viewport);
+       * // bounds are now (50, 50, 150, 150)
+       * ```
+       * @param rect - The rectangle to fit within
+       * @returns This bounds object for chaining
+       * @see {@link Bounds#addBoundsMask} For intersection
+       * @see {@link Bounds#pad} For expanding bounds
+       */
+      fit(rect) {
+        if (this.minX < rect.left) this.minX = rect.left;
+        if (this.maxX > rect.right) this.maxX = rect.right;
+        if (this.minY < rect.top) this.minY = rect.top;
+        if (this.maxY > rect.bottom) this.maxY = rect.bottom;
+        return this;
+      }
+      /**
+       * Resizes the bounds object to include the given bounds.
+       * Similar to fit() but works with raw coordinate values instead of a Rectangle.
+       * @example
+       * ```ts
+       * const bounds = new Bounds(0, 0, 200, 200);
+       * // Fit to specific coordinates
+       * bounds.fitBounds(50, 150, 50, 150);
+       * // bounds are now (50, 50, 150, 150)
+       * ```
+       * @param left - The left value of the bounds
+       * @param right - The right value of the bounds
+       * @param top - The top value of the bounds
+       * @param bottom - The bottom value of the bounds
+       * @returns This bounds object for chaining
+       * @see {@link Bounds#fit} For fitting to Rectangle
+       * @see {@link Bounds#addBoundsMask} For intersection
+       */
+      fitBounds(left, right, top, bottom) {
+        if (this.minX < left) this.minX = left;
+        if (this.maxX > right) this.maxX = right;
+        if (this.minY < top) this.minY = top;
+        if (this.maxY > bottom) this.maxY = bottom;
+        return this;
+      }
+      /**
+       * Pads bounds object, making it grow in all directions.
+       * If paddingY is omitted, both paddingX and paddingY will be set to paddingX.
+       * @example
+       * ```ts
+       * const bounds = new Bounds(0, 0, 100, 100);
+       *
+       * // Add equal padding
+       * bounds.pad(10);
+       * // bounds are now (-10, -10, 110, 110)
+       *
+       * // Add different padding for x and y
+       * bounds.pad(20, 10);
+       * // bounds are now (-30, -20, 130, 120)
+       * ```
+       * @param paddingX - The horizontal padding amount
+       * @param paddingY - The vertical padding amount
+       * @returns This bounds object for chaining
+       * @see {@link Bounds#fit} For constraining bounds
+       * @see {@link Bounds#scale} For uniform scaling
+       */
+      pad(paddingX, paddingY = paddingX) {
+        this.minX -= paddingX;
+        this.maxX += paddingX;
+        this.minY -= paddingY;
+        this.maxY += paddingY;
+        return this;
+      }
+      /**
+       * Ceils the bounds by rounding up max values and rounding down min values.
+       * Useful for pixel-perfect calculations and avoiding fractional pixels.
+       * @example
+       * ```ts
+       * const bounds = new Bounds();
+       * bounds.set(10.2, 10.9, 50.1, 50.8);
+       *
+       * // Round to whole pixels
+       * bounds.ceil();
+       * // bounds are now (10, 10, 51, 51)
+       * ```
+       * @returns This bounds object for chaining
+       * @see {@link Bounds#scale} For size adjustments
+       * @see {@link Bounds#fit} For constraining bounds
+       */
+      ceil() {
+        this.minX = Math.floor(this.minX);
+        this.minY = Math.floor(this.minY);
+        this.maxX = Math.ceil(this.maxX);
+        this.maxY = Math.ceil(this.maxY);
+        return this;
+      }
+      /**
+       * Creates a new Bounds instance with the same values.
+       * @example
+       * ```ts
+       * const bounds = new Bounds(0, 0, 100, 100);
+       *
+       * // Create a copy
+       * const copy = bounds.clone();
+       *
+       * // Original and copy are independent
+       * bounds.pad(10);
+       * console.log(copy.width === bounds.width); // false
+       * ```
+       * @returns A new Bounds instance with the same values
+       * @see {@link Bounds#copyFrom} For reusing existing bounds
+       */
+      clone() {
+        return new _Bounds(this.minX, this.minY, this.maxX, this.maxY);
+      }
+      /**
+       * Scales the bounds by the given values, adjusting all edges proportionally.
+       * @example
+       * ```ts
+       * const bounds = new Bounds(0, 0, 100, 100);
+       *
+       * // Scale uniformly
+       * bounds.scale(2);
+       * // bounds are now (0, 0, 200, 200)
+       *
+       * // Scale non-uniformly
+       * bounds.scale(0.5, 2);
+       * // bounds are now (0, 0, 100, 400)
+       * ```
+       * @param x - The X value to scale by
+       * @param y - The Y value to scale by (defaults to x)
+       * @returns This bounds object for chaining
+       * @see {@link Bounds#pad} For adding padding
+       * @see {@link Bounds#fit} For constraining size
+       */
+      scale(x2, y2 = x2) {
+        this.minX *= x2;
+        this.minY *= y2;
+        this.maxX *= x2;
+        this.maxY *= y2;
+        return this;
+      }
+      /**
+       * The x position of the bounds in local space.
+       * Setting this value will move the bounds while maintaining its width.
+       * @example
+       * ```ts
+       * const bounds = new Bounds(0, 0, 100, 100);
+       * // Get x position
+       * console.log(bounds.x); // 0
+       *
+       * // Move bounds horizontally
+       * bounds.x = 50;
+       * console.log(bounds.minX, bounds.maxX); // 50, 150
+       *
+       * // Width stays the same
+       * console.log(bounds.width); // Still 100
+       * ```
+       */
+      get x() {
+        return this.minX;
+      }
+      set x(value) {
+        const width = this.maxX - this.minX;
+        this.minX = value;
+        this.maxX = value + width;
+      }
+      /**
+       * The y position of the bounds in local space.
+       * Setting this value will move the bounds while maintaining its height.
+       * @example
+       * ```ts
+       * const bounds = new Bounds(0, 0, 100, 100);
+       * // Get y position
+       * console.log(bounds.y); // 0
+       *
+       * // Move bounds vertically
+       * bounds.y = 50;
+       * console.log(bounds.minY, bounds.maxY); // 50, 150
+       *
+       * // Height stays the same
+       * console.log(bounds.height); // Still 100
+       * ```
+       */
+      get y() {
+        return this.minY;
+      }
+      set y(value) {
+        const height = this.maxY - this.minY;
+        this.minY = value;
+        this.maxY = value + height;
+      }
+      /**
+       * The width value of the bounds.
+       * Represents the distance between minX and maxX coordinates.
+       * @example
+       * ```ts
+       * const bounds = new Bounds(0, 0, 100, 100);
+       * // Get width
+       * console.log(bounds.width); // 100
+       * // Resize width
+       * bounds.width = 200;
+       * console.log(bounds.maxX - bounds.minX); // 200
+       * ```
+       */
+      get width() {
+        return this.maxX - this.minX;
+      }
+      set width(value) {
+        this.maxX = this.minX + value;
+      }
+      /**
+       * The height value of the bounds.
+       * Represents the distance between minY and maxY coordinates.
+       * @example
+       * ```ts
+       * const bounds = new Bounds(0, 0, 100, 100);
+       * // Get height
+       * console.log(bounds.height); // 100
+       * // Resize height
+       * bounds.height = 150;
+       * console.log(bounds.maxY - bounds.minY); // 150
+       * ```
+       */
+      get height() {
+        return this.maxY - this.minY;
+      }
+      set height(value) {
+        this.maxY = this.minY + value;
+      }
+      /**
+       * The left edge coordinate of the bounds.
+       * Alias for minX.
+       * @example
+       * ```ts
+       * const bounds = new Bounds(50, 0, 150, 100);
+       * console.log(bounds.left); // 50
+       * console.log(bounds.left === bounds.minX); // true
+       * ```
+       * @readonly
+       */
+      get left() {
+        return this.minX;
+      }
+      /**
+       * The right edge coordinate of the bounds.
+       * Alias for maxX.
+       * @example
+       * ```ts
+       * const bounds = new Bounds(0, 0, 100, 100);
+       * console.log(bounds.right); // 100
+       * console.log(bounds.right === bounds.maxX); // true
+       * ```
+       * @readonly
+       */
+      get right() {
+        return this.maxX;
+      }
+      /**
+       * The top edge coordinate of the bounds.
+       * Alias for minY.
+       * @example
+       * ```ts
+       * const bounds = new Bounds(0, 25, 100, 125);
+       * console.log(bounds.top); // 25
+       * console.log(bounds.top === bounds.minY); // true
+       * ```
+       * @readonly
+       */
+      get top() {
+        return this.minY;
+      }
+      /**
+       * The bottom edge coordinate of the bounds.
+       * Alias for maxY.
+       * @example
+       * ```ts
+       * const bounds = new Bounds(0, 0, 100, 200);
+       * console.log(bounds.bottom); // 200
+       * console.log(bounds.bottom === bounds.maxY); // true
+       * ```
+       * @readonly
+       */
+      get bottom() {
+        return this.maxY;
+      }
+      /**
+       * Whether the bounds has positive width and height.
+       * Checks if both dimensions are greater than zero.
+       * @example
+       * ```ts
+       * const bounds = new Bounds(0, 0, 100, 100);
+       * // Check if bounds are positive
+       * console.log(bounds.isPositive); // true
+       *
+       * // Negative bounds
+       * bounds.maxX = bounds.minX;
+       * console.log(bounds.isPositive); // false, width is 0
+       * ```
+       * @readonly
+       * @see {@link Bounds#isEmpty} For checking empty state
+       * @see {@link Bounds#isValid} For checking validity
+       */
+      get isPositive() {
+        return this.maxX - this.minX > 0 && this.maxY - this.minY > 0;
+      }
+      /**
+       * Whether the bounds has valid coordinates.
+       * Checks if the bounds has been initialized with real values.
+       * @example
+       * ```ts
+       * const bounds = new Bounds();
+       * console.log(bounds.isValid); // false, default state
+       *
+       * // Set valid bounds
+       * bounds.addFrame(0, 0, 100, 100);
+       * console.log(bounds.isValid); // true
+       * ```
+       * @readonly
+       * @see {@link Bounds#isEmpty} For checking empty state
+       * @see {@link Bounds#isPositive} For checking dimensions
+       */
+      get isValid() {
+        return this.minX + this.minY !== Infinity;
+      }
+      /**
+       * Adds vertices from a Float32Array to the bounds, optionally transformed by a matrix.
+       * Used for efficiently updating bounds from raw vertex data.
+       * @example
+       * ```ts
+       * const bounds = new Bounds();
+       *
+       * // Add vertices from geometry
+       * const vertices = new Float32Array([
+       *     0, 0,    // Vertex 1
+       *     100, 0,  // Vertex 2
+       *     100, 100 // Vertex 3
+       * ]);
+       * bounds.addVertexData(vertices, 0, 6);
+       *
+       * // Add transformed vertices
+       * const matrix = new Matrix()
+       *     .translate(50, 50)
+       *     .rotate(Math.PI / 4);
+       * bounds.addVertexData(vertices, 0, 6, matrix);
+       *
+       * // Add subset of vertices
+       * bounds.addVertexData(vertices, 2, 4); // Only second vertex
+       * ```
+       * @param vertexData - The array of vertices to add
+       * @param beginOffset - Starting index in the vertex array
+       * @param endOffset - Ending index in the vertex array (excluded)
+       * @param matrix - Optional transformation matrix
+       * @see {@link Bounds#addFrame} For adding rectangular frames
+       * @see {@link Matrix} For transformation details
+       */
+      addVertexData(vertexData, beginOffset, endOffset, matrix) {
+        let minX = this.minX;
+        let minY = this.minY;
+        let maxX = this.maxX;
+        let maxY = this.maxY;
+        matrix || (matrix = this.matrix);
+        const a = matrix.a;
+        const b = matrix.b;
+        const c2 = matrix.c;
+        const d = matrix.d;
+        const tx = matrix.tx;
+        const ty = matrix.ty;
+        for (let i = beginOffset; i < endOffset; i += 2) {
+          const localX = vertexData[i];
+          const localY = vertexData[i + 1];
+          const x2 = a * localX + c2 * localY + tx;
+          const y2 = b * localX + d * localY + ty;
+          minX = x2 < minX ? x2 : minX;
+          minY = y2 < minY ? y2 : minY;
+          maxX = x2 > maxX ? x2 : maxX;
+          maxY = y2 > maxY ? y2 : maxY;
+        }
+        this.minX = minX;
+        this.minY = minY;
+        this.maxX = maxX;
+        this.maxY = maxY;
+      }
+      /**
+       * Checks if a point is contained within the bounds.
+       * Returns true if the point's coordinates fall within the bounds' area.
+       * @example
+       * ```ts
+       * const bounds = new Bounds(0, 0, 100, 100);
+       * // Basic point check
+       * console.log(bounds.containsPoint(50, 50)); // true
+       * console.log(bounds.containsPoint(150, 150)); // false
+       *
+       * // Check edges
+       * console.log(bounds.containsPoint(0, 0));   // true, includes edges
+       * console.log(bounds.containsPoint(100, 100)); // true, includes edges
+       * ```
+       * @param x - x coordinate to check
+       * @param y - y coordinate to check
+       * @returns True if the point is inside the bounds
+       * @see {@link Bounds#isPositive} For valid bounds check
+       * @see {@link Bounds#rectangle} For Rectangle representation
+       */
+      containsPoint(x2, y2) {
+        if (this.minX <= x2 && this.minY <= y2 && this.maxX >= x2 && this.maxY >= y2) {
+          return true;
+        }
+        return false;
+      }
+      /**
+       * Returns a string representation of the bounds.
+       * Useful for debugging and logging bounds information.
+       * @example
+       * ```ts
+       * const bounds = new Bounds(0, 0, 100, 100);
+       * console.log(bounds.toString()); // "[pixi.js:Bounds minX=0 minY=0 maxX=100 maxY=100 width=100 height=100]"
+       * ```
+       * @returns A string describing the bounds
+       * @see {@link Bounds#copyFrom} For copying bounds
+       * @see {@link Bounds#clone} For creating a new instance
+       */
+      toString() {
+        return `[pixi.js:Bounds minX=${this.minX} minY=${this.minY} maxX=${this.maxX} maxY=${this.maxY} width=${this.width} height=${this.height}]`;
+      }
+      /**
+       * Copies the bounds from another bounds object.
+       * Useful for reusing bounds objects and avoiding allocations.
+       * @example
+       * ```ts
+       * const sourceBounds = new Bounds(0, 0, 100, 100);
+       * // Copy bounds
+       * const targetBounds = new Bounds();
+       * targetBounds.copyFrom(sourceBounds);
+       * ```
+       * @param bounds - The bounds to copy from
+       * @returns This bounds object for chaining
+       * @see {@link Bounds#clone} For creating new instances
+       */
+      copyFrom(bounds) {
+        this.minX = bounds.minX;
+        this.minY = bounds.minY;
+        this.maxX = bounds.maxX;
+        this.maxY = bounds.maxY;
+        return this;
+      }
+    };
   }
 });
 
@@ -1480,1281 +5351,6 @@ var init_cullingMixin = __esm({
   }
 });
 
-// node_modules/pixi.js/lib/maths/misc/const.mjs
-var PI_2, RAD_TO_DEG, DEG_TO_RAD;
-var init_const = __esm({
-  "node_modules/pixi.js/lib/maths/misc/const.mjs"() {
-    "use strict";
-    PI_2 = Math.PI * 2;
-    RAD_TO_DEG = 180 / Math.PI;
-    DEG_TO_RAD = Math.PI / 180;
-  }
-});
-
-// node_modules/pixi.js/lib/maths/point/Point.mjs
-var Point, tempPoint;
-var init_Point = __esm({
-  "node_modules/pixi.js/lib/maths/point/Point.mjs"() {
-    "use strict";
-    Point = class _Point {
-      /**
-       * Creates a new `Point`
-       * @param {number} [x=0] - position of the point on the x axis
-       * @param {number} [y=0] - position of the point on the y axis
-       */
-      constructor(x2 = 0, y2 = 0) {
-        this.x = 0;
-        this.y = 0;
-        this.x = x2;
-        this.y = y2;
-      }
-      /**
-       * Creates a clone of this point, which is a new instance with the same `x` and `y` values.
-       * @example
-       * ```ts
-       * // Basic point cloning
-       * const original = new Point(100, 200);
-       * const copy = original.clone();
-       *
-       * // Clone and modify
-       * const modified = original.clone();
-       * modified.set(300, 400);
-       *
-       * // Verify independence
-       * console.log(original); // Point(100, 200)
-       * console.log(modified); // Point(300, 400)
-       * ```
-       * @remarks
-       * - Creates new Point instance
-       * - Deep copies x and y values
-       * - Independent from original
-       * - Useful for preserving values
-       * @returns A clone of this point
-       * @see {@link Point.copyFrom} For copying into existing point
-       * @see {@link Point.copyTo} For copying to existing point
-       */
-      clone() {
-        return new _Point(this.x, this.y);
-      }
-      /**
-       * Copies x and y from the given point into this point.
-       * @example
-       * ```ts
-       * // Basic copying
-       * const source = new Point(100, 200);
-       * const target = new Point();
-       * target.copyFrom(source);
-       *
-       * // Copy and chain operations
-       * const point = new Point()
-       *     .copyFrom(source)
-       *     .set(x + 50, y + 50);
-       *
-       * // Copy from any PointData
-       * const data = { x: 10, y: 20 };
-       * point.copyFrom(data);
-       * ```
-       * @param p - The point to copy from
-       * @returns The point instance itself
-       * @see {@link Point.copyTo} For copying to another point
-       * @see {@link Point.clone} For creating new point copy
-       */
-      copyFrom(p2) {
-        this.set(p2.x, p2.y);
-        return this;
-      }
-      /**
-       * Copies this point's x and y into the given point.
-       * @example
-       * ```ts
-       * // Basic copying
-       * const source = new Point(100, 200);
-       * const target = new Point();
-       * source.copyTo(target);
-       * ```
-       * @param p - The point to copy to. Can be any type that is or extends `PointLike`
-       * @returns The point (`p`) with values updated
-       * @see {@link Point.copyFrom} For copying from another point
-       * @see {@link Point.clone} For creating new point copy
-       */
-      copyTo(p2) {
-        p2.set(this.x, this.y);
-        return p2;
-      }
-      /**
-       * Checks if another point is equal to this point.
-       *
-       * Compares x and y values using strict equality.
-       * @example
-       * ```ts
-       * // Basic equality check
-       * const p1 = new Point(100, 200);
-       * const p2 = new Point(100, 200);
-       * console.log(p1.equals(p2)); // true
-       *
-       * // Compare with PointData
-       * const data = { x: 100, y: 200 };
-       * console.log(p1.equals(data)); // true
-       *
-       * // Check different points
-       * const p3 = new Point(200, 300);
-       * console.log(p1.equals(p3)); // false
-       * ```
-       * @param p - The point to check
-       * @returns `true` if both `x` and `y` are equal
-       * @see {@link Point.copyFrom} For making points equal
-       * @see {@link PointData} For point data interface
-       */
-      equals(p2) {
-        return p2.x === this.x && p2.y === this.y;
-      }
-      /**
-       * Sets the point to a new x and y position.
-       *
-       * If y is omitted, both x and y will be set to x.
-       * @example
-       * ```ts
-       * // Basic position setting
-       * const point = new Point();
-       * point.set(100, 200);
-       *
-       * // Set both x and y to same value
-       * point.set(50); // x=50, y=50
-       *
-       * // Chain with other operations
-       * point
-       *     .set(10, 20)
-       *     .copyTo(otherPoint);
-       * ```
-       * @param x - Position on the x axis
-       * @param y - Position on the y axis, defaults to x
-       * @returns The point instance itself
-       * @see {@link Point.copyFrom} For copying from another point
-       * @see {@link Point.equals} For comparing positions
-       */
-      set(x2 = 0, y2 = x2) {
-        this.x = x2;
-        this.y = y2;
-        return this;
-      }
-      toString() {
-        return `[pixi.js/math:Point x=${this.x} y=${this.y}]`;
-      }
-      /**
-       * A static Point object with `x` and `y` values of `0`.
-       *
-       * This shared instance is reset to zero values when accessed.
-       *
-       * > [!IMPORTANT] This point is shared and temporary. Do not store references to it.
-       * @example
-       * ```ts
-       * // Use for temporary calculations
-       * const tempPoint = Point.shared;
-       * tempPoint.set(100, 200);
-       * matrix.apply(tempPoint);
-       *
-       * // Will be reset to (0,0) on next access
-       * const fresh = Point.shared; // x=0, y=0
-       * ```
-       * @readonly
-       * @returns A fresh zeroed point for temporary use
-       * @see {@link Point.constructor} For creating new points
-       * @see {@link PointData} For basic point interface
-       */
-      static get shared() {
-        tempPoint.x = 0;
-        tempPoint.y = 0;
-        return tempPoint;
-      }
-    };
-    tempPoint = new Point();
-  }
-});
-
-// node_modules/pixi.js/lib/maths/matrix/Matrix.mjs
-var Matrix, tempMatrix, identityMatrix;
-var init_Matrix = __esm({
-  "node_modules/pixi.js/lib/maths/matrix/Matrix.mjs"() {
-    init_const();
-    init_Point();
-    Matrix = class _Matrix {
-      /**
-       * @param a - x scale
-       * @param b - y skew
-       * @param c - x skew
-       * @param d - y scale
-       * @param tx - x translation
-       * @param ty - y translation
-       */
-      constructor(a = 1, b = 0, c2 = 0, d = 1, tx = 0, ty = 0) {
-        this.array = null;
-        this.a = a;
-        this.b = b;
-        this.c = c2;
-        this.d = d;
-        this.tx = tx;
-        this.ty = ty;
-      }
-      /**
-       * Creates a Matrix object based on the given array.
-       * Populates matrix components from a flat array in column-major order.
-       *
-       * > [!NOTE] Array mapping order:
-       * > ```
-       * > array[0] = a  (x scale)
-       * > array[1] = b  (y skew)
-       * > array[2] = tx (x translation)
-       * > array[3] = c  (x skew)
-       * > array[4] = d  (y scale)
-       * > array[5] = ty (y translation)
-       * > ```
-       * @example
-       * ```ts
-       * // Create matrix from array
-       * const matrix = new Matrix();
-       * matrix.fromArray([
-       *     2, 0,  100,  // a, b, tx
-       *     0, 2,  100   // c, d, ty
-       * ]);
-       *
-       * // Create matrix from typed array
-       * const float32Array = new Float32Array([
-       *     1, 0, 0,     // Scale x1, no skew
-       *     0, 1, 0      // No skew, scale x1
-       * ]);
-       * matrix.fromArray(float32Array);
-       * ```
-       * @param array - The array to populate the matrix from
-       * @see {@link Matrix.toArray} For converting matrix to array
-       * @see {@link Matrix.set} For setting values directly
-       */
-      fromArray(array) {
-        this.a = array[0];
-        this.b = array[1];
-        this.c = array[3];
-        this.d = array[4];
-        this.tx = array[2];
-        this.ty = array[5];
-      }
-      /**
-       * Sets the matrix properties directly.
-       * All matrix components can be set in one call.
-       * @example
-       * ```ts
-       * // Set to identity matrix
-       * matrix.set(1, 0, 0, 1, 0, 0);
-       *
-       * // Set to scale matrix
-       * matrix.set(2, 0, 0, 2, 0, 0); // Scale 2x
-       *
-       * // Set to translation matrix
-       * matrix.set(1, 0, 0, 1, 100, 50); // Move 100,50
-       * ```
-       * @param a - Scale on x axis
-       * @param b - Shear on y axis
-       * @param c - Shear on x axis
-       * @param d - Scale on y axis
-       * @param tx - Translation on x axis
-       * @param ty - Translation on y axis
-       * @returns This matrix. Good for chaining method calls.
-       * @see {@link Matrix.identity} For resetting to identity
-       * @see {@link Matrix.fromArray} For setting from array
-       */
-      set(a, b, c2, d, tx, ty) {
-        this.a = a;
-        this.b = b;
-        this.c = c2;
-        this.d = d;
-        this.tx = tx;
-        this.ty = ty;
-        return this;
-      }
-      /**
-       * Creates an array from the current Matrix object.
-       *
-       * > [!NOTE] The array format is:
-       * > ```
-       * > Non-transposed:
-       * > [a, c, tx,
-       * > b, d, ty,
-       * > 0, 0, 1]
-       * >
-       * > Transposed:
-       * > [a, b, 0,
-       * > c, d, 0,
-       * > tx,ty,1]
-       * > ```
-       * @example
-       * ```ts
-       * // Basic array conversion
-       * const matrix = new Matrix(2, 0, 0, 2, 100, 100);
-       * const array = matrix.toArray();
-       *
-       * // Using existing array
-       * const float32Array = new Float32Array(9);
-       * matrix.toArray(false, float32Array);
-       *
-       * // Get transposed array
-       * const transposed = matrix.toArray(true);
-       * ```
-       * @param transpose - Whether to transpose the matrix
-       * @param out - Optional Float32Array to store the result
-       * @returns The array containing the matrix values
-       * @see {@link Matrix.fromArray} For creating matrix from array
-       * @see {@link Matrix.array} For cached array storage
-       */
-      toArray(transpose, out2) {
-        if (!this.array) {
-          this.array = new Float32Array(9);
-        }
-        const array = out2 || this.array;
-        if (transpose) {
-          array[0] = this.a;
-          array[1] = this.b;
-          array[2] = 0;
-          array[3] = this.c;
-          array[4] = this.d;
-          array[5] = 0;
-          array[6] = this.tx;
-          array[7] = this.ty;
-          array[8] = 1;
-        } else {
-          array[0] = this.a;
-          array[1] = this.c;
-          array[2] = this.tx;
-          array[3] = this.b;
-          array[4] = this.d;
-          array[5] = this.ty;
-          array[6] = 0;
-          array[7] = 0;
-          array[8] = 1;
-        }
-        return array;
-      }
-      /**
-       * Get a new position with the current transformation applied.
-       *
-       * Can be used to go from a child's coordinate space to the world coordinate space. (e.g. rendering)
-       * @example
-       * ```ts
-       * // Basic point transformation
-       * const matrix = new Matrix().translate(100, 50).rotate(Math.PI / 4);
-       * const point = new Point(10, 20);
-       * const transformed = matrix.apply(point);
-       *
-       * // Reuse existing point
-       * const output = new Point();
-       * matrix.apply(point, output);
-       * ```
-       * @param pos - The origin point to transform
-       * @param newPos - Optional point to store the result
-       * @returns The transformed point
-       * @see {@link Matrix.applyInverse} For inverse transformation
-       * @see {@link Point} For point operations
-       */
-      apply(pos, newPos) {
-        newPos = newPos || new Point();
-        const x2 = pos.x;
-        const y2 = pos.y;
-        newPos.x = this.a * x2 + this.c * y2 + this.tx;
-        newPos.y = this.b * x2 + this.d * y2 + this.ty;
-        return newPos;
-      }
-      /**
-       * Get a new position with the inverse of the current transformation applied.
-       *
-       * Can be used to go from the world coordinate space to a child's coordinate space. (e.g. input)
-       * @example
-       * ```ts
-       * // Basic inverse transformation
-       * const matrix = new Matrix().translate(100, 50).rotate(Math.PI / 4);
-       * const worldPoint = new Point(150, 100);
-       * const localPoint = matrix.applyInverse(worldPoint);
-       *
-       * // Reuse existing point
-       * const output = new Point();
-       * matrix.applyInverse(worldPoint, output);
-       *
-       * // Convert mouse position to local space
-       * const mousePoint = new Point(mouseX, mouseY);
-       * const localMouse = matrix.applyInverse(mousePoint);
-       * ```
-       * @param pos - The origin point to inverse-transform
-       * @param newPos - Optional point to store the result
-       * @returns The inverse-transformed point
-       * @see {@link Matrix.apply} For forward transformation
-       * @see {@link Matrix.invert} For getting inverse matrix
-       */
-      applyInverse(pos, newPos) {
-        newPos = newPos || new Point();
-        const a = this.a;
-        const b = this.b;
-        const c2 = this.c;
-        const d = this.d;
-        const tx = this.tx;
-        const ty = this.ty;
-        const id = 1 / (a * d + c2 * -b);
-        const x2 = pos.x;
-        const y2 = pos.y;
-        newPos.x = d * id * x2 + -c2 * id * y2 + (ty * c2 - tx * d) * id;
-        newPos.y = a * id * y2 + -b * id * x2 + (-ty * a + tx * b) * id;
-        return newPos;
-      }
-      /**
-       * Translates the matrix on the x and y axes.
-       * Adds to the position values while preserving scale, rotation and skew.
-       * @example
-       * ```ts
-       * // Basic translation
-       * const matrix = new Matrix();
-       * matrix.translate(100, 50); // Move right 100, down 50
-       *
-       * // Chain with other transformations
-       * matrix
-       *     .scale(2, 2)
-       *     .translate(100, 0)
-       *     .rotate(Math.PI / 4);
-       * ```
-       * @param x - How much to translate on the x axis
-       * @param y - How much to translate on the y axis
-       * @returns This matrix. Good for chaining method calls.
-       * @see {@link Matrix.set} For setting position directly
-       * @see {@link Matrix.setTransform} For complete transform setup
-       */
-      translate(x2, y2) {
-        this.tx += x2;
-        this.ty += y2;
-        return this;
-      }
-      /**
-       * Applies a scale transformation to the matrix.
-       * Multiplies the scale values with existing matrix components.
-       * @example
-       * ```ts
-       * // Basic scaling
-       * const matrix = new Matrix();
-       * matrix.scale(2, 3); // Scale 2x horizontally, 3x vertically
-       *
-       * // Chain with other transformations
-       * matrix
-       *     .translate(100, 100)
-       *     .scale(2, 2)     // Scales after translation
-       *     .rotate(Math.PI / 4);
-       * ```
-       * @param x - The amount to scale horizontally
-       * @param y - The amount to scale vertically
-       * @returns This matrix. Good for chaining method calls.
-       * @see {@link Matrix.setTransform} For setting scale directly
-       * @see {@link Matrix.append} For combining transformations
-       */
-      scale(x2, y2) {
-        this.a *= x2;
-        this.d *= y2;
-        this.c *= x2;
-        this.b *= y2;
-        this.tx *= x2;
-        this.ty *= y2;
-        return this;
-      }
-      /**
-       * Applies a rotation transformation to the matrix.
-       *
-       * Rotates around the origin (0,0) by the given angle in radians.
-       * @example
-       * ```ts
-       * // Basic rotation
-       * const matrix = new Matrix();
-       * matrix.rotate(Math.PI / 4); // Rotate 45 degrees
-       *
-       * // Chain with other transformations
-       * matrix
-       *     .translate(100, 100) // Move to rotation center
-       *     .rotate(Math.PI)     // Rotate 180 degrees
-       *     .scale(2, 2);        // Scale after rotation
-       *
-       * // Common angles
-       * matrix.rotate(Math.PI / 2);  // 90 degrees
-       * matrix.rotate(Math.PI);      // 180 degrees
-       * matrix.rotate(Math.PI * 2);  // 360 degrees
-       * ```
-       * @remarks
-       * - Rotates around origin point (0,0)
-       * - Affects position if translation was set
-       * - Uses counter-clockwise rotation
-       * - Order of operations matters when chaining
-       * @param angle - The angle in radians
-       * @returns This matrix. Good for chaining method calls.
-       * @see {@link Matrix.setTransform} For setting rotation directly
-       * @see {@link Matrix.append} For combining transformations
-       */
-      rotate(angle) {
-        const cos = Math.cos(angle);
-        const sin = Math.sin(angle);
-        const a1 = this.a;
-        const c1 = this.c;
-        const tx1 = this.tx;
-        this.a = a1 * cos - this.b * sin;
-        this.b = a1 * sin + this.b * cos;
-        this.c = c1 * cos - this.d * sin;
-        this.d = c1 * sin + this.d * cos;
-        this.tx = tx1 * cos - this.ty * sin;
-        this.ty = tx1 * sin + this.ty * cos;
-        return this;
-      }
-      /**
-       * Appends the given Matrix to this Matrix.
-       * Combines two matrices by multiplying them together: this = this * matrix
-       * @example
-       * ```ts
-       * // Basic matrix combination
-       * const matrix = new Matrix();
-       * const other = new Matrix().translate(100, 0).rotate(Math.PI / 4);
-       * matrix.append(other);
-       * ```
-       * @remarks
-       * - Order matters: A.append(B) !== B.append(A)
-       * - Modifies current matrix
-       * - Preserves transformation order
-       * - Commonly used for combining transforms
-       * @param matrix - The matrix to append
-       * @returns This matrix. Good for chaining method calls.
-       * @see {@link Matrix.prepend} For prepending transformations
-       * @see {@link Matrix.appendFrom} For appending two external matrices
-       */
-      append(matrix) {
-        const a1 = this.a;
-        const b1 = this.b;
-        const c1 = this.c;
-        const d1 = this.d;
-        this.a = matrix.a * a1 + matrix.b * c1;
-        this.b = matrix.a * b1 + matrix.b * d1;
-        this.c = matrix.c * a1 + matrix.d * c1;
-        this.d = matrix.c * b1 + matrix.d * d1;
-        this.tx = matrix.tx * a1 + matrix.ty * c1 + this.tx;
-        this.ty = matrix.tx * b1 + matrix.ty * d1 + this.ty;
-        return this;
-      }
-      /**
-       * Appends two matrices and sets the result to this matrix.
-       * Performs matrix multiplication: this = A * B
-       * @example
-       * ```ts
-       * // Basic matrix multiplication
-       * const result = new Matrix();
-       * const matrixA = new Matrix().scale(2, 2);
-       * const matrixB = new Matrix().rotate(Math.PI / 4);
-       * result.appendFrom(matrixA, matrixB);
-       * ```
-       * @remarks
-       * - Order matters: A * B !== B * A
-       * - Creates a new transformation from two others
-       * - More efficient than append() for multiple operations
-       * - Does not modify input matrices
-       * @param a - The first matrix to multiply
-       * @param b - The second matrix to multiply
-       * @returns This matrix. Good for chaining method calls.
-       * @see {@link Matrix.append} For single matrix combination
-       * @see {@link Matrix.prepend} For reverse order multiplication
-       */
-      appendFrom(a, b) {
-        const a1 = a.a;
-        const b1 = a.b;
-        const c1 = a.c;
-        const d1 = a.d;
-        const tx = a.tx;
-        const ty = a.ty;
-        const a2 = b.a;
-        const b2 = b.b;
-        const c2 = b.c;
-        const d2 = b.d;
-        this.a = a1 * a2 + b1 * c2;
-        this.b = a1 * b2 + b1 * d2;
-        this.c = c1 * a2 + d1 * c2;
-        this.d = c1 * b2 + d1 * d2;
-        this.tx = tx * a2 + ty * c2 + b.tx;
-        this.ty = tx * b2 + ty * d2 + b.ty;
-        return this;
-      }
-      /**
-       * Sets the matrix based on all the available properties.
-       * Combines position, scale, rotation, skew and pivot in a single operation.
-       * @example
-       * ```ts
-       * // Basic transform setup
-       * const matrix = new Matrix();
-       * matrix.setTransform(
-       *     100, 100,    // position
-       *     0, 0,        // pivot
-       *     2, 2,        // scale
-       *     Math.PI / 4, // rotation (45 degrees)
-       *     0, 0         // skew
-       * );
-       * ```
-       * @remarks
-       * - Updates all matrix components at once
-       * - More efficient than separate transform calls
-       * - Uses radians for rotation and skew
-       * - Pivot affects rotation center
-       * @param x - Position on the x axis
-       * @param y - Position on the y axis
-       * @param pivotX - Pivot on the x axis
-       * @param pivotY - Pivot on the y axis
-       * @param scaleX - Scale on the x axis
-       * @param scaleY - Scale on the y axis
-       * @param rotation - Rotation in radians
-       * @param skewX - Skew on the x axis
-       * @param skewY - Skew on the y axis
-       * @returns This matrix. Good for chaining method calls.
-       * @see {@link Matrix.decompose} For extracting transform properties
-       * @see {@link TransformableObject} For transform data structure
-       */
-      setTransform(x2, y2, pivotX, pivotY, scaleX, scaleY, rotation, skewX, skewY) {
-        this.a = Math.cos(rotation + skewY) * scaleX;
-        this.b = Math.sin(rotation + skewY) * scaleX;
-        this.c = -Math.sin(rotation - skewX) * scaleY;
-        this.d = Math.cos(rotation - skewX) * scaleY;
-        this.tx = x2 - (pivotX * this.a + pivotY * this.c);
-        this.ty = y2 - (pivotX * this.b + pivotY * this.d);
-        return this;
-      }
-      /**
-       * Prepends the given Matrix to this Matrix.
-       * Combines two matrices by multiplying them together: this = matrix * this
-       * @example
-       * ```ts
-       * // Basic matrix prepend
-       * const matrix = new Matrix().scale(2, 2);
-       * const other = new Matrix().translate(100, 0);
-       * matrix.prepend(other); // Translation happens before scaling
-       * ```
-       * @remarks
-       * - Order matters: A.prepend(B) !== B.prepend(A)
-       * - Modifies current matrix
-       * - Reverses transformation order compared to append()
-       * @param matrix - The matrix to prepend
-       * @returns This matrix. Good for chaining method calls.
-       * @see {@link Matrix.append} For appending transformations
-       * @see {@link Matrix.appendFrom} For combining external matrices
-       */
-      prepend(matrix) {
-        const tx1 = this.tx;
-        if (matrix.a !== 1 || matrix.b !== 0 || matrix.c !== 0 || matrix.d !== 1) {
-          const a1 = this.a;
-          const c1 = this.c;
-          this.a = a1 * matrix.a + this.b * matrix.c;
-          this.b = a1 * matrix.b + this.b * matrix.d;
-          this.c = c1 * matrix.a + this.d * matrix.c;
-          this.d = c1 * matrix.b + this.d * matrix.d;
-        }
-        this.tx = tx1 * matrix.a + this.ty * matrix.c + matrix.tx;
-        this.ty = tx1 * matrix.b + this.ty * matrix.d + matrix.ty;
-        return this;
-      }
-      /**
-       * Decomposes the matrix into its individual transform components.
-       * Extracts position, scale, rotation and skew values from the matrix.
-       * @example
-       * ```ts
-       * // Basic decomposition
-       * const matrix = new Matrix()
-       *     .translate(100, 100)
-       *     .rotate(Math.PI / 4)
-       *     .scale(2, 2);
-       *
-       * const transform = {
-       *     position: new Point(),
-       *     scale: new Point(),
-       *     pivot: new Point(),
-       *     skew: new Point(),
-       *     rotation: 0
-       * };
-       *
-       * matrix.decompose(transform);
-       * console.log(transform.position); // Point(100, 100)
-       * console.log(transform.rotation); // ~0.785 (PI/4)
-       * console.log(transform.scale); // Point(2, 2)
-       * ```
-       * @remarks
-       * - Handles combined transformations
-       * - Accounts for pivot points
-       * - Chooses between rotation/skew based on transform type
-       * - Uses radians for rotation and skew
-       * @param transform - The transform object to store the decomposed values
-       * @returns The transform with the newly applied properties
-       * @see {@link Matrix.setTransform} For composing from components
-       * @see {@link TransformableObject} For transform structure
-       */
-      decompose(transform) {
-        const a = this.a;
-        const b = this.b;
-        const c2 = this.c;
-        const d = this.d;
-        const pivot = transform.pivot;
-        const skewX = -Math.atan2(-c2, d);
-        const skewY = Math.atan2(b, a);
-        const delta = Math.abs(skewX + skewY);
-        let scaleX = Math.sqrt(a * a + b * b);
-        if (delta < 1e-5 || Math.abs(PI_2 - delta) < 1e-5) {
-          transform.rotation = skewY;
-          transform.skew.x = transform.skew.y = 0;
-        } else if (Math.abs(Math.PI - delta) < 1e-5) {
-          transform.rotation = skewY - Math.PI;
-          transform.skew.x = transform.skew.y = 0;
-          scaleX = -scaleX;
-        } else {
-          transform.rotation = 0;
-          transform.skew.x = skewX;
-          transform.skew.y = skewY;
-        }
-        transform.scale.x = scaleX;
-        transform.scale.y = Math.sqrt(c2 * c2 + d * d);
-        transform.position.x = this.tx + (pivot.x * a + pivot.y * c2);
-        transform.position.y = this.ty + (pivot.x * b + pivot.y * d);
-        return transform;
-      }
-      /**
-       * Inverts this matrix.
-       * Creates the matrix that when multiplied with this matrix results in an identity matrix.
-       * @example
-       * ```ts
-       * // Basic matrix inversion
-       * const matrix = new Matrix()
-       *     .translate(100, 50)
-       *     .scale(2, 2);
-       *
-       * matrix.invert(); // Now transforms in opposite direction
-       *
-       * // Verify inversion
-       * const point = new Point(50, 50);
-       * const transformed = matrix.apply(point);
-       * const original = matrix.invert().apply(transformed);
-       * // original ≈ point
-       * ```
-       * @remarks
-       * - Modifies the current matrix
-       * - Useful for reversing transformations
-       * - Cannot invert matrices with zero determinant
-       * @returns This matrix. Good for chaining method calls.
-       * @see {@link Matrix.identity} For resetting to identity
-       * @see {@link Matrix.applyInverse} For inverse transformations
-       */
-      invert() {
-        const a1 = this.a;
-        const b1 = this.b;
-        const c1 = this.c;
-        const d1 = this.d;
-        const tx1 = this.tx;
-        const n = a1 * d1 - b1 * c1;
-        this.a = d1 / n;
-        this.b = -b1 / n;
-        this.c = -c1 / n;
-        this.d = a1 / n;
-        this.tx = (c1 * this.ty - d1 * tx1) / n;
-        this.ty = -(a1 * this.ty - b1 * tx1) / n;
-        return this;
-      }
-      /**
-       * Checks if this matrix is an identity matrix.
-       *
-       * An identity matrix has no transformations applied (default state).
-       * @example
-       * ```ts
-       * // Check if matrix is identity
-       * const matrix = new Matrix();
-       * console.log(matrix.isIdentity()); // true
-       *
-       * // Check after transformations
-       * matrix.translate(100, 0);
-       * console.log(matrix.isIdentity()); // false
-       *
-       * // Reset and verify
-       * matrix.identity();
-       * console.log(matrix.isIdentity()); // true
-       * ```
-       * @remarks
-       * - Verifies a = 1, d = 1 (no scale)
-       * - Verifies b = 0, c = 0 (no skew)
-       * - Verifies tx = 0, ty = 0 (no translation)
-       * @returns True if matrix has no transformations
-       * @see {@link Matrix.identity} For resetting to identity
-       * @see {@link Matrix.IDENTITY} For constant identity matrix
-       */
-      isIdentity() {
-        return this.a === 1 && this.b === 0 && this.c === 0 && this.d === 1 && this.tx === 0 && this.ty === 0;
-      }
-      /**
-       * Resets this Matrix to an identity (default) matrix.
-       * Sets all components to their default values: scale=1, no skew, no translation.
-       * @example
-       * ```ts
-       * // Reset transformed matrix
-       * const matrix = new Matrix()
-       *     .scale(2, 2)
-       *     .rotate(Math.PI / 4);
-       * matrix.identity(); // Back to default state
-       *
-       * // Chain after reset
-       * matrix
-       *     .identity()
-       *     .translate(100, 100)
-       *     .scale(2, 2);
-       *
-       * // Compare with identity constant
-       * const isDefault = matrix.equals(Matrix.IDENTITY);
-       * ```
-       * @remarks
-       * - Sets a=1, d=1 (default scale)
-       * - Sets b=0, c=0 (no skew)
-       * - Sets tx=0, ty=0 (no translation)
-       * @returns This matrix. Good for chaining method calls.
-       * @see {@link Matrix.IDENTITY} For constant identity matrix
-       * @see {@link Matrix.isIdentity} For checking identity state
-       */
-      identity() {
-        this.a = 1;
-        this.b = 0;
-        this.c = 0;
-        this.d = 1;
-        this.tx = 0;
-        this.ty = 0;
-        return this;
-      }
-      /**
-       * Creates a new Matrix object with the same values as this one.
-       * @returns A copy of this matrix. Good for chaining method calls.
-       */
-      clone() {
-        const matrix = new _Matrix();
-        matrix.a = this.a;
-        matrix.b = this.b;
-        matrix.c = this.c;
-        matrix.d = this.d;
-        matrix.tx = this.tx;
-        matrix.ty = this.ty;
-        return matrix;
-      }
-      /**
-       * Creates a new Matrix object with the same values as this one.
-       * @param matrix
-       * @example
-       * ```ts
-       * // Basic matrix cloning
-       * const matrix = new Matrix()
-       *     .translate(100, 100)
-       *     .rotate(Math.PI / 4);
-       * const copy = matrix.clone();
-       *
-       * // Clone and modify
-       * const modified = matrix.clone()
-       *     .scale(2, 2);
-       *
-       * // Compare matrices
-       * console.log(matrix.equals(copy));     // true
-       * console.log(matrix.equals(modified)); // false
-       * ```
-       * @returns A copy of this matrix. Good for chaining method calls.
-       * @see {@link Matrix.copyTo} For copying to existing matrix
-       * @see {@link Matrix.copyFrom} For copying from another matrix
-       */
-      copyTo(matrix) {
-        matrix.a = this.a;
-        matrix.b = this.b;
-        matrix.c = this.c;
-        matrix.d = this.d;
-        matrix.tx = this.tx;
-        matrix.ty = this.ty;
-        return matrix;
-      }
-      /**
-       * Changes the values of the matrix to be the same as the ones in given matrix.
-       * @example
-       * ```ts
-       * // Basic matrix copying
-       * const source = new Matrix()
-       *     .translate(100, 100)
-       *     .rotate(Math.PI / 4);
-       * const target = new Matrix();
-       * target.copyFrom(source);
-       * ```
-       * @param matrix - The matrix to copy from
-       * @returns This matrix. Good for chaining method calls.
-       * @see {@link Matrix.clone} For creating new matrix copy
-       * @see {@link Matrix.copyTo} For copying to another matrix
-       */
-      copyFrom(matrix) {
-        this.a = matrix.a;
-        this.b = matrix.b;
-        this.c = matrix.c;
-        this.d = matrix.d;
-        this.tx = matrix.tx;
-        this.ty = matrix.ty;
-        return this;
-      }
-      /**
-       * Checks if this matrix equals another matrix.
-       * Compares all components for exact equality.
-       * @example
-       * ```ts
-       * // Basic equality check
-       * const m1 = new Matrix();
-       * const m2 = new Matrix();
-       * console.log(m1.equals(m2)); // true
-       *
-       * // Compare transformed matrices
-       * const transform = new Matrix()
-       *     .translate(100, 100)
-       * const clone = new Matrix()
-       *     .scale(2, 2);
-       * console.log(transform.equals(clone)); // false
-       * ```
-       * @param matrix - The matrix to compare to
-       * @returns True if matrices are identical
-       * @see {@link Matrix.copyFrom} For copying matrix values
-       * @see {@link Matrix.isIdentity} For identity comparison
-       */
-      equals(matrix) {
-        return matrix.a === this.a && matrix.b === this.b && matrix.c === this.c && matrix.d === this.d && matrix.tx === this.tx && matrix.ty === this.ty;
-      }
-      toString() {
-        return `[pixi.js:Matrix a=${this.a} b=${this.b} c=${this.c} d=${this.d} tx=${this.tx} ty=${this.ty}]`;
-      }
-      /**
-       * A default (identity) matrix with no transformations applied.
-       *
-       * > [!IMPORTANT] This is a shared read-only object. Create a new Matrix if you need to modify it.
-       * @example
-       * ```ts
-       * // Get identity matrix reference
-       * const identity = Matrix.IDENTITY;
-       * console.log(identity.isIdentity()); // true
-       *
-       * // Compare with identity
-       * const matrix = new Matrix();
-       * console.log(matrix.equals(Matrix.IDENTITY)); // true
-       *
-       * // Create new matrix instead of modifying IDENTITY
-       * const transform = new Matrix()
-       *     .copyFrom(Matrix.IDENTITY)
-       *     .translate(100, 100);
-       * ```
-       * @readonly
-       * @returns A read-only identity matrix
-       * @see {@link Matrix.shared} For temporary calculations
-       * @see {@link Matrix.identity} For resetting matrices
-       */
-      static get IDENTITY() {
-        return identityMatrix.identity();
-      }
-      /**
-       * A static Matrix that can be used to avoid creating new objects.
-       * Will always ensure the matrix is reset to identity when requested.
-       *
-       * > [!IMPORTANT] This matrix is shared and temporary. Do not store references to it.
-       * @example
-       * ```ts
-       * // Use for temporary calculations
-       * const tempMatrix = Matrix.shared;
-       * tempMatrix.translate(100, 100).rotate(Math.PI / 4);
-       * const point = tempMatrix.apply({ x: 10, y: 20 });
-       *
-       * // Will be reset to identity on next access
-       * const fresh = Matrix.shared; // Back to identity
-       * ```
-       * @remarks
-       * - Always returns identity matrix
-       * - Safe to modify temporarily
-       * - Not safe to store references
-       * - Useful for one-off calculations
-       * @readonly
-       * @returns A fresh identity matrix for temporary use
-       * @see {@link Matrix.IDENTITY} For immutable identity matrix
-       * @see {@link Matrix.identity} For resetting matrices
-       */
-      static get shared() {
-        return tempMatrix.identity();
-      }
-    };
-    tempMatrix = new Matrix();
-    identityMatrix = new Matrix();
-  }
-});
-
-// node_modules/pixi.js/lib/maths/point/ObservablePoint.mjs
-var ObservablePoint;
-var init_ObservablePoint = __esm({
-  "node_modules/pixi.js/lib/maths/point/ObservablePoint.mjs"() {
-    "use strict";
-    ObservablePoint = class _ObservablePoint {
-      /**
-       * Creates a new `ObservablePoint`
-       * @param observer - Observer to pass to listen for change events.
-       * @param {number} [x=0] - position of the point on the x axis
-       * @param {number} [y=0] - position of the point on the y axis
-       */
-      constructor(observer, x2, y2) {
-        this._x = x2 || 0;
-        this._y = y2 || 0;
-        this._observer = observer;
-      }
-      /**
-       * Creates a clone of this point.
-       * @example
-       * ```ts
-       * // Basic cloning
-       * const point = new ObservablePoint(observer, 100, 200);
-       * const copy = point.clone();
-       *
-       * // Clone with new observer
-       * const newObserver = {
-       *     _onUpdate: (p) => console.log(`Clone updated: (${p.x}, ${p.y})`)
-       * };
-       * const watched = point.clone(newObserver);
-       *
-       * // Verify independence
-       * watched.set(300, 400); // Only triggers new observer
-       * ```
-       * @param observer - Optional observer to pass to the new observable point
-       * @returns A copy of this observable point
-       * @see {@link ObservablePoint.copyFrom} For copying into existing point
-       * @see {@link Observer} For observer interface details
-       */
-      clone(observer) {
-        return new _ObservablePoint(observer ?? this._observer, this._x, this._y);
-      }
-      /**
-       * Sets the point to a new x and y position.
-       *
-       * If y is omitted, both x and y will be set to x.
-       * @example
-       * ```ts
-       * // Basic position setting
-       * const point = new ObservablePoint(observer);
-       * point.set(100, 200);
-       *
-       * // Set both x and y to same value
-       * point.set(50); // x=50, y=50
-       * ```
-       * @param x - Position on the x axis
-       * @param y - Position on the y axis, defaults to x
-       * @returns The point instance itself
-       * @see {@link ObservablePoint.copyFrom} For copying from another point
-       * @see {@link ObservablePoint.equals} For comparing positions
-       */
-      set(x2 = 0, y2 = x2) {
-        if (this._x !== x2 || this._y !== y2) {
-          this._x = x2;
-          this._y = y2;
-          this._observer._onUpdate(this);
-        }
-        return this;
-      }
-      /**
-       * Copies x and y from the given point into this point.
-       * @example
-       * ```ts
-       * // Basic copying
-       * const source = new ObservablePoint(observer, 100, 200);
-       * const target = new ObservablePoint();
-       * target.copyFrom(source);
-       *
-       * // Copy and chain operations
-       * const point = new ObservablePoint()
-       *     .copyFrom(source)
-       *     .set(x + 50, y + 50);
-       *
-       * // Copy from any PointData
-       * const data = { x: 10, y: 20 };
-       * point.copyFrom(data);
-       * ```
-       * @param p - The point to copy from
-       * @returns The point instance itself
-       * @see {@link ObservablePoint.copyTo} For copying to another point
-       * @see {@link ObservablePoint.clone} For creating new point copy
-       */
-      copyFrom(p2) {
-        if (this._x !== p2.x || this._y !== p2.y) {
-          this._x = p2.x;
-          this._y = p2.y;
-          this._observer._onUpdate(this);
-        }
-        return this;
-      }
-      /**
-       * Copies this point's x and y into the given point.
-       * @example
-       * ```ts
-       * // Basic copying
-       * const source = new ObservablePoint(100, 200);
-       * const target = new ObservablePoint();
-       * source.copyTo(target);
-       * ```
-       * @param p - The point to copy to. Can be any type that is or extends `PointLike`
-       * @returns The point (`p`) with values updated
-       * @see {@link ObservablePoint.copyFrom} For copying from another point
-       * @see {@link ObservablePoint.clone} For creating new point copy
-       */
-      copyTo(p2) {
-        p2.set(this._x, this._y);
-        return p2;
-      }
-      /**
-       * Checks if another point is equal to this point.
-       *
-       * Compares x and y values using strict equality.
-       * @example
-       * ```ts
-       * // Basic equality check
-       * const p1 = new ObservablePoint(100, 200);
-       * const p2 = new ObservablePoint(100, 200);
-       * console.log(p1.equals(p2)); // true
-       *
-       * // Compare with PointData
-       * const data = { x: 100, y: 200 };
-       * console.log(p1.equals(data)); // true
-       *
-       * // Check different points
-       * const p3 = new ObservablePoint(200, 300);
-       * console.log(p1.equals(p3)); // false
-       * ```
-       * @param p - The point to check
-       * @returns `true` if both `x` and `y` are equal
-       * @see {@link ObservablePoint.copyFrom} For making points equal
-       * @see {@link PointData} For point data interface
-       */
-      equals(p2) {
-        return p2.x === this._x && p2.y === this._y;
-      }
-      toString() {
-        return `[pixi.js/math:ObservablePoint x=${this._x} y=${this._y} scope=${this._observer}]`;
-      }
-      /**
-       * Position of the observable point on the x axis.
-       * Triggers observer callback when value changes.
-       * @example
-       * ```ts
-       * // Basic x position
-       * const point = new ObservablePoint(observer);
-       * point.x = 100; // Triggers observer
-       *
-       * // Use in calculations
-       * const width = rightPoint.x - leftPoint.x;
-       * ```
-       * @default 0
-       */
-      get x() {
-        return this._x;
-      }
-      set x(value) {
-        if (this._x !== value) {
-          this._x = value;
-          this._observer._onUpdate(this);
-        }
-      }
-      /**
-       * Position of the observable point on the y axis.
-       * Triggers observer callback when value changes.
-       * @example
-       * ```ts
-       * // Basic y position
-       * const point = new ObservablePoint(observer);
-       * point.y = 200; // Triggers observer
-       *
-       * // Use in calculations
-       * const height = bottomPoint.y - topPoint.y;
-       * ```
-       * @default 0
-       */
-      get y() {
-        return this._y;
-      }
-      set y(value) {
-        if (this._y !== value) {
-          this._y = value;
-          this._observer._onUpdate(this);
-        }
-      }
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/utils/data/uid.mjs
-function uid(name = "default") {
-  if (uidCache[name] === void 0) {
-    uidCache[name] = -1;
-  }
-  return ++uidCache[name];
-}
-var uidCache;
-var init_uid = __esm({
-  "node_modules/pixi.js/lib/utils/data/uid.mjs"() {
-    "use strict";
-    uidCache = {
-      default: -1
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/utils/logging/deprecation.mjs
-var warnings, v8_0_0, v8_3_4, v8_21_0, v8_22_0, deprecationState, deprecation;
-var init_deprecation = __esm({
-  "node_modules/pixi.js/lib/utils/logging/deprecation.mjs"() {
-    "use strict";
-    warnings = new Set();
-    v8_0_0 = "8.0.0";
-    v8_3_4 = "8.3.4";
-    v8_21_0 = "8.21.0";
-    v8_22_0 = "8.22.0";
-    deprecationState = {
-      quiet: false,
-      noColor: false
-    };
-    deprecation = ((version, message, ignoreDepth = 3) => {
-      if (deprecationState.quiet || warnings.has(message)) return;
-      let stack = new Error().stack;
-      const deprecationMessage = `${message}
-Deprecated since v${version}`;
-      const useGroup = typeof console.groupCollapsed === "function" && !deprecationState.noColor;
-      if (typeof stack === "undefined") {
-        console.warn("PixiJS Deprecation Warning: ", deprecationMessage);
-      } else {
-        stack = stack.split("\n").splice(ignoreDepth).join("\n");
-        if (useGroup) {
-          console.groupCollapsed(
-            "%cPixiJS Deprecation Warning: %c%s",
-            "color:#614108;background:#fffbe6",
-            "font-weight:normal;color:#614108;background:#fffbe6",
-            deprecationMessage
-          );
-          console.warn(stack);
-          console.groupEnd();
-        } else {
-          console.warn("PixiJS Deprecation Warning: ", deprecationMessage);
-          console.warn(stack);
-        }
-      }
-      warnings.add(message);
-    });
-    Object.defineProperties(deprecation, {
-      quiet: {
-        get: () => deprecationState.quiet,
-        set: (value) => {
-          deprecationState.quiet = value;
-        },
-        enumerable: true,
-        configurable: false
-      },
-      noColor: {
-        get: () => deprecationState.noColor,
-        set: (value) => {
-          deprecationState.noColor = value;
-        },
-        enumerable: true,
-        configurable: false
-      }
-    });
-  }
-});
-
 // node_modules/pixi.js/lib/utils/logging/warn.mjs
 function warn(...args) {
   if (warnCount === maxWarnings) return;
@@ -3456,1403 +6052,6 @@ var init_findMixin = __esm({
   }
 });
 
-// node_modules/pixi.js/lib/maths/shapes/Rectangle.mjs
-var tempPoints, Rectangle;
-var init_Rectangle = __esm({
-  "node_modules/pixi.js/lib/maths/shapes/Rectangle.mjs"() {
-    init_Point();
-    tempPoints = [new Point(), new Point(), new Point(), new Point()];
-    Rectangle = class _Rectangle {
-      /**
-       * @param x - The X coordinate of the upper-left corner of the rectangle
-       * @param y - The Y coordinate of the upper-left corner of the rectangle
-       * @param width - The overall width of the rectangle
-       * @param height - The overall height of the rectangle
-       */
-      constructor(x2 = 0, y2 = 0, width = 0, height = 0) {
-        this.type = "rectangle";
-        this.x = Number(x2);
-        this.y = Number(y2);
-        this.width = Number(width);
-        this.height = Number(height);
-      }
-      /**
-       * Returns the left edge (x-coordinate) of the rectangle.
-       * @example
-       * ```ts
-       * // Get left edge position
-       * const rect = new Rectangle(100, 100, 200, 150);
-       * console.log(rect.left); // 100
-       *
-       * // Use in alignment calculations
-       * sprite.x = rect.left + padding;
-       *
-       * // Compare positions
-       * if (point.x > rect.left) {
-       *     console.log('Point is right of rectangle');
-       * }
-       * ```
-       * @readonly
-       * @returns The x-coordinate of the left edge
-       * @see {@link Rectangle.right} For right edge position
-       * @see {@link Rectangle.x} For direct x-coordinate access
-       */
-      get left() {
-        return this.x;
-      }
-      /**
-       * Returns the right edge (x + width) of the rectangle.
-       * @example
-       * ```ts
-       * // Get right edge position
-       * const rect = new Rectangle(100, 100, 200, 150);
-       * console.log(rect.right); // 300
-       *
-       * // Align to right edge
-       * sprite.x = rect.right - sprite.width;
-       *
-       * // Check boundaries
-       * if (point.x < rect.right) {
-       *     console.log('Point is inside right bound');
-       * }
-       * ```
-       * @readonly
-       * @returns The x-coordinate of the right edge
-       * @see {@link Rectangle.left} For left edge position
-       * @see {@link Rectangle.width} For width value
-       */
-      get right() {
-        return this.x + this.width;
-      }
-      /**
-       * Returns the top edge (y-coordinate) of the rectangle.
-       * @example
-       * ```ts
-       * // Get top edge position
-       * const rect = new Rectangle(100, 100, 200, 150);
-       * console.log(rect.top); // 100
-       *
-       * // Position above rectangle
-       * sprite.y = rect.top - sprite.height;
-       *
-       * // Check vertical position
-       * if (point.y > rect.top) {
-       *     console.log('Point is below top edge');
-       * }
-       * ```
-       * @readonly
-       * @returns The y-coordinate of the top edge
-       * @see {@link Rectangle.bottom} For bottom edge position
-       * @see {@link Rectangle.y} For direct y-coordinate access
-       */
-      get top() {
-        return this.y;
-      }
-      /**
-       * Returns the bottom edge (y + height) of the rectangle.
-       * @example
-       * ```ts
-       * // Get bottom edge position
-       * const rect = new Rectangle(100, 100, 200, 150);
-       * console.log(rect.bottom); // 250
-       *
-       * // Stack below rectangle
-       * sprite.y = rect.bottom + margin;
-       *
-       * // Check vertical bounds
-       * if (point.y < rect.bottom) {
-       *     console.log('Point is above bottom edge');
-       * }
-       * ```
-       * @readonly
-       * @returns The y-coordinate of the bottom edge
-       * @see {@link Rectangle.top} For top edge position
-       * @see {@link Rectangle.height} For height value
-       */
-      get bottom() {
-        return this.y + this.height;
-      }
-      /**
-       * Determines whether the Rectangle is empty (has no area).
-       * @example
-       * ```ts
-       * // Check zero dimensions
-       * const rect = new Rectangle(100, 100, 0, 50);
-       * console.log(rect.isEmpty()); // true
-       * ```
-       * @returns True if the rectangle has no area
-       * @see {@link Rectangle.width} For width value
-       * @see {@link Rectangle.height} For height value
-       */
-      isEmpty() {
-        return this.left === this.right || this.top === this.bottom;
-      }
-      /**
-       * A constant empty rectangle. This is a new object every time the property is accessed.
-       * @example
-       * ```ts
-       * // Get fresh empty rectangle
-       * const empty = Rectangle.EMPTY;
-       * console.log(empty.isEmpty()); // true
-       * ```
-       * @returns A new empty rectangle instance
-       * @see {@link Rectangle.isEmpty} For empty state testing
-       */
-      static get EMPTY() {
-        return new _Rectangle(0, 0, 0, 0);
-      }
-      /**
-       * Creates a clone of this Rectangle
-       * @example
-       * ```ts
-       * // Basic cloning
-       * const original = new Rectangle(100, 100, 200, 150);
-       * const copy = original.clone();
-       *
-       * // Clone and modify
-       * const modified = original.clone();
-       * modified.width *= 2;
-       * modified.height += 50;
-       *
-       * // Verify independence
-       * console.log(original.width);  // 200
-       * console.log(modified.width);  // 400
-       * ```
-       * @returns A copy of the rectangle
-       * @see {@link Rectangle.copyFrom} For copying into existing rectangle
-       * @see {@link Rectangle.copyTo} For copying to another rectangle
-       */
-      clone() {
-        return new _Rectangle(this.x, this.y, this.width, this.height);
-      }
-      /**
-       * Converts a Bounds object to a Rectangle object.
-       * @example
-       * ```ts
-       * // Convert bounds to rectangle
-       * const bounds = container.getBounds();
-       * const rect = new Rectangle().copyFromBounds(bounds);
-       * ```
-       * @param bounds - The bounds to copy and convert to a rectangle
-       * @returns Returns itself
-       * @see {@link Bounds} For bounds object structure
-       * @see {@link Rectangle.getBounds} For getting rectangle bounds
-       */
-      copyFromBounds(bounds) {
-        this.x = bounds.minX;
-        this.y = bounds.minY;
-        this.width = bounds.maxX - bounds.minX;
-        this.height = bounds.maxY - bounds.minY;
-        return this;
-      }
-      /**
-       * Copies another rectangle to this one.
-       * @example
-       * ```ts
-       * // Basic copying
-       * const source = new Rectangle(100, 100, 200, 150);
-       * const target = new Rectangle();
-       * target.copyFrom(source);
-       *
-       * // Chain with other operations
-       * const rect = new Rectangle()
-       *     .copyFrom(source)
-       *     .pad(10);
-       * ```
-       * @param rectangle - The rectangle to copy from
-       * @returns Returns itself
-       * @see {@link Rectangle.copyTo} For copying to another rectangle
-       * @see {@link Rectangle.clone} For creating new rectangle copy
-       */
-      copyFrom(rectangle) {
-        this.x = rectangle.x;
-        this.y = rectangle.y;
-        this.width = rectangle.width;
-        this.height = rectangle.height;
-        return this;
-      }
-      /**
-       * Copies this rectangle to another one.
-       * @example
-       * ```ts
-       * // Basic copying
-       * const source = new Rectangle(100, 100, 200, 150);
-       * const target = new Rectangle();
-       * source.copyTo(target);
-       *
-       * // Chain with other operations
-       * const result = source
-       *     .copyTo(new Rectangle())
-       *     .getBounds();
-       * ```
-       * @param rectangle - The rectangle to copy to
-       * @returns Returns given parameter
-       * @see {@link Rectangle.copyFrom} For copying from another rectangle
-       * @see {@link Rectangle.clone} For creating new rectangle copy
-       */
-      copyTo(rectangle) {
-        rectangle.copyFrom(this);
-        return rectangle;
-      }
-      /**
-       * Checks whether the x and y coordinates given are contained within this Rectangle
-       * @example
-       * ```ts
-       * // Basic containment check
-       * const rect = new Rectangle(100, 100, 200, 150);
-       * const isInside = rect.contains(150, 125); // true
-       * // Check edge cases
-       * console.log(rect.contains(100, 100)); // true (on edge)
-       * console.log(rect.contains(300, 250)); // false (outside)
-       * ```
-       * @param x - The X coordinate of the point to test
-       * @param y - The Y coordinate of the point to test
-       * @returns Whether the x/y coordinates are within this Rectangle
-       * @see {@link Rectangle.containsRect} For rectangle containment
-       * @see {@link Rectangle.strokeContains} For checking stroke intersection
-       */
-      contains(x2, y2) {
-        if (this.width <= 0 || this.height <= 0) {
-          return false;
-        }
-        if (x2 >= this.x && x2 < this.x + this.width) {
-          if (y2 >= this.y && y2 < this.y + this.height) {
-            return true;
-          }
-        }
-        return false;
-      }
-      /**
-       * Checks whether the x and y coordinates given are contained within this rectangle including the stroke.
-       * @example
-       * ```ts
-       * // Basic stroke check
-       * const rect = new Rectangle(100, 100, 200, 150);
-       * const isOnStroke = rect.strokeContains(150, 100, 4); // 4px line width
-       *
-       * // Check with different alignments
-       * const innerStroke = rect.strokeContains(150, 100, 4, 1);   // Inside
-       * const centerStroke = rect.strokeContains(150, 100, 4, 0.5); // Centered
-       * const outerStroke = rect.strokeContains(150, 100, 4, 0);   // Outside
-       * ```
-       * @param x - The X coordinate of the point to test
-       * @param y - The Y coordinate of the point to test
-       * @param strokeWidth - The width of the line to check
-       * @param alignment - The alignment of the stroke (1 = inner, 0.5 = centered, 0 = outer)
-       * @returns Whether the x/y coordinates are within this rectangle's stroke
-       * @see {@link Rectangle.contains} For checking fill containment
-       * @see {@link Rectangle.getBounds} For getting stroke bounds
-       */
-      strokeContains(x2, y2, strokeWidth, alignment = 0.5) {
-        const { width, height } = this;
-        if (width <= 0 || height <= 0) return false;
-        const _x = this.x;
-        const _y = this.y;
-        const strokeWidthOuter = strokeWidth * (1 - alignment);
-        const strokeWidthInner = strokeWidth - strokeWidthOuter;
-        const outerLeft = _x - strokeWidthOuter;
-        const outerRight = _x + width + strokeWidthOuter;
-        const outerTop = _y - strokeWidthOuter;
-        const outerBottom = _y + height + strokeWidthOuter;
-        const innerLeft = _x + strokeWidthInner;
-        const innerRight = _x + width - strokeWidthInner;
-        const innerTop = _y + strokeWidthInner;
-        const innerBottom = _y + height - strokeWidthInner;
-        return x2 >= outerLeft && x2 <= outerRight && y2 >= outerTop && y2 <= outerBottom && !(x2 > innerLeft && x2 < innerRight && y2 > innerTop && y2 < innerBottom);
-      }
-      /**
-       * Determines whether the `other` Rectangle transformed by `transform` intersects with `this` Rectangle object.
-       * Returns true only if the area of the intersection is >0, this means that Rectangles
-       * sharing a side are not overlapping. Another side effect is that an arealess rectangle
-       * (width or height equal to zero) can't intersect any other rectangle.
-       * @param {Rectangle} other - The Rectangle to intersect with `this`.
-       * @param {Matrix} transform - The transformation matrix of `other`.
-       * @returns {boolean} A value of `true` if the transformed `other` Rectangle intersects with `this`; otherwise `false`.
-       */
-      /**
-       * Determines whether the `other` Rectangle transformed by `transform` intersects with `this` Rectangle object.
-       *
-       * Returns true only if the area of the intersection is greater than 0.
-       * This means that rectangles sharing only a side are not considered intersecting.
-       * @example
-       * ```ts
-       * // Basic intersection check
-       * const rect1 = new Rectangle(0, 0, 100, 100);
-       * const rect2 = new Rectangle(50, 50, 100, 100);
-       * console.log(rect1.intersects(rect2)); // true
-       *
-       * // With transformation matrix
-       * const matrix = new Matrix();
-       * matrix.rotate(Math.PI / 4); // 45 degrees
-       * console.log(rect1.intersects(rect2, matrix)); // Checks with rotation
-       *
-       * // Edge cases
-       * const zeroWidth = new Rectangle(0, 0, 0, 100);
-       * console.log(rect1.intersects(zeroWidth)); // false (no area)
-       * ```
-       * @remarks
-       * - Returns true only if intersection area is > 0
-       * - Rectangles sharing only a side are not intersecting
-       * - Zero-area rectangles cannot intersect anything
-       * - Supports optional transformation matrix
-       * @param other - The Rectangle to intersect with `this`
-       * @param transform - Optional transformation matrix of `other`
-       * @returns True if the transformed `other` Rectangle intersects with `this`
-       * @see {@link Rectangle.containsRect} For containment testing
-       * @see {@link Rectangle.contains} For point testing
-       */
-      intersects(other, transform) {
-        if (!transform) {
-          const x02 = this.x < other.x ? other.x : this.x;
-          const x12 = this.right > other.right ? other.right : this.right;
-          if (x12 <= x02) {
-            return false;
-          }
-          const y02 = this.y < other.y ? other.y : this.y;
-          const y12 = this.bottom > other.bottom ? other.bottom : this.bottom;
-          return y12 > y02;
-        }
-        const x0 = this.left;
-        const x1 = this.right;
-        const y0 = this.top;
-        const y1 = this.bottom;
-        if (x1 <= x0 || y1 <= y0) {
-          return false;
-        }
-        const lt = tempPoints[0].set(other.left, other.top);
-        const lb = tempPoints[1].set(other.left, other.bottom);
-        const rt = tempPoints[2].set(other.right, other.top);
-        const rb = tempPoints[3].set(other.right, other.bottom);
-        if (rt.x <= lt.x || lb.y <= lt.y) {
-          return false;
-        }
-        const s = Math.sign(transform.a * transform.d - transform.b * transform.c);
-        if (s === 0) {
-          return false;
-        }
-        transform.apply(lt, lt);
-        transform.apply(lb, lb);
-        transform.apply(rt, rt);
-        transform.apply(rb, rb);
-        if (Math.max(lt.x, lb.x, rt.x, rb.x) <= x0 || Math.min(lt.x, lb.x, rt.x, rb.x) >= x1 || Math.max(lt.y, lb.y, rt.y, rb.y) <= y0 || Math.min(lt.y, lb.y, rt.y, rb.y) >= y1) {
-          return false;
-        }
-        const nx = s * (lb.y - lt.y);
-        const ny = s * (lt.x - lb.x);
-        const n00 = nx * x0 + ny * y0;
-        const n10 = nx * x1 + ny * y0;
-        const n01 = nx * x0 + ny * y1;
-        const n11 = nx * x1 + ny * y1;
-        if (Math.max(n00, n10, n01, n11) <= nx * lt.x + ny * lt.y || Math.min(n00, n10, n01, n11) >= nx * rb.x + ny * rb.y) {
-          return false;
-        }
-        const mx = s * (lt.y - rt.y);
-        const my = s * (rt.x - lt.x);
-        const m00 = mx * x0 + my * y0;
-        const m10 = mx * x1 + my * y0;
-        const m01 = mx * x0 + my * y1;
-        const m11 = mx * x1 + my * y1;
-        if (Math.max(m00, m10, m01, m11) <= mx * lt.x + my * lt.y || Math.min(m00, m10, m01, m11) >= mx * rb.x + my * rb.y) {
-          return false;
-        }
-        return true;
-      }
-      /**
-       * Pads the rectangle making it grow in all directions.
-       *
-       * If paddingY is omitted, both paddingX and paddingY will be set to paddingX.
-       * @example
-       * ```ts
-       * // Basic padding
-       * const rect = new Rectangle(100, 100, 200, 150);
-       * rect.pad(10); // Adds 10px padding on all sides
-       *
-       * // Different horizontal and vertical padding
-       * const uiRect = new Rectangle(0, 0, 100, 50);
-       * uiRect.pad(20, 10); // 20px horizontal, 10px vertical
-       * ```
-       * @remarks
-       * - Adjusts x/y by subtracting padding
-       * - Increases width/height by padding * 2
-       * - Common in UI layout calculations
-       * - Chainable with other methods
-       * @param paddingX - The horizontal padding amount
-       * @param paddingY - The vertical padding amount
-       * @returns Returns itself
-       * @see {@link Rectangle.enlarge} For growing to include another rectangle
-       * @see {@link Rectangle.fit} For shrinking to fit within another rectangle
-       */
-      pad(paddingX = 0, paddingY = paddingX) {
-        this.x -= paddingX;
-        this.y -= paddingY;
-        this.width += paddingX * 2;
-        this.height += paddingY * 2;
-        return this;
-      }
-      /**
-       * Fits this rectangle around the passed one.
-       * @example
-       * ```ts
-       * // Basic fitting
-       * const container = new Rectangle(0, 0, 100, 100);
-       * const content = new Rectangle(25, 25, 200, 200);
-       * content.fit(container); // Clips to container bounds
-       * ```
-       * @param rectangle - The rectangle to fit around
-       * @returns Returns itself
-       * @see {@link Rectangle.enlarge} For growing to include another rectangle
-       * @see {@link Rectangle.pad} For adding padding around the rectangle
-       */
-      fit(rectangle) {
-        const x1 = Math.max(this.x, rectangle.x);
-        const x2 = Math.min(this.x + this.width, rectangle.x + rectangle.width);
-        const y1 = Math.max(this.y, rectangle.y);
-        const y2 = Math.min(this.y + this.height, rectangle.y + rectangle.height);
-        this.x = x1;
-        this.width = Math.max(x2 - x1, 0);
-        this.y = y1;
-        this.height = Math.max(y2 - y1, 0);
-        return this;
-      }
-      /**
-       * Enlarges rectangle so that its corners lie on a grid defined by resolution.
-       * @example
-       * ```ts
-       * // Basic grid alignment
-       * const rect = new Rectangle(10.2, 10.6, 100.8, 100.4);
-       * rect.ceil(); // Aligns to whole pixels
-       *
-       * // Custom resolution grid
-       * const uiRect = new Rectangle(5.3, 5.7, 50.2, 50.8);
-       * uiRect.ceil(0.5); // Aligns to half pixels
-       *
-       * // Use with precision value
-       * const preciseRect = new Rectangle(20.001, 20.999, 100.001, 100.999);
-       * preciseRect.ceil(1, 0.01); // Handles small decimal variations
-       * ```
-       * @param resolution - The grid size to align to (1 = whole pixels)
-       * @param eps - Small number to prevent floating point errors
-       * @returns Returns itself
-       * @see {@link Rectangle.fit} For constraining to bounds
-       * @see {@link Rectangle.enlarge} For growing dimensions
-       */
-      ceil(resolution = 1, eps = 1e-3) {
-        const x2 = Math.ceil((this.x + this.width - eps) * resolution) / resolution;
-        const y2 = Math.ceil((this.y + this.height - eps) * resolution) / resolution;
-        this.x = Math.floor((this.x + eps) * resolution) / resolution;
-        this.y = Math.floor((this.y + eps) * resolution) / resolution;
-        this.width = x2 - this.x;
-        this.height = y2 - this.y;
-        return this;
-      }
-      /**
-       * Scales the rectangle's dimensions and position by the specified factors.
-       * @example
-       * ```ts
-       * const rect = new Rectangle(50, 50, 100, 100);
-       *
-       * // Scale uniformly
-       * rect.scale(0.5, 0.5);
-       * // rect is now: x=25, y=25, width=50, height=50
-       *
-       * // non-uniformly
-       * rect.scale(0.5, 1);
-       * // rect is now: x=25, y=50, width=50, height=100
-       * ```
-       * @param x - The factor by which to scale the horizontal properties (x, width).
-       * @param y - The factor by which to scale the vertical properties (y, height).
-       * @returns Returns itself
-       */
-      scale(x2, y2 = x2) {
-        this.x *= x2;
-        this.y *= y2;
-        this.width *= x2;
-        this.height *= y2;
-        return this;
-      }
-      /**
-       * Enlarges this rectangle to include the passed rectangle.
-       * @example
-       * ```ts
-       * // Basic enlargement
-       * const rect = new Rectangle(50, 50, 100, 100);
-       * const other = new Rectangle(0, 0, 200, 75);
-       * rect.enlarge(other);
-       * // rect is now: x=0, y=0, width=200, height=150
-       *
-       * // Use for bounding box calculation
-       * const bounds = new Rectangle();
-       * objects.forEach((obj) => {
-       *     bounds.enlarge(obj.getBounds());
-       * });
-       * ```
-       * @param rectangle - The rectangle to include
-       * @returns Returns itself
-       * @see {@link Rectangle.fit} For shrinking to fit within another rectangle
-       * @see {@link Rectangle.pad} For adding padding around the rectangle
-       */
-      enlarge(rectangle) {
-        const x1 = Math.min(this.x, rectangle.x);
-        const x2 = Math.max(this.x + this.width, rectangle.x + rectangle.width);
-        const y1 = Math.min(this.y, rectangle.y);
-        const y2 = Math.max(this.y + this.height, rectangle.y + rectangle.height);
-        this.x = x1;
-        this.width = x2 - x1;
-        this.y = y1;
-        this.height = y2 - y1;
-        return this;
-      }
-      /**
-       * Returns the framing rectangle of the rectangle as a Rectangle object
-       * @example
-       * ```ts
-       * // Basic bounds retrieval
-       * const rect = new Rectangle(100, 100, 200, 150);
-       * const bounds = rect.getBounds();
-       *
-       * // Reuse existing rectangle
-       * const out = new Rectangle();
-       * rect.getBounds(out);
-       * ```
-       * @param out - Optional rectangle to store the result
-       * @returns The framing rectangle
-       * @see {@link Rectangle.copyFrom} For direct copying
-       * @see {@link Rectangle.clone} For creating new copy
-       */
-      getBounds(out2) {
-        out2 || (out2 = new _Rectangle());
-        out2.copyFrom(this);
-        return out2;
-      }
-      /**
-       * Determines whether another Rectangle is fully contained within this Rectangle.
-       *
-       * Rectangles that occupy the same space are considered to be containing each other.
-       *
-       * Rectangles without area (width or height equal to zero) can't contain anything,
-       * not even other arealess rectangles.
-       * @example
-       * ```ts
-       * // Check if one rectangle contains another
-       * const container = new Rectangle(0, 0, 100, 100);
-       * const inner = new Rectangle(25, 25, 50, 50);
-       *
-       * console.log(container.containsRect(inner)); // true
-       *
-       * // Check overlapping rectangles
-       * const partial = new Rectangle(75, 75, 50, 50);
-       * console.log(container.containsRect(partial)); // false
-       *
-       * // Zero-area rectangles can't contain anything
-       * const empty = new Rectangle(0, 0, 0, 100);
-       * console.log(empty.containsRect(inner)); // false
-       * ```
-       * @param other - The Rectangle to check for containment
-       * @returns True if other is fully contained within this Rectangle
-       * @see {@link Rectangle.contains} For point containment
-       * @see {@link Rectangle.intersects} For overlap testing
-       */
-      containsRect(other) {
-        if (this.width <= 0 || this.height <= 0) return false;
-        const x1 = other.x;
-        const y1 = other.y;
-        const x2 = other.x + other.width;
-        const y2 = other.y + other.height;
-        return x1 >= this.x && x1 < this.x + this.width && y1 >= this.y && y1 < this.y + this.height && x2 >= this.x && x2 <= this.x + this.width && y2 >= this.y && y2 <= this.y + this.height;
-      }
-      /**
-       * Sets the position and dimensions of the rectangle.
-       * @example
-       * ```ts
-       * // Basic usage
-       * const rect = new Rectangle();
-       * rect.set(100, 100, 200, 150);
-       *
-       * // Chain with other operations
-       * const bounds = new Rectangle()
-       *     .set(0, 0, 100, 100)
-       *     .pad(10);
-       * ```
-       * @param x - The X coordinate of the upper-left corner of the rectangle
-       * @param y - The Y coordinate of the upper-left corner of the rectangle
-       * @param width - The overall width of the rectangle
-       * @param height - The overall height of the rectangle
-       * @returns Returns itself for method chaining
-       * @see {@link Rectangle.copyFrom} For copying from another rectangle
-       * @see {@link Rectangle.clone} For creating a new copy
-       */
-      set(x2, y2, width, height) {
-        this.x = x2;
-        this.y = y2;
-        this.width = width;
-        this.height = height;
-        return this;
-      }
-      toString() {
-        return `[pixi.js/math:Rectangle x=${this.x} y=${this.y} width=${this.width} height=${this.height}]`;
-      }
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/scene/container/bounds/Bounds.mjs
-var defaultMatrix, Bounds;
-var init_Bounds = __esm({
-  "node_modules/pixi.js/lib/scene/container/bounds/Bounds.mjs"() {
-    init_Matrix();
-    init_Rectangle();
-    defaultMatrix = new Matrix();
-    Bounds = class _Bounds {
-      /**
-       * Creates a new Bounds object.
-       * @param minX - The minimum X coordinate of the bounds.
-       * @param minY - The minimum Y coordinate of the bounds.
-       * @param maxX - The maximum X coordinate of the bounds.
-       * @param maxY - The maximum Y coordinate of the bounds.
-       */
-      constructor(minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity) {
-        this.minX = Infinity;
-        this.minY = Infinity;
-        this.maxX = -Infinity;
-        this.maxY = -Infinity;
-        this.matrix = defaultMatrix;
-        this.minX = minX;
-        this.minY = minY;
-        this.maxX = maxX;
-        this.maxY = maxY;
-      }
-      /**
-       * Checks if bounds are empty, meaning either width or height is zero or negative.
-       * Empty bounds occur when min values exceed max values on either axis.
-       * @example
-       * ```ts
-       * const bounds = new Bounds();
-       *
-       * // Check if newly created bounds are empty
-       * console.log(bounds.isEmpty()); // true, default bounds are empty
-       *
-       * // Add frame and check again
-       * bounds.addFrame(0, 0, 100, 100);
-       * console.log(bounds.isEmpty()); // false, bounds now have area
-       *
-       * // Clear bounds
-       * bounds.clear();
-       * console.log(bounds.isEmpty()); // true, bounds are empty again
-       * ```
-       * @returns True if bounds are empty (have no area)
-       * @see {@link Bounds#clear} For resetting bounds
-       * @see {@link Bounds#isValid} For checking validity
-       */
-      isEmpty() {
-        return this.minX > this.maxX || this.minY > this.maxY;
-      }
-      /**
-       * The bounding rectangle representation of these bounds.
-       * Lazily creates and updates a Rectangle instance based on the current bounds.
-       * @example
-       * ```ts
-       * const bounds = new Bounds(0, 0, 100, 100);
-       *
-       * // Get rectangle representation
-       * const rect = bounds.rectangle;
-       * console.log(rect.x, rect.y, rect.width, rect.height);
-       *
-       * // Use for hit testing
-       * if (bounds.rectangle.contains(mouseX, mouseY)) {
-       *     console.log('Mouse is inside bounds!');
-       * }
-       * ```
-       * @see {@link Rectangle} For rectangle methods
-       * @see {@link Bounds.isEmpty} For bounds validation
-       */
-      get rectangle() {
-        if (!this._rectangle) {
-          this._rectangle = new Rectangle();
-        }
-        const rectangle = this._rectangle;
-        if (this.minX > this.maxX || this.minY > this.maxY) {
-          rectangle.x = 0;
-          rectangle.y = 0;
-          rectangle.width = 0;
-          rectangle.height = 0;
-        } else {
-          rectangle.copyFromBounds(this);
-        }
-        return rectangle;
-      }
-      /**
-       * Clears the bounds and resets all coordinates to their default values.
-       * Resets the transformation matrix back to identity.
-       * @example
-       * ```ts
-       * const bounds = new Bounds(0, 0, 100, 100);
-       * console.log(bounds.isEmpty()); // false
-       * // Clear the bounds
-       * bounds.clear();
-       * console.log(bounds.isEmpty()); // true
-       * ```
-       * @returns This bounds object for chaining
-       */
-      clear() {
-        this.minX = Infinity;
-        this.minY = Infinity;
-        this.maxX = -Infinity;
-        this.maxY = -Infinity;
-        this.matrix = defaultMatrix;
-        return this;
-      }
-      /**
-       * Sets the bounds directly using coordinate values.
-       * Provides a way to set all bounds values at once.
-       * @example
-       * ```ts
-       * const bounds = new Bounds();
-       * bounds.set(0, 0, 100, 100);
-       * ```
-       * @param x0 - Left X coordinate of frame
-       * @param y0 - Top Y coordinate of frame
-       * @param x1 - Right X coordinate of frame
-       * @param y1 - Bottom Y coordinate of frame
-       * @see {@link Bounds#addFrame} For matrix-aware bounds setting
-       * @see {@link Bounds#clear} For resetting bounds
-       */
-      set(x0, y0, x1, y1) {
-        this.minX = x0;
-        this.minY = y0;
-        this.maxX = x1;
-        this.maxY = y1;
-      }
-      /**
-       * Adds a rectangular frame to the bounds, optionally transformed by a matrix.
-       * Updates the bounds to encompass the new frame coordinates.
-       * @example
-       * ```ts
-       * const bounds = new Bounds();
-       * bounds.addFrame(0, 0, 100, 100);
-       *
-       * // Add transformed frame
-       * const matrix = new Matrix()
-       *     .translate(50, 50)
-       *     .rotate(Math.PI / 4);
-       * bounds.addFrame(0, 0, 100, 100, matrix);
-       * ```
-       * @param x0 - Left X coordinate of frame
-       * @param y0 - Top Y coordinate of frame
-       * @param x1 - Right X coordinate of frame
-       * @param y1 - Bottom Y coordinate of frame
-       * @param matrix - Optional transformation matrix
-       * @see {@link Bounds#addRect} For adding Rectangle objects
-       * @see {@link Bounds#addBounds} For adding other Bounds
-       */
-      addFrame(x0, y0, x1, y1, matrix) {
-        matrix || (matrix = this.matrix);
-        const a = matrix.a;
-        const b = matrix.b;
-        const c2 = matrix.c;
-        const d = matrix.d;
-        const tx = matrix.tx;
-        const ty = matrix.ty;
-        let minX = this.minX;
-        let minY = this.minY;
-        let maxX = this.maxX;
-        let maxY = this.maxY;
-        let x2 = a * x0 + c2 * y0 + tx;
-        let y2 = b * x0 + d * y0 + ty;
-        if (x2 < minX) minX = x2;
-        if (y2 < minY) minY = y2;
-        if (x2 > maxX) maxX = x2;
-        if (y2 > maxY) maxY = y2;
-        x2 = a * x1 + c2 * y0 + tx;
-        y2 = b * x1 + d * y0 + ty;
-        if (x2 < minX) minX = x2;
-        if (y2 < minY) minY = y2;
-        if (x2 > maxX) maxX = x2;
-        if (y2 > maxY) maxY = y2;
-        x2 = a * x0 + c2 * y1 + tx;
-        y2 = b * x0 + d * y1 + ty;
-        if (x2 < minX) minX = x2;
-        if (y2 < minY) minY = y2;
-        if (x2 > maxX) maxX = x2;
-        if (y2 > maxY) maxY = y2;
-        x2 = a * x1 + c2 * y1 + tx;
-        y2 = b * x1 + d * y1 + ty;
-        if (x2 < minX) minX = x2;
-        if (y2 < minY) minY = y2;
-        if (x2 > maxX) maxX = x2;
-        if (y2 > maxY) maxY = y2;
-        this.minX = minX;
-        this.minY = minY;
-        this.maxX = maxX;
-        this.maxY = maxY;
-      }
-      /**
-       * Adds a rectangle to the bounds, optionally transformed by a matrix.
-       * Updates the bounds to encompass the given rectangle.
-       * @example
-       * ```ts
-       * const bounds = new Bounds();
-       * // Add simple rectangle
-       * const rect = new Rectangle(0, 0, 100, 100);
-       * bounds.addRect(rect);
-       *
-       * // Add transformed rectangle
-       * const matrix = new Matrix()
-       *     .translate(50, 50)
-       *     .rotate(Math.PI / 4);
-       * bounds.addRect(rect, matrix);
-       * ```
-       * @param rect - The rectangle to be added
-       * @param matrix - Optional transformation matrix
-       * @see {@link Bounds#addFrame} For adding raw coordinates
-       * @see {@link Bounds#addBounds} For adding other bounds
-       */
-      addRect(rect, matrix) {
-        this.addFrame(rect.x, rect.y, rect.x + rect.width, rect.y + rect.height, matrix);
-      }
-      /**
-       * Adds another bounds object to this one, optionally transformed by a matrix.
-       * Expands the bounds to include the given bounds' area.
-       * @example
-       * ```ts
-       * const bounds = new Bounds();
-       *
-       * // Add child bounds
-       * const childBounds = sprite.getBounds();
-       * bounds.addBounds(childBounds);
-       *
-       * // Add transformed bounds
-       * const matrix = new Matrix()
-       *     .scale(2, 2);
-       * bounds.addBounds(childBounds, matrix);
-       * ```
-       * @param bounds - The bounds to be added
-       * @param matrix - Optional transformation matrix
-       * @see {@link Bounds#addFrame} For adding raw coordinates
-       * @see {@link Bounds#addRect} For adding rectangles
-       */
-      addBounds(bounds, matrix) {
-        this.addFrame(bounds.minX, bounds.minY, bounds.maxX, bounds.maxY, matrix);
-      }
-      /**
-       * Adds other Bounds as a mask, creating an intersection of the two bounds.
-       * Only keeps the overlapping region between current bounds and mask bounds.
-       * @example
-       * ```ts
-       * const bounds = new Bounds(0, 0, 100, 100);
-       * // Create mask bounds
-       * const mask = new Bounds();
-       * mask.addFrame(50, 50, 150, 150);
-       * // Apply mask - results in bounds of (50,50,100,100)
-       * bounds.addBoundsMask(mask);
-       * ```
-       * @param mask - The Bounds to use as a mask
-       * @see {@link Bounds#addBounds} For union operation
-       * @see {@link Bounds#fit} For fitting to rectangle
-       */
-      addBoundsMask(mask) {
-        this.minX = this.minX > mask.minX ? this.minX : mask.minX;
-        this.minY = this.minY > mask.minY ? this.minY : mask.minY;
-        this.maxX = this.maxX < mask.maxX ? this.maxX : mask.maxX;
-        this.maxY = this.maxY < mask.maxY ? this.maxY : mask.maxY;
-      }
-      /**
-       * Applies a transformation matrix to the bounds, updating its coordinates.
-       * Transforms all corners of the bounds using the given matrix.
-       * @example
-       * ```ts
-       * const bounds = new Bounds(0, 0, 100, 100);
-       * // Apply translation
-       * const translateMatrix = new Matrix()
-       *     .translate(50, 50);
-       * bounds.applyMatrix(translateMatrix);
-       * ```
-       * @param matrix - The matrix to apply to the bounds
-       * @see {@link Matrix} For matrix operations
-       * @see {@link Bounds#addFrame} For adding transformed frames
-       */
-      applyMatrix(matrix) {
-        const minX = this.minX;
-        const minY = this.minY;
-        const maxX = this.maxX;
-        const maxY = this.maxY;
-        const { a, b, c: c2, d, tx, ty } = matrix;
-        let x2 = a * minX + c2 * minY + tx;
-        let y2 = b * minX + d * minY + ty;
-        this.minX = x2;
-        this.minY = y2;
-        this.maxX = x2;
-        this.maxY = y2;
-        x2 = a * maxX + c2 * minY + tx;
-        y2 = b * maxX + d * minY + ty;
-        this.minX = x2 < this.minX ? x2 : this.minX;
-        this.minY = y2 < this.minY ? y2 : this.minY;
-        this.maxX = x2 > this.maxX ? x2 : this.maxX;
-        this.maxY = y2 > this.maxY ? y2 : this.maxY;
-        x2 = a * minX + c2 * maxY + tx;
-        y2 = b * minX + d * maxY + ty;
-        this.minX = x2 < this.minX ? x2 : this.minX;
-        this.minY = y2 < this.minY ? y2 : this.minY;
-        this.maxX = x2 > this.maxX ? x2 : this.maxX;
-        this.maxY = y2 > this.maxY ? y2 : this.maxY;
-        x2 = a * maxX + c2 * maxY + tx;
-        y2 = b * maxX + d * maxY + ty;
-        this.minX = x2 < this.minX ? x2 : this.minX;
-        this.minY = y2 < this.minY ? y2 : this.minY;
-        this.maxX = x2 > this.maxX ? x2 : this.maxX;
-        this.maxY = y2 > this.maxY ? y2 : this.maxY;
-      }
-      /**
-       * Resizes the bounds object to fit within the given rectangle.
-       * Clips the bounds if they extend beyond the rectangle's edges.
-       * @example
-       * ```ts
-       * const bounds = new Bounds(0, 0, 200, 200);
-       * // Fit within viewport
-       * const viewport = new Rectangle(50, 50, 100, 100);
-       * bounds.fit(viewport);
-       * // bounds are now (50, 50, 150, 150)
-       * ```
-       * @param rect - The rectangle to fit within
-       * @returns This bounds object for chaining
-       * @see {@link Bounds#addBoundsMask} For intersection
-       * @see {@link Bounds#pad} For expanding bounds
-       */
-      fit(rect) {
-        if (this.minX < rect.left) this.minX = rect.left;
-        if (this.maxX > rect.right) this.maxX = rect.right;
-        if (this.minY < rect.top) this.minY = rect.top;
-        if (this.maxY > rect.bottom) this.maxY = rect.bottom;
-        return this;
-      }
-      /**
-       * Resizes the bounds object to include the given bounds.
-       * Similar to fit() but works with raw coordinate values instead of a Rectangle.
-       * @example
-       * ```ts
-       * const bounds = new Bounds(0, 0, 200, 200);
-       * // Fit to specific coordinates
-       * bounds.fitBounds(50, 150, 50, 150);
-       * // bounds are now (50, 50, 150, 150)
-       * ```
-       * @param left - The left value of the bounds
-       * @param right - The right value of the bounds
-       * @param top - The top value of the bounds
-       * @param bottom - The bottom value of the bounds
-       * @returns This bounds object for chaining
-       * @see {@link Bounds#fit} For fitting to Rectangle
-       * @see {@link Bounds#addBoundsMask} For intersection
-       */
-      fitBounds(left, right, top, bottom) {
-        if (this.minX < left) this.minX = left;
-        if (this.maxX > right) this.maxX = right;
-        if (this.minY < top) this.minY = top;
-        if (this.maxY > bottom) this.maxY = bottom;
-        return this;
-      }
-      /**
-       * Pads bounds object, making it grow in all directions.
-       * If paddingY is omitted, both paddingX and paddingY will be set to paddingX.
-       * @example
-       * ```ts
-       * const bounds = new Bounds(0, 0, 100, 100);
-       *
-       * // Add equal padding
-       * bounds.pad(10);
-       * // bounds are now (-10, -10, 110, 110)
-       *
-       * // Add different padding for x and y
-       * bounds.pad(20, 10);
-       * // bounds are now (-30, -20, 130, 120)
-       * ```
-       * @param paddingX - The horizontal padding amount
-       * @param paddingY - The vertical padding amount
-       * @returns This bounds object for chaining
-       * @see {@link Bounds#fit} For constraining bounds
-       * @see {@link Bounds#scale} For uniform scaling
-       */
-      pad(paddingX, paddingY = paddingX) {
-        this.minX -= paddingX;
-        this.maxX += paddingX;
-        this.minY -= paddingY;
-        this.maxY += paddingY;
-        return this;
-      }
-      /**
-       * Ceils the bounds by rounding up max values and rounding down min values.
-       * Useful for pixel-perfect calculations and avoiding fractional pixels.
-       * @example
-       * ```ts
-       * const bounds = new Bounds();
-       * bounds.set(10.2, 10.9, 50.1, 50.8);
-       *
-       * // Round to whole pixels
-       * bounds.ceil();
-       * // bounds are now (10, 10, 51, 51)
-       * ```
-       * @returns This bounds object for chaining
-       * @see {@link Bounds#scale} For size adjustments
-       * @see {@link Bounds#fit} For constraining bounds
-       */
-      ceil() {
-        this.minX = Math.floor(this.minX);
-        this.minY = Math.floor(this.minY);
-        this.maxX = Math.ceil(this.maxX);
-        this.maxY = Math.ceil(this.maxY);
-        return this;
-      }
-      /**
-       * Creates a new Bounds instance with the same values.
-       * @example
-       * ```ts
-       * const bounds = new Bounds(0, 0, 100, 100);
-       *
-       * // Create a copy
-       * const copy = bounds.clone();
-       *
-       * // Original and copy are independent
-       * bounds.pad(10);
-       * console.log(copy.width === bounds.width); // false
-       * ```
-       * @returns A new Bounds instance with the same values
-       * @see {@link Bounds#copyFrom} For reusing existing bounds
-       */
-      clone() {
-        return new _Bounds(this.minX, this.minY, this.maxX, this.maxY);
-      }
-      /**
-       * Scales the bounds by the given values, adjusting all edges proportionally.
-       * @example
-       * ```ts
-       * const bounds = new Bounds(0, 0, 100, 100);
-       *
-       * // Scale uniformly
-       * bounds.scale(2);
-       * // bounds are now (0, 0, 200, 200)
-       *
-       * // Scale non-uniformly
-       * bounds.scale(0.5, 2);
-       * // bounds are now (0, 0, 100, 400)
-       * ```
-       * @param x - The X value to scale by
-       * @param y - The Y value to scale by (defaults to x)
-       * @returns This bounds object for chaining
-       * @see {@link Bounds#pad} For adding padding
-       * @see {@link Bounds#fit} For constraining size
-       */
-      scale(x2, y2 = x2) {
-        this.minX *= x2;
-        this.minY *= y2;
-        this.maxX *= x2;
-        this.maxY *= y2;
-        return this;
-      }
-      /**
-       * The x position of the bounds in local space.
-       * Setting this value will move the bounds while maintaining its width.
-       * @example
-       * ```ts
-       * const bounds = new Bounds(0, 0, 100, 100);
-       * // Get x position
-       * console.log(bounds.x); // 0
-       *
-       * // Move bounds horizontally
-       * bounds.x = 50;
-       * console.log(bounds.minX, bounds.maxX); // 50, 150
-       *
-       * // Width stays the same
-       * console.log(bounds.width); // Still 100
-       * ```
-       */
-      get x() {
-        return this.minX;
-      }
-      set x(value) {
-        const width = this.maxX - this.minX;
-        this.minX = value;
-        this.maxX = value + width;
-      }
-      /**
-       * The y position of the bounds in local space.
-       * Setting this value will move the bounds while maintaining its height.
-       * @example
-       * ```ts
-       * const bounds = new Bounds(0, 0, 100, 100);
-       * // Get y position
-       * console.log(bounds.y); // 0
-       *
-       * // Move bounds vertically
-       * bounds.y = 50;
-       * console.log(bounds.minY, bounds.maxY); // 50, 150
-       *
-       * // Height stays the same
-       * console.log(bounds.height); // Still 100
-       * ```
-       */
-      get y() {
-        return this.minY;
-      }
-      set y(value) {
-        const height = this.maxY - this.minY;
-        this.minY = value;
-        this.maxY = value + height;
-      }
-      /**
-       * The width value of the bounds.
-       * Represents the distance between minX and maxX coordinates.
-       * @example
-       * ```ts
-       * const bounds = new Bounds(0, 0, 100, 100);
-       * // Get width
-       * console.log(bounds.width); // 100
-       * // Resize width
-       * bounds.width = 200;
-       * console.log(bounds.maxX - bounds.minX); // 200
-       * ```
-       */
-      get width() {
-        return this.maxX - this.minX;
-      }
-      set width(value) {
-        this.maxX = this.minX + value;
-      }
-      /**
-       * The height value of the bounds.
-       * Represents the distance between minY and maxY coordinates.
-       * @example
-       * ```ts
-       * const bounds = new Bounds(0, 0, 100, 100);
-       * // Get height
-       * console.log(bounds.height); // 100
-       * // Resize height
-       * bounds.height = 150;
-       * console.log(bounds.maxY - bounds.minY); // 150
-       * ```
-       */
-      get height() {
-        return this.maxY - this.minY;
-      }
-      set height(value) {
-        this.maxY = this.minY + value;
-      }
-      /**
-       * The left edge coordinate of the bounds.
-       * Alias for minX.
-       * @example
-       * ```ts
-       * const bounds = new Bounds(50, 0, 150, 100);
-       * console.log(bounds.left); // 50
-       * console.log(bounds.left === bounds.minX); // true
-       * ```
-       * @readonly
-       */
-      get left() {
-        return this.minX;
-      }
-      /**
-       * The right edge coordinate of the bounds.
-       * Alias for maxX.
-       * @example
-       * ```ts
-       * const bounds = new Bounds(0, 0, 100, 100);
-       * console.log(bounds.right); // 100
-       * console.log(bounds.right === bounds.maxX); // true
-       * ```
-       * @readonly
-       */
-      get right() {
-        return this.maxX;
-      }
-      /**
-       * The top edge coordinate of the bounds.
-       * Alias for minY.
-       * @example
-       * ```ts
-       * const bounds = new Bounds(0, 25, 100, 125);
-       * console.log(bounds.top); // 25
-       * console.log(bounds.top === bounds.minY); // true
-       * ```
-       * @readonly
-       */
-      get top() {
-        return this.minY;
-      }
-      /**
-       * The bottom edge coordinate of the bounds.
-       * Alias for maxY.
-       * @example
-       * ```ts
-       * const bounds = new Bounds(0, 0, 100, 200);
-       * console.log(bounds.bottom); // 200
-       * console.log(bounds.bottom === bounds.maxY); // true
-       * ```
-       * @readonly
-       */
-      get bottom() {
-        return this.maxY;
-      }
-      /**
-       * Whether the bounds has positive width and height.
-       * Checks if both dimensions are greater than zero.
-       * @example
-       * ```ts
-       * const bounds = new Bounds(0, 0, 100, 100);
-       * // Check if bounds are positive
-       * console.log(bounds.isPositive); // true
-       *
-       * // Negative bounds
-       * bounds.maxX = bounds.minX;
-       * console.log(bounds.isPositive); // false, width is 0
-       * ```
-       * @readonly
-       * @see {@link Bounds#isEmpty} For checking empty state
-       * @see {@link Bounds#isValid} For checking validity
-       */
-      get isPositive() {
-        return this.maxX - this.minX > 0 && this.maxY - this.minY > 0;
-      }
-      /**
-       * Whether the bounds has valid coordinates.
-       * Checks if the bounds has been initialized with real values.
-       * @example
-       * ```ts
-       * const bounds = new Bounds();
-       * console.log(bounds.isValid); // false, default state
-       *
-       * // Set valid bounds
-       * bounds.addFrame(0, 0, 100, 100);
-       * console.log(bounds.isValid); // true
-       * ```
-       * @readonly
-       * @see {@link Bounds#isEmpty} For checking empty state
-       * @see {@link Bounds#isPositive} For checking dimensions
-       */
-      get isValid() {
-        return this.minX + this.minY !== Infinity;
-      }
-      /**
-       * Adds vertices from a Float32Array to the bounds, optionally transformed by a matrix.
-       * Used for efficiently updating bounds from raw vertex data.
-       * @example
-       * ```ts
-       * const bounds = new Bounds();
-       *
-       * // Add vertices from geometry
-       * const vertices = new Float32Array([
-       *     0, 0,    // Vertex 1
-       *     100, 0,  // Vertex 2
-       *     100, 100 // Vertex 3
-       * ]);
-       * bounds.addVertexData(vertices, 0, 6);
-       *
-       * // Add transformed vertices
-       * const matrix = new Matrix()
-       *     .translate(50, 50)
-       *     .rotate(Math.PI / 4);
-       * bounds.addVertexData(vertices, 0, 6, matrix);
-       *
-       * // Add subset of vertices
-       * bounds.addVertexData(vertices, 2, 4); // Only second vertex
-       * ```
-       * @param vertexData - The array of vertices to add
-       * @param beginOffset - Starting index in the vertex array
-       * @param endOffset - Ending index in the vertex array (excluded)
-       * @param matrix - Optional transformation matrix
-       * @see {@link Bounds#addFrame} For adding rectangular frames
-       * @see {@link Matrix} For transformation details
-       */
-      addVertexData(vertexData, beginOffset, endOffset, matrix) {
-        let minX = this.minX;
-        let minY = this.minY;
-        let maxX = this.maxX;
-        let maxY = this.maxY;
-        matrix || (matrix = this.matrix);
-        const a = matrix.a;
-        const b = matrix.b;
-        const c2 = matrix.c;
-        const d = matrix.d;
-        const tx = matrix.tx;
-        const ty = matrix.ty;
-        for (let i = beginOffset; i < endOffset; i += 2) {
-          const localX = vertexData[i];
-          const localY = vertexData[i + 1];
-          const x2 = a * localX + c2 * localY + tx;
-          const y2 = b * localX + d * localY + ty;
-          minX = x2 < minX ? x2 : minX;
-          minY = y2 < minY ? y2 : minY;
-          maxX = x2 > maxX ? x2 : maxX;
-          maxY = y2 > maxY ? y2 : maxY;
-        }
-        this.minX = minX;
-        this.minY = minY;
-        this.maxX = maxX;
-        this.maxY = maxY;
-      }
-      /**
-       * Checks if a point is contained within the bounds.
-       * Returns true if the point's coordinates fall within the bounds' area.
-       * @example
-       * ```ts
-       * const bounds = new Bounds(0, 0, 100, 100);
-       * // Basic point check
-       * console.log(bounds.containsPoint(50, 50)); // true
-       * console.log(bounds.containsPoint(150, 150)); // false
-       *
-       * // Check edges
-       * console.log(bounds.containsPoint(0, 0));   // true, includes edges
-       * console.log(bounds.containsPoint(100, 100)); // true, includes edges
-       * ```
-       * @param x - x coordinate to check
-       * @param y - y coordinate to check
-       * @returns True if the point is inside the bounds
-       * @see {@link Bounds#isPositive} For valid bounds check
-       * @see {@link Bounds#rectangle} For Rectangle representation
-       */
-      containsPoint(x2, y2) {
-        if (this.minX <= x2 && this.minY <= y2 && this.maxX >= x2 && this.maxY >= y2) {
-          return true;
-        }
-        return false;
-      }
-      /**
-       * Returns a string representation of the bounds.
-       * Useful for debugging and logging bounds information.
-       * @example
-       * ```ts
-       * const bounds = new Bounds(0, 0, 100, 100);
-       * console.log(bounds.toString()); // "[pixi.js:Bounds minX=0 minY=0 maxX=100 maxY=100 width=100 height=100]"
-       * ```
-       * @returns A string describing the bounds
-       * @see {@link Bounds#copyFrom} For copying bounds
-       * @see {@link Bounds#clone} For creating a new instance
-       */
-      toString() {
-        return `[pixi.js:Bounds minX=${this.minX} minY=${this.minY} maxX=${this.maxX} maxY=${this.maxY} width=${this.width} height=${this.height}]`;
-      }
-      /**
-       * Copies the bounds from another bounds object.
-       * Useful for reusing bounds objects and avoiding allocations.
-       * @example
-       * ```ts
-       * const sourceBounds = new Bounds(0, 0, 100, 100);
-       * // Copy bounds
-       * const targetBounds = new Bounds();
-       * targetBounds.copyFrom(sourceBounds);
-       * ```
-       * @param bounds - The bounds to copy from
-       * @returns This bounds object for chaining
-       * @see {@link Bounds#clone} For creating new instances
-       */
-      copyFrom(bounds) {
-        this.minX = bounds.minX;
-        this.minY = bounds.minY;
-        this.maxX = bounds.maxX;
-        this.maxY = bounds.maxY;
-        return this;
-      }
-    };
-  }
-});
-
 // node_modules/pixi.js/lib/scene/container/bounds/utils/matrixAndBoundsPool.mjs
 var matrixPool, boundsPool;
 var init_matrixAndBoundsPool = __esm({
@@ -5412,1175 +6611,6 @@ var init_InstructionSet = __esm({
   }
 });
 
-// node_modules/pixi.js/lib/maths/misc/pow2.mjs
-function nextPow2(v2) {
-  v2 += v2 === 0 ? 1 : 0;
-  --v2;
-  v2 |= v2 >>> 1;
-  v2 |= v2 >>> 2;
-  v2 |= v2 >>> 4;
-  v2 |= v2 >>> 8;
-  v2 |= v2 >>> 16;
-  return v2 + 1;
-}
-function isPow2(v2) {
-  return !(v2 & v2 - 1) && !!v2;
-}
-var init_pow2 = __esm({
-  "node_modules/pixi.js/lib/maths/misc/pow2.mjs"() {
-    "use strict";
-  }
-});
-
-// node_modules/pixi.js/lib/scene/container/utils/definedProps.mjs
-function definedProps(obj) {
-  const result = {};
-  for (const key in obj) {
-    if (obj[key] !== void 0) {
-      result[key] = obj[key];
-    }
-  }
-  return result;
-}
-var init_definedProps = __esm({
-  "node_modules/pixi.js/lib/scene/container/utils/definedProps.mjs"() {
-    "use strict";
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/shared/texture/TextureStyle.mjs
-function createResourceIdFromString(value) {
-  const id = idHash[value];
-  if (id === void 0) {
-    idHash[value] = uid("resource");
-  }
-  return id;
-}
-var idHash, _TextureStyle, TextureStyle;
-var init_TextureStyle = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/shared/texture/TextureStyle.mjs"() {
-    init_eventemitter3();
-    init_uid();
-    init_deprecation();
-    idHash = Object.create(null);
-    _TextureStyle = class _TextureStyle2 extends eventemitter3_default {
-      /**
-       * @param options - options for the style
-       */
-      constructor(options = {}) {
-        super();
-        this._resourceType = "textureSampler";
-        this._maxAnisotropy = 1;
-        this.destroyed = false;
-        options = { ..._TextureStyle2.defaultOptions, ...options };
-        this.addressMode = options.addressMode;
-        this.addressModeU = options.addressModeU ?? this.addressModeU;
-        this.addressModeV = options.addressModeV ?? this.addressModeV;
-        this.addressModeW = options.addressModeW ?? this.addressModeW;
-        this.scaleMode = options.scaleMode;
-        this.magFilter = options.magFilter ?? this.magFilter;
-        this.minFilter = options.minFilter ?? this.minFilter;
-        this.mipmapFilter = options.mipmapFilter ?? this.mipmapFilter;
-        this.lodMinClamp = options.lodMinClamp;
-        this.lodMaxClamp = options.lodMaxClamp;
-        this.compare = options.compare;
-        this.maxAnisotropy = options.maxAnisotropy ?? 1;
-      }
-      set addressMode(value) {
-        this.addressModeU = value;
-        this.addressModeV = value;
-        this.addressModeW = value;
-      }
-      /** setting this will set wrapModeU,wrapModeV and wrapModeW all at once! */
-      get addressMode() {
-        return this.addressModeU;
-      }
-      set wrapMode(value) {
-        deprecation(v8_0_0, "TextureStyle.wrapMode is now TextureStyle.addressMode");
-        this.addressMode = value;
-      }
-      get wrapMode() {
-        return this.addressMode;
-      }
-      set scaleMode(value) {
-        this.magFilter = value;
-        this.minFilter = value;
-        this.mipmapFilter = value;
-      }
-      /** setting this will set magFilter,minFilter and mipmapFilter all at once!  */
-      get scaleMode() {
-        return this.magFilter;
-      }
-      /** Specifies the maximum anisotropy value clamp used by the sampler. */
-      set maxAnisotropy(value) {
-        this._maxAnisotropy = Math.min(value, 16);
-        if (this._maxAnisotropy > 1) {
-          this.scaleMode = "linear";
-        }
-      }
-      get maxAnisotropy() {
-        return this._maxAnisotropy;
-      }
-      get _resourceId() {
-        return this._sharedResourceId || this._generateResourceId();
-      }
-      update() {
-        this._sharedResourceId = null;
-        this.emit("change", this);
-      }
-      _generateResourceId() {
-        const bigKey = `${this.addressModeU}-${this.addressModeV}-${this.addressModeW}-${this.magFilter}-${this.minFilter}-${this.mipmapFilter}-${this.lodMinClamp}-${this.lodMaxClamp}-${this.compare}-${this._maxAnisotropy}`;
-        this._sharedResourceId = createResourceIdFromString(bigKey);
-        return this._resourceId;
-      }
-      /** Destroys the style */
-      destroy() {
-        this.destroyed = true;
-        this.emit("destroy", this);
-        this.emit("change", this);
-        this.removeAllListeners();
-      }
-    };
-    _TextureStyle.defaultOptions = {
-      addressMode: "clamp-to-edge",
-      scaleMode: "linear"
-    };
-    TextureStyle = _TextureStyle;
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/shared/texture/sources/TextureSource.mjs
-function resolveViewDimension(options) {
-  if (options.viewDimension) return options.viewDimension;
-  if (options.depth) return "3d";
-  return options.arrayLayerCount > 1 ? "2d-array" : "2d";
-}
-function validateTextureShape(options, viewDimension, dimension) {
-  if (options.depth !== void 0 && typeof options.depth !== "number") {
-    throw new Error(`[TextureSource] depth is a 3D texture's depth in texels, but got ${options.depth}. For a depth buffer, use the depth option of a RenderTarget or the renderer.`);
-  }
-  if (options.depth && options.arrayLayerCount > 1) {
-    throw new Error("[TextureSource] depth and arrayLayerCount can't be combined: use depth for a 3D texture or arrayLayerCount for a 2D array.");
-  }
-  if (options.depth && viewDimension !== "3d") {
-    throw new Error(`[TextureSource] depth makes a 3D texture, but viewDimension is '${viewDimension}'. Use arrayLayerCount for layered textures.`);
-  }
-  if (viewDimension === "3d" && options.arrayLayerCount > 1) {
-    throw new Error("[TextureSource] a 3D texture takes depth, not arrayLayerCount.");
-  }
-  if (options.dimensions && options.dimensions !== dimension) {
-    throw new Error(`[TextureSource] dimensions '${options.dimensions}' doesn't match viewDimension '${viewDimension}'. Leave dimensions out; it is derived from the view.`);
-  } else if (options.dimensions) {
-    deprecation(v8_22_0, "TextureSource dimensions is derived from viewDimension and depth; leave it out.");
-  }
-  if (dimension === "3d" && options.antialias) {
-    throw new Error("[TextureSource] a 3D texture can't be antialiased: WebGPU has no multisampled 3D textures.");
-  }
-}
-var _TextureSource, TextureSource;
-var init_TextureSource = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/shared/texture/sources/TextureSource.mjs"() {
-    init_eventemitter3();
-    init_pow2();
-    init_definedProps();
-    init_uid();
-    init_deprecation();
-    init_TextureStyle();
-    _TextureSource = class _TextureSource2 extends eventemitter3_default {
-      /**
-       * @param options - options for creating a new TextureSource
-       */
-      constructor(options = {}) {
-        super();
-        this.options = options;
-        this._gpuData = Object.create(null);
-        this._gcLastUsed = -1;
-        this.uid = uid("textureSource");
-        this._resourceType = "textureSource";
-        this._resourceId = uid("resource");
-        this.uploadMethodId = "unknown";
-        this._resolution = 1;
-        this.pixelWidth = 1;
-        this.pixelHeight = 1;
-        this.width = 1;
-        this.height = 1;
-        this.sampleCount = 1;
-        this.mipLevelCount = 1;
-        this.autoGenerateMipmaps = false;
-        this.format = "rgba8unorm";
-        this.dimension = "2d";
-        this.viewDimension = "2d";
-        this.arrayLayerCount = 1;
-        this.depth = 1;
-        this._ownsStyle = false;
-        this.antialias = false;
-        this.transient = false;
-        this.storage = false;
-        this._batchTick = -1;
-        this._textureBindLocation = -1;
-        const passedOptions = options;
-        options = { ..._TextureSource2.defaultOptions, ...options };
-        const viewDimension = resolveViewDimension(options);
-        const dimension = viewDimension === "3d" || viewDimension === "1d" ? viewDimension : "2d";
-        validateTextureShape(passedOptions, viewDimension, dimension);
-        this.label = options.label ?? "";
-        this.resource = options.resource;
-        this.autoGarbageCollect = options.autoGarbageCollect;
-        this._resolution = options.resolution;
-        if (options.width) {
-          this.pixelWidth = options.width * this._resolution;
-        } else {
-          this.pixelWidth = this.resource ? this.resourceWidth ?? 1 : 1;
-        }
-        if (options.height) {
-          this.pixelHeight = options.height * this._resolution;
-        } else {
-          this.pixelHeight = this.resource ? this.resourceHeight ?? 1 : 1;
-        }
-        this.width = this.pixelWidth / this._resolution;
-        this.height = this.pixelHeight / this._resolution;
-        this.format = options.format;
-        this.dimension = dimension;
-        this.viewDimension = viewDimension;
-        this.arrayLayerCount = options.arrayLayerCount;
-        this.depth = dimension === "3d" ? options.depth ?? 1 : 1;
-        this.mipLevelCount = options.mipLevelCount;
-        this.autoGenerateMipmaps = options.autoGenerateMipmaps;
-        this.sampleCount = options.sampleCount;
-        this.antialias = dimension === "3d" ? false : options.antialias;
-        this.transient = options.transient ?? false;
-        this.storage = options.storage ?? false;
-        this.alphaMode = options.alphaMode;
-        this.style = new TextureStyle(definedProps(options));
-        this._ownsStyle = true;
-        this.destroyed = false;
-        this._refreshPOT();
-      }
-      /**
-       * The size along z that the GPU allocates: {@link TextureSource#depth} for a 3D texture,
-       * {@link TextureSource#arrayLayerCount} otherwise. WebGPU's `depthOrArrayLayers`.
-       */
-      get depthOrArrayLayers() {
-        return this.dimension === "3d" ? this.depth : this.arrayLayerCount || 1;
-      }
-      /** returns itself */
-      get source() {
-        return this;
-      }
-      /** the style of the texture */
-      get style() {
-        return this._style;
-      }
-      set style(value) {
-        if (this.style === value) return;
-        this._ownsStyle = false;
-        this._style?.off("change", this._onStyleChange, this);
-        this._style = value;
-        this._style?.on("change", this._onStyleChange, this);
-        this._onStyleChange();
-      }
-      /** Specifies the maximum anisotropy value clamp used by the sampler. */
-      set maxAnisotropy(value) {
-        this._style.maxAnisotropy = value;
-      }
-      get maxAnisotropy() {
-        return this._style.maxAnisotropy;
-      }
-      /** setting this will set wrapModeU, wrapModeV and wrapModeW all at once! */
-      get addressMode() {
-        return this._style.addressMode;
-      }
-      set addressMode(value) {
-        this._style.addressMode = value;
-      }
-      /** setting this will set wrapModeU, wrapModeV and wrapModeW all at once! */
-      get repeatMode() {
-        return this._style.addressMode;
-      }
-      set repeatMode(value) {
-        this._style.addressMode = value;
-      }
-      /** Specifies the sampling behavior when the sample footprint is smaller than or equal to one texel. */
-      get magFilter() {
-        return this._style.magFilter;
-      }
-      set magFilter(value) {
-        this._style.magFilter = value;
-      }
-      /** Specifies the sampling behavior when the sample footprint is larger than one texel. */
-      get minFilter() {
-        return this._style.minFilter;
-      }
-      set minFilter(value) {
-        this._style.minFilter = value;
-      }
-      /** Specifies behavior for sampling between mipmap levels. */
-      get mipmapFilter() {
-        return this._style.mipmapFilter;
-      }
-      set mipmapFilter(value) {
-        this._style.mipmapFilter = value;
-      }
-      /** Specifies the minimum and maximum levels of detail, respectively, used internally when sampling a texture. */
-      get lodMinClamp() {
-        return this._style.lodMinClamp;
-      }
-      set lodMinClamp(value) {
-        this._style.lodMinClamp = value;
-      }
-      /** Specifies the minimum and maximum levels of detail, respectively, used internally when sampling a texture. */
-      get lodMaxClamp() {
-        return this._style.lodMaxClamp;
-      }
-      set lodMaxClamp(value) {
-        this._style.lodMaxClamp = value;
-      }
-      _onStyleChange() {
-        this.emit("styleChange", this);
-      }
-      /** call this if you have modified the texture outside of the constructor */
-      update() {
-        if (this.resource) {
-          const resolution = this._resolution;
-          const didResize = this.resize(this.resourceWidth / resolution, this.resourceHeight / resolution);
-          if (didResize) return;
-        }
-        this.emit("update", this);
-      }
-      /** Destroys this texture source */
-      destroy() {
-        this.destroyed = true;
-        this.unload();
-        this.emit("destroy", this);
-        if (this._style) {
-          if (this._ownsStyle) this._style.destroy();
-          this._style = null;
-        }
-        this.uploadMethodId = null;
-        this.resource = null;
-        this.removeAllListeners();
-      }
-      /**
-       * This will unload the Texture source from the GPU. This will free up the GPU memory
-       * As soon as it is required fore rendering, it will be re-uploaded.
-       */
-      unload() {
-        this._resourceId = uid("resource");
-        this.emit("change", this);
-        this.emit("unload", this);
-        for (const key in this._gpuData) {
-          this._gpuData[key]?.destroy?.();
-        }
-        this._gpuData = Object.create(null);
-      }
-      /** the width of the resource. This is the REAL pure number, not accounting resolution   */
-      get resourceWidth() {
-        const { resource } = this;
-        return resource.naturalWidth || resource.videoWidth || resource.displayWidth || resource.width;
-      }
-      /** the height of the resource. This is the REAL pure number, not accounting resolution */
-      get resourceHeight() {
-        const { resource } = this;
-        return resource.naturalHeight || resource.videoHeight || resource.displayHeight || resource.height;
-      }
-      /**
-       * the resolution of the texture. Changing this number, will not change the number of pixels in the actual texture
-       * but will the size of the texture when rendered.
-       *
-       * changing the resolution of this texture to 2 for example will make it appear twice as small when rendered (as pixel
-       * density will have increased)
-       */
-      get resolution() {
-        return this._resolution;
-      }
-      set resolution(resolution) {
-        if (this._resolution === resolution) return;
-        this._resolution = resolution;
-        this.width = this.pixelWidth / resolution;
-        this.height = this.pixelHeight / resolution;
-      }
-      /**
-       * Resize the texture, this is handy if you want to use the texture as a render texture
-       * @param width - the new width of the texture
-       * @param height - the new height of the texture
-       * @param resolution - the new resolution of the texture
-       * @returns - if the texture was resized
-       */
-      resize(width, height, resolution) {
-        resolution || (resolution = this._resolution);
-        width || (width = this.width);
-        height || (height = this.height);
-        const newPixelWidth = Math.round(width * resolution);
-        const newPixelHeight = Math.round(height * resolution);
-        this.width = newPixelWidth / resolution;
-        this.height = newPixelHeight / resolution;
-        this._resolution = resolution;
-        if (this.pixelWidth === newPixelWidth && this.pixelHeight === newPixelHeight) {
-          return false;
-        }
-        this._refreshPOT();
-        this.pixelWidth = newPixelWidth;
-        this.pixelHeight = newPixelHeight;
-        this.emit("resize", this);
-        this._resourceId = uid("resource");
-        this.emit("change", this);
-        return true;
-      }
-      /**
-       * Lets the renderer know that this texture has been updated and its mipmaps should be re-generated.
-       * This is only important for RenderTexture instances, as standard Texture instances will have their
-       * mipmaps generated on upload. You should call this method after you make any change to the texture
-       *
-       * The reason for this is is can be quite expensive to update mipmaps for a texture. So by default,
-       * We want you, the developer to specify when this action should happen.
-       *
-       * Generally you don't want to have mipmaps generated on Render targets that are changed every frame,
-       */
-      updateMipmaps() {
-        if (this.autoGenerateMipmaps && this.mipLevelCount > 1) {
-          this.emit("updateMipmaps", this);
-        }
-      }
-      set wrapMode(value) {
-        this._style.wrapMode = value;
-      }
-      get wrapMode() {
-        return this._style.wrapMode;
-      }
-      set scaleMode(value) {
-        this._style.scaleMode = value;
-      }
-      /** setting this will set magFilter,minFilter and mipmapFilter all at once!  */
-      get scaleMode() {
-        return this._style.scaleMode;
-      }
-      /**
-       * Refresh check for isPowerOfTwo texture based on size
-       * @private
-       */
-      _refreshPOT() {
-        this.isPowerOfTwo = isPow2(this.pixelWidth) && isPow2(this.pixelHeight);
-      }
-      static test(_resource) {
-        throw new Error("Unimplemented");
-      }
-    };
-    _TextureSource.defaultOptions = {
-      resolution: 1,
-      format: "bgra8unorm",
-      alphaMode: "premultiply-alpha-on-upload",
-      arrayLayerCount: 1,
-      mipLevelCount: 1,
-      autoGenerateMipmaps: false,
-      sampleCount: 1,
-      antialias: false,
-      autoGarbageCollect: false
-    };
-    TextureSource = _TextureSource;
-  }
-});
-
-// node_modules/pixi.js/lib/maths/matrix/groupD8.mjs
-function init() {
-  for (let i = 0; i < 16; i++) {
-    const row = [];
-    rotationCayley.push(row);
-    for (let j2 = 0; j2 < 16; j2++) {
-      const _ux = signum(ux[i] * ux[j2] + vx[i] * uy[j2]);
-      const _uy = signum(uy[i] * ux[j2] + vy[i] * uy[j2]);
-      const _vx = signum(ux[i] * vx[j2] + vx[i] * vy[j2]);
-      const _vy = signum(uy[i] * vx[j2] + vy[i] * vy[j2]);
-      for (let k = 0; k < 16; k++) {
-        if (ux[k] === _ux && uy[k] === _uy && vx[k] === _vx && vy[k] === _vy) {
-          row.push(k);
-          break;
-        }
-      }
-    }
-  }
-  for (let i = 0; i < 16; i++) {
-    const mat = new Matrix();
-    mat.set(ux[i], uy[i], vx[i], vy[i], 0, 0);
-    rotationMatrices.push(mat);
-  }
-}
-var ux, uy, vx, vy, rotationCayley, rotationMatrices, signum, groupD8;
-var init_groupD8 = __esm({
-  "node_modules/pixi.js/lib/maths/matrix/groupD8.mjs"() {
-    init_Matrix();
-    ux = [1, 1, 0, -1, -1, -1, 0, 1, 1, 1, 0, -1, -1, -1, 0, 1];
-    uy = [0, 1, 1, 1, 0, -1, -1, -1, 0, 1, 1, 1, 0, -1, -1, -1];
-    vx = [0, -1, -1, -1, 0, 1, 1, 1, 0, 1, 1, 1, 0, -1, -1, -1];
-    vy = [1, 1, 0, -1, -1, -1, 0, 1, -1, -1, 0, 1, 1, 1, 0, -1];
-    rotationCayley = [];
-    rotationMatrices = [];
-    signum = Math.sign;
-    init();
-    groupD8 = {
-      /**
-       * | Rotation | Direction |
-       * |----------|-----------|
-       * | 0°       | East      |
-       * @group groupD8
-       * @type {GD8Symmetry}
-       */
-      E: 0,
-      /**
-       * | Rotation | Direction |
-       * |----------|-----------|
-       * | 45°↻     | Southeast |
-       * @group groupD8
-       * @type {GD8Symmetry}
-       */
-      SE: 1,
-      /**
-       * | Rotation | Direction |
-       * |----------|-----------|
-       * | 90°↻     | South     |
-       * @group groupD8
-       * @type {GD8Symmetry}
-       */
-      S: 2,
-      /**
-       * | Rotation | Direction |
-       * |----------|-----------|
-       * | 135°↻    | Southwest |
-       * @group groupD8
-       * @type {GD8Symmetry}
-       */
-      SW: 3,
-      /**
-       * | Rotation | Direction |
-       * |----------|-----------|
-       * | 180°     | West      |
-       * @group groupD8
-       * @type {GD8Symmetry}
-       */
-      W: 4,
-      /**
-       * | Rotation    | Direction    |
-       * |-------------|--------------|
-       * | -135°/225°↻ | Northwest    |
-       * @group groupD8
-       * @type {GD8Symmetry}
-       */
-      NW: 5,
-      /**
-       * | Rotation    | Direction    |
-       * |-------------|--------------|
-       * | -90°/270°↻  | North        |
-       * @group groupD8
-       * @type {GD8Symmetry}
-       */
-      N: 6,
-      /**
-       * | Rotation    | Direction    |
-       * |-------------|--------------|
-       * | -45°/315°↻  | Northeast    |
-       * @group groupD8
-       * @type {GD8Symmetry}
-       */
-      NE: 7,
-      /**
-       * Reflection about Y-axis.
-       * @group groupD8
-       * @type {GD8Symmetry}
-       */
-      MIRROR_VERTICAL: 8,
-      /**
-       * Reflection about the main diagonal.
-       * @group groupD8
-       * @type {GD8Symmetry}
-       */
-      MAIN_DIAGONAL: 10,
-      /**
-       * Reflection about X-axis.
-       * @group groupD8
-       * @type {GD8Symmetry}
-       */
-      MIRROR_HORIZONTAL: 12,
-      /**
-       * Reflection about reverse diagonal.
-       * @group groupD8
-       * @type {GD8Symmetry}
-       */
-      REVERSE_DIAGONAL: 14,
-      /**
-       * @group groupD8
-       * @param {GD8Symmetry} ind - sprite rotation angle.
-       * @returns {GD8Symmetry} The X-component of the U-axis
-       *    after rotating the axes.
-       */
-      uX: (ind) => ux[ind],
-      /**
-       * @group groupD8
-       * @param {GD8Symmetry} ind - sprite rotation angle.
-       * @returns {GD8Symmetry} The Y-component of the U-axis
-       *    after rotating the axes.
-       */
-      uY: (ind) => uy[ind],
-      /**
-       * @group groupD8
-       * @param {GD8Symmetry} ind - sprite rotation angle.
-       * @returns {GD8Symmetry} The X-component of the V-axis
-       *    after rotating the axes.
-       */
-      vX: (ind) => vx[ind],
-      /**
-       * @group groupD8
-       * @param {GD8Symmetry} ind - sprite rotation angle.
-       * @returns {GD8Symmetry} The Y-component of the V-axis
-       *    after rotating the axes.
-       */
-      vY: (ind) => vy[ind],
-      /**
-       * @group groupD8
-       * @param {GD8Symmetry} rotation - symmetry whose opposite
-       *   is needed. Only rotations have opposite symmetries while
-       *   reflections don't.
-       * @returns {GD8Symmetry} The opposite symmetry of `rotation`
-       */
-      inv: (rotation) => {
-        if (rotation & 8) {
-          return rotation & 15;
-        }
-        return -rotation & 7;
-      },
-      /**
-       * Composes the two D8 operations.
-       *
-       * Taking `^` as reflection:
-       *
-       * |       | E=0 | S=2 | W=4 | N=6 | E^=8 | S^=10 | W^=12 | N^=14 |
-       * |-------|-----|-----|-----|-----|------|-------|-------|-------|
-       * | E=0   | E   | S   | W   | N   | E^   | S^    | W^    | N^    |
-       * | S=2   | S   | W   | N   | E   | S^   | W^    | N^    | E^    |
-       * | W=4   | W   | N   | E   | S   | W^   | N^    | E^    | S^    |
-       * | N=6   | N   | E   | S   | W   | N^   | E^    | S^    | W^    |
-       * | E^=8  | E^  | N^  | W^  | S^  | E    | N     | W     | S     |
-       * | S^=10 | S^  | E^  | N^  | W^  | S    | E     | N     | W     |
-       * | W^=12 | W^  | S^  | E^  | N^  | W    | S     | E     | N     |
-       * | N^=14 | N^  | W^  | S^  | E^  | N    | W     | S     | E     |
-       *
-       * [This is a Cayley table]{@link https://en.wikipedia.org/wiki/Cayley_table}
-       * @group groupD8
-       * @param {GD8Symmetry} rotationSecond - Second operation, which
-       *   is the row in the above cayley table.
-       * @param {GD8Symmetry} rotationFirst - First operation, which
-       *   is the column in the above cayley table.
-       * @returns {GD8Symmetry} Composed operation
-       */
-      add: (rotationSecond, rotationFirst) => rotationCayley[rotationSecond][rotationFirst],
-      /**
-       * Reverse of `add`.
-       * @group groupD8
-       * @param {GD8Symmetry} rotationSecond - Second operation
-       * @param {GD8Symmetry} rotationFirst - First operation
-       * @returns {GD8Symmetry} Result
-       */
-      sub: (rotationSecond, rotationFirst) => rotationCayley[rotationSecond][groupD8.inv(rotationFirst)],
-      /**
-       * Adds 180 degrees to rotation, which is a commutative
-       * operation.
-       * @group groupD8
-       * @param {number} rotation - The number to rotate.
-       * @returns {number} Rotated number
-       */
-      rotate180: (rotation) => rotation ^ 4,
-      /**
-       * Checks if the rotation angle is vertical, i.e. south
-       * or north. It doesn't work for reflections.
-       * @group groupD8
-       * @param {GD8Symmetry} rotation - The number to check.
-       * @returns {boolean} Whether or not the direction is vertical
-       */
-      isVertical: (rotation) => (rotation & 3) === 2,
-      // rotation % 4 === 2
-      /**
-       * Approximates the vector `V(dx,dy)` into one of the
-       * eight directions provided by `groupD8`.
-       * @group groupD8
-       * @param {number} dx - X-component of the vector
-       * @param {number} dy - Y-component of the vector
-       * @returns {GD8Symmetry} Approximation of the vector into
-       *  one of the eight symmetries.
-       */
-      byDirection: (dx, dy) => {
-        if (Math.abs(dx) * 2 <= Math.abs(dy)) {
-          if (dy >= 0) {
-            return groupD8.S;
-          }
-          return groupD8.N;
-        } else if (Math.abs(dy) * 2 <= Math.abs(dx)) {
-          if (dx > 0) {
-            return groupD8.E;
-          }
-          return groupD8.W;
-        } else if (dy > 0) {
-          if (dx > 0) {
-            return groupD8.SE;
-          }
-          return groupD8.SW;
-        } else if (dx > 0) {
-          return groupD8.NE;
-        }
-        return groupD8.NW;
-      },
-      /**
-       * Helps sprite to compensate texture packer rotation.
-       * @group groupD8
-       * @param {Matrix} matrix - sprite world matrix
-       * @param {GD8Symmetry} rotation - The rotation factor to use.
-       * @param {number} tx - sprite anchoring
-       * @param {number} ty - sprite anchoring
-       * @param {number} dw - sprite width
-       * @param {number} dh - sprite height
-       */
-      matrixAppendRotationInv: (matrix, rotation, tx = 0, ty = 0, dw = 0, dh = 0) => {
-        const mat = rotationMatrices[groupD8.inv(rotation)];
-        const a = mat.a;
-        const b = mat.b;
-        const c2 = mat.c;
-        const d = mat.d;
-        const finalTx = tx - Math.min(0, a * dw, c2 * dh, a * dw + c2 * dh);
-        const finalTy = ty - Math.min(0, b * dw, d * dh, b * dw + d * dh);
-        const a1 = matrix.a;
-        const b1 = matrix.b;
-        const c1 = matrix.c;
-        const d1 = matrix.d;
-        matrix.a = a * a1 + b * c1;
-        matrix.b = a * b1 + b * d1;
-        matrix.c = c2 * a1 + d * c1;
-        matrix.d = c2 * b1 + d * d1;
-        matrix.tx = finalTx * a1 + finalTy * c1 + matrix.tx;
-        matrix.ty = finalTx * b1 + finalTy * d1 + matrix.ty;
-      },
-      /**
-       * Transforms rectangle coordinates based on texture packer rotation.
-       * Used when texture atlas pages are rotated and coordinates need to be adjusted.
-       * @group groupD8
-       * @param {RectangleLike} rect - Rectangle with original coordinates to transform
-       * @param {RectangleLike} sourceFrame - Source texture frame (includes offset and dimensions)
-       * @param {GD8Symmetry} rotation - The groupD8 rotation value
-       * @param {Rectangle} out - Rectangle to store the result
-       * @returns {Rectangle} Transformed coordinates (includes source frame offset)
-       */
-      transformRectCoords: (rect, sourceFrame, rotation, out2) => {
-        const { x: x2, y: y2, width, height } = rect;
-        const { x: frameX, y: frameY, width: frameWidth, height: frameHeight } = sourceFrame;
-        if (rotation === groupD8.E) {
-          out2.set(x2 + frameX, y2 + frameY, width, height);
-          return out2;
-        } else if (rotation === groupD8.S) {
-          return out2.set(
-            frameWidth - y2 - height + frameX,
-            x2 + frameY,
-            height,
-            width
-          );
-        } else if (rotation === groupD8.W) {
-          return out2.set(
-            frameWidth - x2 - width + frameX,
-            frameHeight - y2 - height + frameY,
-            width,
-            height
-          );
-        } else if (rotation === groupD8.N) {
-          return out2.set(
-            y2 + frameX,
-            frameHeight - x2 - width + frameY,
-            height,
-            width
-          );
-        }
-        return out2.set(x2 + frameX, y2 + frameY, width, height);
-      }
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/utils/misc/NOOP.mjs
-var NOOP;
-var init_NOOP = __esm({
-  "node_modules/pixi.js/lib/utils/misc/NOOP.mjs"() {
-    "use strict";
-    NOOP = () => {
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/shared/texture/utils/isIntegerFormat.mjs
-function isIntegerFormat(format) {
-  return format.endsWith("int");
-}
-var init_isIntegerFormat = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/shared/texture/utils/isIntegerFormat.mjs"() {
-    "use strict";
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/shared/texture/sources/BufferImageSource.mjs
-var BufferImageSource;
-var init_BufferImageSource = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/shared/texture/sources/BufferImageSource.mjs"() {
-    init_Extensions();
-    init_isIntegerFormat();
-    init_TextureSource();
-    BufferImageSource = class extends TextureSource {
-      constructor(options) {
-        const depthOrArrayLayers = options.depth ?? options.arrayLayerCount ?? 1;
-        const buffer = options.resource || new Float32Array(options.width * options.height * depthOrArrayLayers * 4);
-        let format = options.format;
-        if (!format) {
-          if (buffer instanceof Float32Array) {
-            format = "rgba32float";
-          } else if (buffer instanceof Int32Array) {
-            format = "rgba32uint";
-          } else if (buffer instanceof Uint32Array) {
-            format = "rgba32uint";
-          } else if (buffer instanceof Int16Array) {
-            format = "rgba16uint";
-          } else if (buffer instanceof Uint16Array) {
-            format = "rgba16uint";
-          } else if (buffer instanceof Int8Array) {
-            format = "bgra8unorm";
-          } else {
-            format = "bgra8unorm";
-          }
-        }
-        const noPremultiply = isIntegerFormat(format) || depthOrArrayLayers > 1;
-        super({
-          ...noPremultiply && { alphaMode: "no-premultiply-alpha" },
-          ...options,
-          resource: buffer,
-          format
-        });
-        this.uploadMethodId = "buffer";
-        this._updateStart = 0;
-        this._updateEnd = Infinity;
-      }
-      /**
-       * Uploads the buffer to the GPU. Call this after changing the data in {@link TextureSource#resource}.
-       *
-       * The buffer is a flat list of texels in row-major order, so texel `i` sits at
-       * `x = i % width`, `y = floor(i / width)`. Pass a texel range to upload only that part of
-       * the texture; leave it out to upload everything.
-       *
-       * The upload happens immediately for every renderer that already holds the texture, and the
-       * range applies to this call only. If you change several parts of the buffer, track the dirty
-       * span yourself and call `update` once with the combined range. Each call has a fixed cost on
-       * top of the bytes it moves, which reaches tens of microseconds on some mobile GPUs. One span
-       * usually beats many small calls.
-       *
-       * Partial uploads assume the buffer holds exactly `width * height` texels. A 3D texture or 2D array
-       * always uploads whole, so it takes no range.
-       * @example
-       * ```ts
-       * const data = new Float32Array(4096 * 64 * 4);
-       * const source = new BufferImageSource({ resource: data, width: 4096, height: 64 });
-       *
-       * // change texels 100 to 115 (4 floats per rgba32float texel)
-       * data.fill(1, 100 * 4, 116 * 4);
-       *
-       * // upload only those 16 texels
-       * source.update(100, 116);
-       * ```
-       * @param start - index of the first texel to upload
-       * @param end - index one past the last texel to upload (exclusive, like `TypedArray.subarray`)
-       */
-      update(start = 0, end = Infinity) {
-        if ((start > 0 || end < Infinity) && this.depthOrArrayLayers > 1) {
-          throw new Error("[BufferImageSource] a 3D texture or 2D array uploads whole: call update() with no range.");
-        }
-        this._updateStart = start;
-        this._updateEnd = end;
-        super.update();
-        this._updateStart = 0;
-        this._updateEnd = Infinity;
-      }
-      static test(resource) {
-        return resource instanceof Int8Array || resource instanceof Uint8Array || resource instanceof Uint8ClampedArray || resource instanceof Int16Array || resource instanceof Uint16Array || resource instanceof Int32Array || resource instanceof Uint32Array || resource instanceof Float32Array;
-      }
-    };
-    BufferImageSource.extension = ExtensionType.TextureSource;
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/shared/texture/TextureMatrix.mjs
-var tempMat, TextureMatrix;
-var init_TextureMatrix = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/shared/texture/TextureMatrix.mjs"() {
-    init_Matrix();
-    tempMat = new Matrix();
-    TextureMatrix = class {
-      /**
-       * @param texture - observed texture
-       * @param clampMargin - Changes frame clamping, 0.5 by default. Use -0.5 for extra border.
-       */
-      constructor(texture, clampMargin) {
-        this.mapCoord = new Matrix();
-        this.uClampFrame = new Float32Array(4);
-        this.uClampOffset = new Float32Array(2);
-        this._updateID = 0;
-        this.clampOffset = 0;
-        if (typeof clampMargin === "undefined") {
-          this.clampMargin = texture.width < 10 ? 0 : 0.5;
-        } else {
-          this.clampMargin = clampMargin;
-        }
-        this.isSimple = false;
-        this.texture = texture;
-      }
-      /** Texture property. */
-      get texture() {
-        return this._texture;
-      }
-      set texture(value) {
-        if (this._texture !== value) {
-          this._texture?.removeListener("update", this.update, this);
-          this._texture = value;
-          this._texture.addListener("update", this.update, this);
-        }
-        this.update();
-      }
-      /** Releases the observed texture, removing the `update` listener from it. */
-      destroy() {
-        this._texture?.removeListener("update", this.update, this);
-        this._texture = null;
-      }
-      /**
-       * Multiplies uvs array to transform
-       * @param uvs - mesh uvs
-       * @param [out=uvs] - output
-       * @returns - output
-       */
-      multiplyUvs(uvs, out2) {
-        if (out2 === void 0) {
-          out2 = uvs;
-        }
-        const mat = this.mapCoord;
-        for (let i = 0; i < uvs.length; i += 2) {
-          const x2 = uvs[i];
-          const y2 = uvs[i + 1];
-          out2[i] = x2 * mat.a + y2 * mat.c + mat.tx;
-          out2[i + 1] = x2 * mat.b + y2 * mat.d + mat.ty;
-        }
-        return out2;
-      }
-      /**
-       * Updates matrices if texture was changed
-       * @returns - whether or not it was updated
-       */
-      update() {
-        const tex = this._texture;
-        this._updateID++;
-        const uvs = tex.uvs;
-        this.mapCoord.set(uvs.x1 - uvs.x0, uvs.y1 - uvs.y0, uvs.x3 - uvs.x0, uvs.y3 - uvs.y0, uvs.x0, uvs.y0);
-        const orig = tex.orig;
-        const trim = tex.trim;
-        if (trim) {
-          tempMat.set(
-            orig.width / trim.width,
-            0,
-            0,
-            orig.height / trim.height,
-            -trim.x / trim.width,
-            -trim.y / trim.height
-          );
-          this.mapCoord.append(tempMat);
-        }
-        const texBase = tex.source;
-        const frame = this.uClampFrame;
-        const margin = this.clampMargin / texBase._resolution;
-        const offset = this.clampOffset / texBase._resolution;
-        frame[0] = (tex.frame.x + margin + offset) / texBase.width;
-        frame[1] = (tex.frame.y + margin + offset) / texBase.height;
-        frame[2] = (tex.frame.x + tex.frame.width - margin + offset) / texBase.width;
-        frame[3] = (tex.frame.y + tex.frame.height - margin + offset) / texBase.height;
-        this.uClampOffset[0] = this.clampOffset / texBase.pixelWidth;
-        this.uClampOffset[1] = this.clampOffset / texBase.pixelHeight;
-        this.isSimple = tex.frame.width === texBase.width && tex.frame.height === texBase.height && tex.rotate === 0;
-        return true;
-      }
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/shared/texture/Texture.mjs
-var Texture;
-var init_Texture = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/shared/texture/Texture.mjs"() {
-    init_eventemitter3();
-    init_groupD8();
-    init_Rectangle();
-    init_uid();
-    init_deprecation();
-    init_NOOP();
-    init_BufferImageSource();
-    init_TextureSource();
-    init_TextureMatrix();
-    Texture = class extends eventemitter3_default {
-      /**
-       * @param {TextureOptions} options - Options for the texture
-       */
-      constructor({
-        source: source3,
-        label,
-        frame,
-        orig,
-        trim,
-        defaultAnchor,
-        defaultBorders,
-        rotate,
-        dynamic
-      } = {}) {
-        super();
-        this.uid = uid("texture");
-        this.uvs = { x0: 0, y0: 0, x1: 0, y1: 0, x2: 0, y2: 0, x3: 0, y3: 0 };
-        this.frame = new Rectangle();
-        this.noFrame = false;
-        this.dynamic = false;
-        this.isTexture = true;
-        this.label = label;
-        this.source = source3?.source ?? new TextureSource();
-        this.noFrame = !frame;
-        if (frame) {
-          this.frame.copyFrom(frame);
-        } else {
-          const { width, height } = this._source;
-          this.frame.width = width;
-          this.frame.height = height;
-        }
-        this.orig = orig || this.frame;
-        this.trim = trim;
-        this.rotate = rotate ?? 0;
-        this.defaultAnchor = defaultAnchor;
-        this.defaultBorders = defaultBorders;
-        this.destroyed = false;
-        this.dynamic = dynamic || false;
-        this.updateUvs();
-      }
-      set source(value) {
-        if (this._source) {
-          this._source.off("resize", this.update, this);
-        }
-        this._source = value;
-        value.on("resize", this.update, this);
-        this.emit("update", this);
-      }
-      /** the underlying source of the texture (equivalent of baseTexture in v7) */
-      get source() {
-        return this._source;
-      }
-      /** returns a TextureMatrix instance for this texture. By default, that object is not created because its heavy. */
-      get textureMatrix() {
-        if (!this._textureMatrix) {
-          this._textureMatrix = new TextureMatrix(this);
-        }
-        return this._textureMatrix;
-      }
-      /** The width of the Texture in pixels. */
-      get width() {
-        return this.orig.width;
-      }
-      /** The height of the Texture in pixels. */
-      get height() {
-        return this.orig.height;
-      }
-      /** Call this function when you have modified the frame of this texture. */
-      updateUvs() {
-        const { uvs, frame } = this;
-        const { width, height } = this._source;
-        const nX = frame.x / width;
-        const nY = frame.y / height;
-        const nW = frame.width / width;
-        const nH = frame.height / height;
-        let rotate = this.rotate;
-        if (rotate) {
-          const w2 = nW / 2;
-          const h2 = nH / 2;
-          const cX = nX + w2;
-          const cY = nY + h2;
-          rotate = groupD8.add(rotate, groupD8.NW);
-          uvs.x0 = cX + w2 * groupD8.uX(rotate);
-          uvs.y0 = cY + h2 * groupD8.uY(rotate);
-          rotate = groupD8.add(rotate, 2);
-          uvs.x1 = cX + w2 * groupD8.uX(rotate);
-          uvs.y1 = cY + h2 * groupD8.uY(rotate);
-          rotate = groupD8.add(rotate, 2);
-          uvs.x2 = cX + w2 * groupD8.uX(rotate);
-          uvs.y2 = cY + h2 * groupD8.uY(rotate);
-          rotate = groupD8.add(rotate, 2);
-          uvs.x3 = cX + w2 * groupD8.uX(rotate);
-          uvs.y3 = cY + h2 * groupD8.uY(rotate);
-        } else {
-          uvs.x0 = nX;
-          uvs.y0 = nY;
-          uvs.x1 = nX + nW;
-          uvs.y1 = nY;
-          uvs.x2 = nX + nW;
-          uvs.y2 = nY + nH;
-          uvs.x3 = nX;
-          uvs.y3 = nY + nH;
-        }
-      }
-      /**
-       * Destroys this texture
-       * @param destroySource - Destroy the source when the texture is destroyed.
-       */
-      destroy(destroySource = false) {
-        if (this._source) {
-          this._source.off("resize", this.update, this);
-          if (destroySource) {
-            this._source.destroy();
-            this._source = null;
-          }
-        }
-        this._textureMatrix = null;
-        this.destroyed = true;
-        this.emit("destroy", this);
-        this.removeAllListeners();
-      }
-      /**
-       * Call this if you have modified the `texture outside` of the constructor.
-       *
-       * If you have modified this texture's source, you must separately call `texture.source.update()` to see those changes.
-       */
-      update() {
-        if (this.noFrame) {
-          this.frame.width = this._source.width;
-          this.frame.height = this._source.height;
-        }
-        this.updateUvs();
-        this.emit("update", this);
-      }
-      /** @deprecated since 8.0.0 */
-      get baseTexture() {
-        deprecation(v8_0_0, "Texture.baseTexture is now Texture.source");
-        return this._source;
-      }
-    };
-    Texture.EMPTY = new Texture({
-      label: "EMPTY",
-      source: new TextureSource({
-        label: "EMPTY"
-      })
-    });
-    Texture.EMPTY.destroy = NOOP;
-    Texture.WHITE = new Texture({
-      source: new BufferImageSource({
-        resource: new Uint8Array([255, 255, 255, 255]),
-        width: 1,
-        height: 1,
-        alphaMode: "premultiply-alpha-on-upload",
-        label: "WHITE"
-      }),
-      label: "WHITE"
-    });
-    Texture.WHITE.destroy = NOOP;
-  }
-});
-
 // node_modules/pixi.js/lib/rendering/renderers/shared/texture/utils/ScreenSizeRegistry.mjs
 function sortedUnique(sizes) {
   return sizes.filter((size, i) => sizes.indexOf(size) === i).sort((a, b) => a - b);
@@ -6827,11 +6857,11 @@ var init_TexturePool = __esm({
        * @internal
        */
       getAlignedTexture(texture, resolution, format) {
-        const source3 = texture.source;
-        const scale = resolution / source3._resolution;
+        const source2 = texture.source;
+        const scale = resolution / source2._resolution;
         return this._getTexture(
-          Math.ceil(source3.pixelWidth * scale - 1e-6),
-          Math.ceil(source3.pixelHeight * scale - 1e-6),
+          Math.ceil(source2.pixelWidth * scale - 1e-6),
+          Math.ceil(source2.pixelHeight * scale - 1e-6),
           { width: texture.frame.width, height: texture.frame.height, resolution, format }
         );
       }
@@ -6920,11 +6950,11 @@ var init_TexturePool = __esm({
        * @returns A pooled texture with power-of-two or screen sized backing dimensions at the source resolution.
        */
       getSameSizeTexture(texture, antialias = false) {
-        const source3 = texture.source;
+        const source2 = texture.source;
         return this.getOptimalTexture({
           width: texture.width,
           height: texture.height,
-          resolution: source3._resolution,
+          resolution: source2._resolution,
           antialias
         });
       }
@@ -7403,9 +7433,9 @@ var init_Container = __esm({
        * @param source - The source of properties and methods to mix in.
        * @deprecated since 8.8.0
        */
-      static mixin(source3) {
+      static mixin(source2) {
         deprecation("8.8.0", "Container.mixin is deprecated, please use extensions.mixin instead.");
-        extensions.mixin(_Container, source3);
+        extensions.mixin(_Container, source2);
       }
       // = 'default';
       /**
@@ -8295,6 +8325,601 @@ var init_Container = __esm({
   }
 });
 
+// node_modules/pixi.js/lib/scene/view/ViewContainer.mjs
+var ViewContainer;
+var init_ViewContainer = __esm({
+  "node_modules/pixi.js/lib/scene/view/ViewContainer.mjs"() {
+    init_Bounds();
+    init_Container();
+    ViewContainer = class extends Container {
+      constructor(options) {
+        super(options);
+        this.canBundle = true;
+        this.allowChildren = false;
+        this._roundPixels = 0;
+        this._lastUsed = -1;
+        this._gpuData = Object.create(null);
+        this.autoGarbageCollect = true;
+        this._gcLastUsed = -1;
+        this._bounds = new Bounds(0, 1, 0, 0);
+        this._boundsDirty = true;
+        this.autoGarbageCollect = options.autoGarbageCollect ?? true;
+      }
+      /**
+       * The local bounds of the view in its own coordinate space.
+       * Bounds are automatically updated when the view's content changes.
+       * @example
+       * ```ts
+       * // Get bounds dimensions
+       * const bounds = view.bounds;
+       * console.log(`Width: ${bounds.maxX - bounds.minX}`);
+       * console.log(`Height: ${bounds.maxY - bounds.minY}`);
+       * ```
+       * @returns The rectangular bounds of the view
+       * @see {@link Bounds} For bounds operations
+       */
+      get bounds() {
+        if (!this._boundsDirty) return this._bounds;
+        this.updateBounds();
+        this._boundsDirty = false;
+        return this._bounds;
+      }
+      /**
+       * Whether or not to round the x/y position of the sprite.
+       * @example
+       * ```ts
+       * // Enable pixel rounding for crisp rendering
+       * view.roundPixels = true;
+       * ```
+       * @default false
+       */
+      get roundPixels() {
+        return !!this._roundPixels;
+      }
+      set roundPixels(value) {
+        this._roundPixels = value ? 1 : 0;
+      }
+      /**
+       * Checks if the object contains the given point in local coordinates.
+       * Uses the view's bounds for hit testing.
+       * @example
+       * ```ts
+       * // Basic point check
+       * const localPoint = { x: 50, y: 25 };
+       * const contains = view.containsPoint(localPoint);
+       * console.log('Point is inside:', contains);
+       * ```
+       * @param point - The point to check in local coordinates
+       * @returns True if the point is within the view's bounds
+       * @see {@link ViewContainer#bounds} For the bounds used in hit testing
+       * @see {@link Container#toLocal} For converting global coordinates to local
+       */
+      containsPoint(point) {
+        const bounds = this.bounds;
+        const { x: x2, y: y2 } = point;
+        return x2 >= bounds.minX && x2 <= bounds.maxX && y2 >= bounds.minY && y2 <= bounds.maxY;
+      }
+      /** @private */
+      onViewUpdate() {
+        this._didViewChangeTick++;
+        this._boundsDirty = true;
+        if (this.didViewUpdate) return;
+        this.didViewUpdate = true;
+        const renderGroup = this.renderGroup || this.parentRenderGroup;
+        if (renderGroup) {
+          renderGroup.onChildViewUpdate(this);
+        }
+      }
+      /** Unloads the GPU data from the view. */
+      unload() {
+        this.emit("unload", this);
+        for (const key in this._gpuData) {
+          this._gpuData[key]?.destroy();
+        }
+        this._gpuData = Object.create(null);
+        this.onViewUpdate();
+      }
+      destroy(options) {
+        this.unload();
+        super.destroy(options);
+        this._bounds = null;
+      }
+      /**
+       * Collects renderables for the view container.
+       * @param instructionSet - The instruction set to collect renderables for.
+       * @param renderer - The renderer to collect renderables for.
+       * @param currentLayer - The current render layer.
+       * @internal
+       */
+      collectRenderablesSimple(instructionSet, renderer, currentLayer) {
+        const { renderPipes: renderPipes3 } = renderer;
+        renderPipes3.blendMode.pushBlendMode(this, this.groupBlendMode, instructionSet);
+        const rp = renderPipes3;
+        const pipe = rp[this.renderPipeId];
+        if (pipe?.addRenderable) {
+          pipe.addRenderable(this, instructionSet);
+        }
+        this.didViewUpdate = false;
+        const children = this.children;
+        const length2 = children.length;
+        for (let i = 0; i < length2; i++) {
+          children[i].collectRenderables(instructionSet, renderer, currentLayer);
+        }
+        renderPipes3.blendMode.popBlendMode(instructionSet);
+      }
+    };
+  }
+});
+
+// node_modules/pixi.js/lib/scene/sprite/Sprite.mjs
+var Sprite;
+var init_Sprite = __esm({
+  "node_modules/pixi.js/lib/scene/sprite/Sprite.mjs"() {
+    init_ObservablePoint();
+    init_Texture();
+    init_updateQuadBounds();
+    init_deprecation();
+    init_ViewContainer();
+    Sprite = class _Sprite extends ViewContainer {
+      /**
+       * @param options - The options for creating the sprite.
+       */
+      constructor(options = Texture.EMPTY) {
+        if (options instanceof Texture) {
+          options = { texture: options };
+        }
+        const { texture = Texture.EMPTY, anchor, roundPixels, width, height, ...rest } = options;
+        super({
+          label: "Sprite",
+          ...rest
+        });
+        this.renderPipeId = "sprite";
+        this.batched = true;
+        this._visualBounds = { minX: 0, maxX: 1, minY: 0, maxY: 0 };
+        this._anchor = new ObservablePoint(
+          {
+            _onUpdate: () => {
+              this.onViewUpdate();
+            }
+          }
+        );
+        if (anchor) {
+          this.anchor = anchor;
+        } else if (texture.defaultAnchor) {
+          this.anchor = texture.defaultAnchor;
+        }
+        this.texture = texture;
+        this.allowChildren = false;
+        this.roundPixels = roundPixels ?? false;
+        if (width !== void 0) this.width = width;
+        if (height !== void 0) this.height = height;
+      }
+      /**
+       * Creates a new sprite based on a source texture, image, video, or canvas element.
+       * This is a convenience method that automatically creates and manages textures.
+       * @example
+       * ```ts
+       * // Create from path or URL
+       * const sprite = Sprite.from('assets/image.png');
+       *
+       * // Create from existing texture
+       * const sprite = Sprite.from(texture);
+       *
+       * // Create from canvas
+       * const canvas = document.createElement('canvas');
+       * const sprite = Sprite.from(canvas, true); // Skip caching new texture
+       * ```
+       * @param source - The source to create the sprite from. Can be a path to an image, a texture,
+       * or any valid texture source (canvas, video, etc.)
+       * @param skipCache - Whether to skip adding to the texture cache when creating a new texture
+       * @returns A new sprite based on the source
+       * @see {@link Texture.from} For texture creation details
+       * @see {@link Assets} For asset loading and management
+       */
+      static from(source2, skipCache = false) {
+        if (source2 instanceof Texture) {
+          return new _Sprite(source2);
+        }
+        return new _Sprite(Texture.from(source2, skipCache));
+      }
+      set texture(value) {
+        value || (value = Texture.EMPTY);
+        const currentTexture = this._texture;
+        if (currentTexture === value) return;
+        if (currentTexture && currentTexture.dynamic) currentTexture.off("update", this.onViewUpdate, this);
+        if (value.dynamic) value.on("update", this.onViewUpdate, this);
+        this._texture = value;
+        if (this._width) {
+          this._setWidth(this._width, this._texture.orig.width);
+        }
+        if (this._height) {
+          this._setHeight(this._height, this._texture.orig.height);
+        }
+        this.onViewUpdate();
+      }
+      /**
+       * The texture that is displayed by the sprite. When changed, automatically updates
+       * the sprite dimensions and manages texture event listeners.
+       * @example
+       * ```ts
+       * // Create sprite with texture
+       * const sprite = new Sprite({
+       *     texture: Texture.from('sprite.png')
+       * });
+       *
+       * // Update texture
+       * sprite.texture = Texture.from('newSprite.png');
+       *
+       * // Use texture from spritesheet
+       * const sheet = await Assets.load('spritesheet.json');
+       * sprite.texture = sheet.textures['frame1.png'];
+       *
+       * // Reset to empty texture
+       * sprite.texture = Texture.EMPTY;
+       * ```
+       * @see {@link Texture} For texture creation and management
+       * @see {@link Assets} For asset loading
+       */
+      get texture() {
+        return this._texture;
+      }
+      /**
+       * The bounds of the sprite, taking into account the texture's trim area.
+       * @example
+       * ```ts
+       * const texture = new Texture({
+       *     source: new TextureSource({ width: 300, height: 300 }),
+       *     frame: new Rectangle(196, 66, 58, 56),
+       *     trim: new Rectangle(4, 4, 58, 56),
+       *     orig: new Rectangle(0, 0, 64, 64),
+       *     rotate: 2,
+       * });
+       * const sprite = new Sprite(texture);
+       * const visualBounds = sprite.visualBounds;
+       * // console.log(visualBounds); // { minX: -4, maxX: 62, minY: -4, maxY: 60 }
+       */
+      get visualBounds() {
+        updateQuadBounds(this._visualBounds, this._anchor, this._texture);
+        return this._visualBounds;
+      }
+      /**
+       * @deprecated
+       * @ignore
+       */
+      get sourceBounds() {
+        deprecation("8.6.1", "Sprite.sourceBounds is deprecated, use visualBounds instead.");
+        return this.visualBounds;
+      }
+      /** @private */
+      updateBounds() {
+        const anchor = this._anchor;
+        const texture = this._texture;
+        const bounds = this._bounds;
+        const { width, height } = texture.orig;
+        bounds.minX = -anchor._x * width;
+        bounds.maxX = bounds.minX + width;
+        bounds.minY = -anchor._y * height;
+        bounds.maxY = bounds.minY + height;
+      }
+      /**
+       * Destroys this sprite renderable and optionally its texture.
+       * @param options - Options parameter. A boolean will act as if all options
+       *  have been set to that value
+       * @example
+       * sprite.destroy();
+       * sprite.destroy(true);
+       * sprite.destroy({ texture: true, textureSource: true });
+       */
+      destroy(options = false) {
+        super.destroy(options);
+        const destroyTexture = typeof options === "boolean" ? options : options?.texture;
+        if (destroyTexture) {
+          const destroyTextureSource = typeof options === "boolean" ? options : options?.textureSource;
+          this._texture.destroy(destroyTextureSource);
+        }
+        this._texture = null;
+        this._visualBounds = null;
+        this._bounds = null;
+        this._anchor = null;
+      }
+      /**
+       * The anchor sets the origin point of the sprite. The default value is taken from the {@link Texture}
+       * and passed to the constructor.
+       *
+       * - The default is `(0,0)`, this means the sprite's origin is the top left.
+       * - Setting the anchor to `(0.5,0.5)` means the sprite's origin is centered.
+       * - Setting the anchor to `(1,1)` would mean the sprite's origin point will be the bottom right corner.
+       *
+       * If you pass only single parameter, it will set both x and y to the same value as shown in the example below.
+       * @example
+       * ```ts
+       * // Center the anchor point
+       * sprite.anchor = 0.5; // Sets both x and y to 0.5
+       * sprite.position.set(400, 300); // Sprite will be centered at this position
+       *
+       * // Set specific x/y anchor points
+       * sprite.anchor = {
+       *     x: 1, // Right edge
+       *     y: 0  // Top edge
+       * };
+       *
+       * // Using individual coordinates
+       * sprite.anchor.set(0.5, 1); // Center-bottom
+       *
+       * // For rotation around center
+       * sprite.anchor.set(0.5);
+       * sprite.rotation = Math.PI / 4; // 45 degrees around center
+       *
+       * // For scaling from center
+       * sprite.anchor.set(0.5);
+       * sprite.scale.set(2); // Scales from center point
+       * ```
+       */
+      get anchor() {
+        return this._anchor;
+      }
+      set anchor(value) {
+        typeof value === "number" ? this._anchor.set(value) : this._anchor.copyFrom(value);
+      }
+      /**
+       * The width of the sprite, setting this will actually modify the scale to achieve the value set.
+       * @example
+       * ```ts
+       * // Set width directly
+       * sprite.width = 200;
+       * console.log(sprite.scale.x); // Scale adjusted to match width
+       *
+       * // Set width while preserving aspect ratio
+       * const ratio = sprite.height / sprite.width;
+       * sprite.width = 300;
+       * sprite.height = 300 * ratio;
+       *
+       * // For better performance when setting both width and height
+       * sprite.setSize(300, 400); // Avoids recalculating bounds twice
+       *
+       * // Reset to original texture size
+       * sprite.width = sprite.texture.orig.width;
+       * ```
+       */
+      get width() {
+        return Math.abs(this.scale.x) * this._texture.orig.width;
+      }
+      set width(value) {
+        this._setWidth(value, this._texture.orig.width);
+        this._width = value;
+      }
+      /**
+       * The height of the sprite, setting this will actually modify the scale to achieve the value set.
+       * @example
+       * ```ts
+       * // Set height directly
+       * sprite.height = 150;
+       * console.log(sprite.scale.y); // Scale adjusted to match height
+       *
+       * // Set height while preserving aspect ratio
+       * const ratio = sprite.width / sprite.height;
+       * sprite.height = 200;
+       * sprite.width = 200 * ratio;
+       *
+       * // For better performance when setting both width and height
+       * sprite.setSize(300, 400); // Avoids recalculating bounds twice
+       *
+       * // Reset to original texture size
+       * sprite.height = sprite.texture.orig.height;
+       * ```
+       */
+      get height() {
+        return Math.abs(this.scale.y) * this._texture.orig.height;
+      }
+      set height(value) {
+        this._setHeight(value, this._texture.orig.height);
+        this._height = value;
+      }
+      /**
+       * Retrieves the size of the Sprite as a [Size]{@link Size} object based on the texture dimensions and scale.
+       * This is faster than getting width and height separately as it only calculates the bounds once.
+       * @example
+       * ```ts
+       * // Basic size retrieval
+       * const sprite = new Sprite(Texture.from('sprite.png'));
+       * const size = sprite.getSize();
+       * console.log(`Size: ${size.width}x${size.height}`);
+       *
+       * // Reuse existing size object
+       * const reuseSize = { width: 0, height: 0 };
+       * sprite.getSize(reuseSize);
+       * ```
+       * @param out - Optional object to store the size in, to avoid allocating a new object
+       * @returns The size of the Sprite
+       * @see {@link Sprite#width} For getting just the width
+       * @see {@link Sprite#height} For getting just the height
+       * @see {@link Sprite#setSize} For setting both width and height
+       */
+      getSize(out2) {
+        out2 || (out2 = {});
+        out2.width = Math.abs(this.scale.x) * this._texture.orig.width;
+        out2.height = Math.abs(this.scale.y) * this._texture.orig.height;
+        return out2;
+      }
+      /**
+       * Sets the size of the Sprite to the specified width and height.
+       * This is faster than setting width and height separately as it only recalculates bounds once.
+       * @example
+       * ```ts
+       * // Basic size setting
+       * const sprite = new Sprite(Texture.from('sprite.png'));
+       * sprite.setSize(100, 200); // Width: 100, Height: 200
+       *
+       * // Set uniform size
+       * sprite.setSize(100); // Sets both width and height to 100
+       *
+       * // Set size with object
+       * sprite.setSize({
+       *     width: 200,
+       *     height: 300
+       * });
+       *
+       * // Reset to texture size
+       * sprite.setSize(
+       *     sprite.texture.orig.width,
+       *     sprite.texture.orig.height
+       * );
+       * ```
+       * @param value - This can be either a number or a {@link Size} object
+       * @param height - The height to set. Defaults to the value of `width` if not provided
+       * @see {@link Sprite#width} For setting width only
+       * @see {@link Sprite#height} For setting height only
+       * @see {@link Sprite#texture} For the source dimensions
+       */
+      setSize(value, height) {
+        if (typeof value === "object") {
+          height = value.height ?? value.width;
+          value = value.width;
+        } else {
+          height ?? (height = value);
+        }
+        value !== void 0 && this._setWidth(value, this._texture.orig.width);
+        height !== void 0 && this._setHeight(height, this._texture.orig.height);
+      }
+    };
+  }
+});
+
+// node_modules/pixi.js/lib/environment-browser/BrowserAdapter.mjs
+var BrowserAdapter;
+var init_BrowserAdapter = __esm({
+  "node_modules/pixi.js/lib/environment-browser/BrowserAdapter.mjs"() {
+    "use strict";
+    BrowserAdapter = {
+      createCanvas: (width, height) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        return canvas;
+      },
+      createImage: () => new Image(),
+      getCanvasRenderingContext2D: () => CanvasRenderingContext2D,
+      getWebGLRenderingContext: () => WebGLRenderingContext,
+      getNavigator: () => navigator,
+      getBaseUrl: () => document.baseURI ?? window.location.href,
+      getFontFaceSet: () => document.fonts,
+      fetch: (url, options) => fetch(url, options),
+      parseXML: (xml) => {
+        const parser = new DOMParser();
+        return parser.parseFromString(xml, "text/xml");
+      }
+    };
+  }
+});
+
+// node_modules/pixi.js/lib/environment/adapter.mjs
+var currentAdapter, DOMAdapter;
+var init_adapter = __esm({
+  "node_modules/pixi.js/lib/environment/adapter.mjs"() {
+    init_BrowserAdapter();
+    currentAdapter = BrowserAdapter;
+    DOMAdapter = {
+      /**
+       * Returns the current adapter.
+       * @returns {environment.Adapter} The current adapter.
+       */
+      get() {
+        return currentAdapter;
+      },
+      /**
+       * Sets the current adapter.
+       * @param adapter - The new adapter.
+       */
+      set(adapter) {
+        currentAdapter = adapter;
+      }
+    };
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/shared/texture/sources/CanvasSource.mjs
+var CanvasSource;
+var init_CanvasSource = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/shared/texture/sources/CanvasSource.mjs"() {
+    init_adapter();
+    init_Extensions();
+    init_TextureSource();
+    CanvasSource = class extends TextureSource {
+      constructor(options) {
+        if (!options.resource) {
+          options.resource = DOMAdapter.get().createCanvas();
+        }
+        if (!options.width) {
+          options.width = options.resource.width;
+          if (!options.autoDensity) {
+            options.width /= options.resolution;
+          }
+        }
+        if (!options.height) {
+          options.height = options.resource.height;
+          if (!options.autoDensity) {
+            options.height /= options.resolution;
+          }
+        }
+        super(options);
+        this.uploadMethodId = "image";
+        this.autoDensity = options.autoDensity;
+        this.resizeCanvas();
+        this.transparent = !!options.transparent;
+      }
+      resizeCanvas() {
+        if (this.autoDensity && "style" in this.resource) {
+          this.resource.style.width = `${this.width}px`;
+          this.resource.style.height = `${this.height}px`;
+        }
+        if (this.resource.width !== this.pixelWidth || this.resource.height !== this.pixelHeight) {
+          this.resource.width = this.pixelWidth;
+          this.resource.height = this.pixelHeight;
+        }
+      }
+      resize(width = this.width, height = this.height, resolution = this._resolution) {
+        const didResize = super.resize(width, height, resolution);
+        if (didResize) {
+          this.resizeCanvas();
+        }
+        return didResize;
+      }
+      static test(resource) {
+        return globalThis.HTMLCanvasElement && resource instanceof HTMLCanvasElement || globalThis.OffscreenCanvas && resource instanceof OffscreenCanvas;
+      }
+      /**
+       * Returns the 2D rendering context for the canvas.
+       * Caches the context after creating it.
+       * @returns The 2D rendering context of the canvas.
+       */
+      get context2D() {
+        return this._context2D || (this._context2D = this.resource.getContext("2d"));
+      }
+    };
+    CanvasSource.extension = ExtensionType.TextureSource;
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/shared/texture/sources/ImageSource.mjs
+var ImageSource;
+var init_ImageSource = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/shared/texture/sources/ImageSource.mjs"() {
+    init_Extensions();
+    init_TextureSource();
+    ImageSource = class extends TextureSource {
+      constructor(options) {
+        super(options);
+        this.uploadMethodId = "image";
+        this.autoGarbageCollect = true;
+      }
+      static test(resource) {
+        return globalThis.HTMLImageElement && resource instanceof HTMLImageElement || typeof ImageBitmap !== "undefined" && resource instanceof ImageBitmap || globalThis.VideoFrame && resource instanceof VideoFrame;
+      }
+    };
+    ImageSource.extension = ExtensionType.TextureSource;
+  }
+});
+
 // node_modules/pixi.js/lib/ticker/const.mjs
 var UPDATE_PRIORITY;
 var init_const2 = __esm({
@@ -8923,9297 +9548,190 @@ var init_Ticker = __esm({
   }
 });
 
-// node_modules/pixi.js/lib/dom/CanvasObserver.mjs
-var CanvasObserver;
-var init_CanvasObserver = __esm({
-  "node_modules/pixi.js/lib/dom/CanvasObserver.mjs"() {
-    init_const2();
-    init_Ticker();
-    CanvasObserver = class {
+// node_modules/pixi.js/lib/utils/data/GCManagedHash.mjs
+var GCManagedHash;
+var init_GCManagedHash = __esm({
+  "node_modules/pixi.js/lib/utils/data/GCManagedHash.mjs"() {
+    "use strict";
+    GCManagedHash = class {
       constructor(options) {
-        this._lastTransform = "";
-        this._observer = null;
-        this._tickerAttached = false;
-        this.updateTranslation = () => {
-          if (!this._canvas) return;
-          const rect = this._canvas.getBoundingClientRect();
-          const contentWidth = this._canvas.width;
-          const contentHeight = this._canvas.height;
-          const sx = rect.width / contentWidth * this._renderer.resolution;
-          const sy = rect.height / contentHeight * this._renderer.resolution;
-          const tx = rect.left;
-          const ty = rect.top;
-          const newTransform = `translate(${tx}px, ${ty}px) scale(${sx}, ${sy})`;
-          if (newTransform !== this._lastTransform) {
-            this._domElement.style.transform = newTransform;
-            this._lastTransform = newTransform;
-          }
-        };
-        this._domElement = options.domElement;
-        this._renderer = options.renderer;
-        if (globalThis.OffscreenCanvas && this._renderer.canvas instanceof OffscreenCanvas) return;
-        this._canvas = this._renderer.canvas;
-        this._attachObserver();
-      }
-      /** The canvas element that this CanvasObserver is associated with. */
-      get canvas() {
-        return this._canvas;
-      }
-      /** Attaches the DOM element to the canvas parent if it is not already attached. */
-      ensureAttached() {
-        if (!this._domElement.parentNode && this._canvas.parentNode) {
-          this._canvas.parentNode.appendChild(this._domElement);
-          this.updateTranslation();
-        }
-      }
-      /** Sets up a ResizeObserver if available. This ensures that the DOM element is kept in sync with the canvas size . */
-      _attachObserver() {
-        if ("ResizeObserver" in globalThis) {
-          if (this._observer) {
-            this._observer.disconnect();
-            this._observer = null;
-          }
-          this._observer = new ResizeObserver((entries) => {
-            for (const entry of entries) {
-              if (entry.target !== this._canvas) {
-                continue;
-              }
-              const contentWidth = this.canvas.width;
-              const contentHeight = this.canvas.height;
-              const sx = entry.contentRect.width / contentWidth * this._renderer.resolution;
-              const sy = entry.contentRect.height / contentHeight * this._renderer.resolution;
-              const needsUpdate = this._lastScaleX !== sx || this._lastScaleY !== sy;
-              if (needsUpdate) {
-                this.updateTranslation();
-                this._lastScaleX = sx;
-                this._lastScaleY = sy;
-              }
-            }
-          });
-          this._observer.observe(this._canvas);
-        } else if (!this._tickerAttached) {
-          Ticker.shared.add(this.updateTranslation, this, UPDATE_PRIORITY.HIGH);
-          this._tickerAttached = true;
-        }
-      }
-      /** Destroys the CanvasObserver instance, cleaning up observers and Ticker. */
-      destroy() {
-        if (this._observer) {
-          this._observer.disconnect();
-          this._observer = null;
-        } else if (this._tickerAttached) {
-          Ticker.shared.remove(this.updateTranslation, this);
-        }
-        this._domElement = null;
-        this._renderer = null;
-        this._canvas = null;
-        this._tickerAttached = false;
-        this._lastTransform = "";
-        this._lastScaleX = null;
-        this._lastScaleY = null;
-      }
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/events/FederatedEvent.mjs
-var FederatedEvent;
-var init_FederatedEvent = __esm({
-  "node_modules/pixi.js/lib/events/FederatedEvent.mjs"() {
-    init_Point();
-    FederatedEvent = class _FederatedEvent {
-      /**
-       * @param manager - The event boundary which manages this event. Propagation can only occur
-       *  within the boundary's jurisdiction.
-       */
-      constructor(manager) {
-        this.bubbles = true;
-        this.cancelBubble = true;
-        this.cancelable = false;
-        this.composed = false;
-        this.defaultPrevented = false;
-        this.eventPhase = _FederatedEvent.prototype.NONE;
-        this.propagationStopped = false;
-        this.propagationImmediatelyStopped = false;
-        this.layer = new Point();
-        this.page = new Point();
-        this.NONE = 0;
-        this.CAPTURING_PHASE = 1;
-        this.AT_TARGET = 2;
-        this.BUBBLING_PHASE = 3;
-        this.manager = manager;
-      }
-      /** @readonly */
-      get layerX() {
-        return this.layer.x;
-      }
-      /** @readonly */
-      get layerY() {
-        return this.layer.y;
-      }
-      /** @readonly */
-      get pageX() {
-        return this.page.x;
-      }
-      /** @readonly */
-      get pageY() {
-        return this.page.y;
-      }
-      /**
-       * Fallback for the deprecated `InteractionEvent.data`.
-       * @deprecated since 7.0.0
-       */
-      get data() {
-        return this;
-      }
-      /**
-       * The propagation path for this event. Alias for {@link EventBoundary.propagationPath}.
-       * @advanced
-       */
-      composedPath() {
-        if (this.manager && (!this.path || this.path[this.path.length - 1] !== this.target)) {
-          this.path = this.target ? this.manager.propagationPath(this.target) : [];
-        }
-        return this.path;
-      }
-      /**
-       * Unimplemented method included for implementing the DOM interface `Event`. It will throw an `Error`.
-       * @deprecated
-       * @ignore
-       * @param _type
-       * @param _bubbles
-       * @param _cancelable
-       */
-      initEvent(_type, _bubbles, _cancelable) {
-        throw new Error("initEvent() is a legacy DOM API. It is not implemented in the Federated Events API.");
-      }
-      /**
-       * Unimplemented method included for implementing the DOM interface `UIEvent`. It will throw an `Error`.
-       * @ignore
-       * @deprecated
-       * @param _typeArg
-       * @param _bubblesArg
-       * @param _cancelableArg
-       * @param _viewArg
-       * @param _detailArg
-       */
-      initUIEvent(_typeArg, _bubblesArg, _cancelableArg, _viewArg, _detailArg) {
-        throw new Error("initUIEvent() is a legacy DOM API. It is not implemented in the Federated Events API.");
-      }
-      /**
-       * Prevent default behavior of both PixiJS and the user agent.
-       * @example
-       * ```ts
-       * sprite.on('click', (event) => {
-       *     // Prevent both browser's default click behavior
-       *     // and PixiJS's default handling
-       *     event.preventDefault();
-       *
-       *     // Custom handling
-       *     customClickHandler();
-       * });
-       * ```
-       * @remarks
-       * - Only works if the native event is cancelable
-       * - Does not stop event propagation
-       */
-      preventDefault() {
-        if (this.nativeEvent instanceof Event && this.nativeEvent.cancelable) {
-          this.nativeEvent.preventDefault();
-        }
-        this.defaultPrevented = true;
-      }
-      /**
-       * Stop this event from propagating to any additional listeners, including those
-       * on the current target and any following targets in the propagation path.
-       * @example
-       * ```ts
-       * container.on('pointerdown', (event) => {
-       *     // Stop all further event handling
-       *     event.stopImmediatePropagation();
-       *
-       *     // These handlers won't be called:
-       *     // - Other pointerdown listeners on this container
-       *     // - Any pointerdown listeners on parent containers
-       * });
-       * ```
-       * @remarks
-       * - Immediately stops all event propagation
-       * - Prevents other listeners on same target from being called
-       * - More aggressive than stopPropagation()
-       */
-      stopImmediatePropagation() {
-        this.propagationImmediatelyStopped = true;
-      }
-      /**
-       * Stop this event from propagating to the next target in the propagation path.
-       * The rest of the listeners on the current target will still be notified.
-       * @example
-       * ```ts
-       * child.on('pointermove', (event) => {
-       *     // Handle event on child
-       *     updateChild();
-       *
-       *     // Prevent parent handlers from being called
-       *     event.stopPropagation();
-       * });
-       *
-       * // This won't be called if child handles the event
-       * parent.on('pointermove', (event) => {
-       *     updateParent();
-       * });
-       * ```
-       * @remarks
-       * - Stops event bubbling to parent containers
-       * - Does not prevent other listeners on same target
-       * - Less aggressive than stopImmediatePropagation()
-       */
-      stopPropagation() {
-        this.propagationStopped = true;
-      }
-    };
-  }
-});
-
-// node_modules/ismobilejs/esm/isMobile.js
-function createMatch(userAgent) {
-  return function(regex) {
-    return regex.test(userAgent);
-  };
-}
-function isMobile(param) {
-  var nav = {
-    userAgent: "",
-    platform: "",
-    maxTouchPoints: 0
-  };
-  if (!param && typeof navigator !== "undefined") {
-    nav = {
-      userAgent: navigator.userAgent,
-      platform: navigator.platform,
-      maxTouchPoints: navigator.maxTouchPoints || 0
-    };
-  } else if (typeof param === "string") {
-    nav.userAgent = param;
-  } else if (param && param.userAgent) {
-    nav = {
-      userAgent: param.userAgent,
-      platform: param.platform,
-      maxTouchPoints: param.maxTouchPoints || 0
-    };
-  }
-  var userAgent = nav.userAgent;
-  var tmp = userAgent.split("[FBAN");
-  if (typeof tmp[1] !== "undefined") {
-    userAgent = tmp[0];
-  }
-  tmp = userAgent.split("Twitter");
-  if (typeof tmp[1] !== "undefined") {
-    userAgent = tmp[0];
-  }
-  var match = createMatch(userAgent);
-  var result = {
-    apple: {
-      phone: match(appleIphone) && !match(windowsPhone),
-      ipod: match(appleIpod),
-      tablet: !match(appleIphone) && (match(appleTablet) || isAppleTabletOnIos13(nav)) && !match(windowsPhone),
-      universal: match(appleUniversal),
-      device: (match(appleIphone) || match(appleIpod) || match(appleTablet) || match(appleUniversal) || isAppleTabletOnIos13(nav)) && !match(windowsPhone)
-    },
-    amazon: {
-      phone: match(amazonPhone),
-      tablet: !match(amazonPhone) && match(amazonTablet),
-      device: match(amazonPhone) || match(amazonTablet)
-    },
-    android: {
-      phone: !match(windowsPhone) && match(amazonPhone) || !match(windowsPhone) && match(androidPhone),
-      tablet: !match(windowsPhone) && !match(amazonPhone) && !match(androidPhone) && (match(amazonTablet) || match(androidTablet)),
-      device: !match(windowsPhone) && (match(amazonPhone) || match(amazonTablet) || match(androidPhone) || match(androidTablet)) || match(/\bokhttp\b/i)
-    },
-    windows: {
-      phone: match(windowsPhone),
-      tablet: match(windowsTablet),
-      device: match(windowsPhone) || match(windowsTablet)
-    },
-    other: {
-      blackberry: match(otherBlackBerry),
-      blackberry10: match(otherBlackBerry10),
-      opera: match(otherOpera),
-      firefox: match(otherFirefox),
-      chrome: match(otherChrome),
-      device: match(otherBlackBerry) || match(otherBlackBerry10) || match(otherOpera) || match(otherFirefox) || match(otherChrome)
-    },
-    any: false,
-    phone: false,
-    tablet: false
-  };
-  result.any = result.apple.device || result.android.device || result.windows.device || result.other.device;
-  result.phone = result.apple.phone || result.android.phone || result.windows.phone;
-  result.tablet = result.apple.tablet || result.android.tablet || result.windows.tablet;
-  return result;
-}
-var appleIphone, appleIpod, appleTablet, appleUniversal, androidPhone, androidTablet, amazonPhone, amazonTablet, windowsPhone, windowsTablet, otherBlackBerry, otherBlackBerry10, otherOpera, otherChrome, otherFirefox, isAppleTabletOnIos13;
-var init_isMobile = __esm({
-  "node_modules/ismobilejs/esm/isMobile.js"() {
-    appleIphone = /iPhone/i;
-    appleIpod = /iPod/i;
-    appleTablet = /iPad/i;
-    appleUniversal = /\biOS-universal(?:.+)Mac\b/i;
-    androidPhone = /\bAndroid(?:.+)Mobile\b/i;
-    androidTablet = /Android/i;
-    amazonPhone = /(?:SD4930UR|\bSilk(?:.+)Mobile\b)/i;
-    amazonTablet = /Silk/i;
-    windowsPhone = /Windows Phone/i;
-    windowsTablet = /\bWindows(?:.+)ARM\b/i;
-    otherBlackBerry = /BlackBerry/i;
-    otherBlackBerry10 = /BB10/i;
-    otherOpera = /Opera Mini/i;
-    otherChrome = /\b(CriOS|Chrome)(?:.+)Mobile/i;
-    otherFirefox = /Mobile(?:.+)Firefox\b/i;
-    isAppleTabletOnIos13 = function(navigator2) {
-      return typeof navigator2 !== "undefined" && navigator2.platform === "MacIntel" && typeof navigator2.maxTouchPoints === "number" && navigator2.maxTouchPoints > 1 && typeof MSStream === "undefined";
-    };
-  }
-});
-
-// node_modules/ismobilejs/esm/index.js
-var init_esm = __esm({
-  "node_modules/ismobilejs/esm/index.js"() {
-    init_isMobile();
-    init_isMobile();
-  }
-});
-
-// node_modules/pixi.js/lib/utils/browser/isMobile.mjs
-var isMobileCall, isMobile2;
-var init_isMobile2 = __esm({
-  "node_modules/pixi.js/lib/utils/browser/isMobile.mjs"() {
-    init_esm();
-    isMobileCall = isMobile.default ?? isMobile;
-    isMobile2 = isMobileCall(globalThis.navigator);
-  }
-});
-
-// node_modules/pixi.js/lib/accessibility/AccessibilitySystem.mjs
-var KEY_CODE_TAB, DIV_TOUCH_SIZE, DIV_TOUCH_POS_X, DIV_TOUCH_POS_Y, DIV_TOUCH_ZINDEX, DIV_HOOK_SIZE, DIV_HOOK_POS_X, DIV_HOOK_POS_Y, DIV_HOOK_ZINDEX, _AccessibilitySystem, AccessibilitySystem;
-var init_AccessibilitySystem = __esm({
-  "node_modules/pixi.js/lib/accessibility/AccessibilitySystem.mjs"() {
-    init_CanvasObserver();
-    init_FederatedEvent();
-    init_Extensions();
-    init_isMobile2();
-    init_removeItems();
-    KEY_CODE_TAB = 9;
-    DIV_TOUCH_SIZE = 100;
-    DIV_TOUCH_POS_X = 0;
-    DIV_TOUCH_POS_Y = 0;
-    DIV_TOUCH_ZINDEX = 2;
-    DIV_HOOK_SIZE = 1;
-    DIV_HOOK_POS_X = -1e3;
-    DIV_HOOK_POS_Y = -1e3;
-    DIV_HOOK_ZINDEX = 2;
-    _AccessibilitySystem = class _AccessibilitySystem2 {
-      // eslint-disable-next-line jsdoc/require-param
-      /**
-       * @param {WebGLRenderer|WebGPURenderer} renderer - A reference to the current renderer
-       */
-      constructor(renderer, _mobileInfo = isMobile2) {
-        this._mobileInfo = _mobileInfo;
-        this.debug = false;
-        this._activateOnTab = true;
-        this._deactivateOnMouseMove = true;
-        this._isActive = false;
-        this._isMobileAccessibility = false;
-        this._div = null;
-        this._pools = {};
-        this._renderId = 0;
-        this._children = [];
-        this._androidUpdateCount = 0;
-        this._androidUpdateFrequency = 500;
-        this._isRunningTests = false;
-        this._boundOnKeyDown = this._onKeyDown.bind(this);
-        this._boundOnMouseMove = this._onMouseMove.bind(this);
-        this._hookDiv = null;
-        if (_mobileInfo.tablet || _mobileInfo.phone) {
-          this._createTouchHook();
-        }
+        this.items = Object.create(null);
+        const { renderer, type, onUnload, priority, name } = options;
         this._renderer = renderer;
-      }
-      /**
-       * Value of `true` if accessibility is currently active and accessibility layers are showing.
-       * @type {boolean}
-       * @readonly
-       */
-      get isActive() {
-        return this._isActive;
-      }
-      /**
-       * Value of `true` if accessibility is enabled for touch devices.
-       * @type {boolean}
-       * @readonly
-       */
-      get isMobileAccessibility() {
-        return this._isMobileAccessibility;
-      }
-      /**
-       * Button element for handling touch hooks.
-       * @readonly
-       */
-      get hookDiv() {
-        return this._hookDiv;
-      }
-      /**
-       * The DOM element that will sit over the PixiJS element. This is where the div overlays will go.
-       * @readonly
-       */
-      get div() {
-        return this._div;
-      }
-      /**
-       * Creates the touch hooks.
-       * @private
-       */
-      _createTouchHook() {
-        const hookDiv = document.createElement("button");
-        hookDiv.style.width = `${DIV_HOOK_SIZE}px`;
-        hookDiv.style.height = `${DIV_HOOK_SIZE}px`;
-        hookDiv.style.position = "absolute";
-        hookDiv.style.top = `${DIV_HOOK_POS_X}px`;
-        hookDiv.style.left = `${DIV_HOOK_POS_Y}px`;
-        hookDiv.style.zIndex = DIV_HOOK_ZINDEX.toString();
-        hookDiv.style.backgroundColor = "#FF0000";
-        hookDiv.title = "select to enable accessibility for this content";
-        hookDiv.addEventListener("focus", () => {
-          this._isMobileAccessibility = true;
-          this._activate();
-          this._destroyTouchHook();
-        });
-        document.body.appendChild(hookDiv);
-        this._hookDiv = hookDiv;
-      }
-      /**
-       * Destroys the touch hooks.
-       * @private
-       */
-      _destroyTouchHook() {
-        if (!this._hookDiv) {
-          return;
-        }
-        document.body.removeChild(this._hookDiv);
-        this._hookDiv = null;
-      }
-      /**
-       * Activating will cause the Accessibility layer to be shown.
-       * This is called when a user presses the tab key.
-       * @private
-       */
-      _activate() {
-        if (this._isActive) {
-          return;
-        }
-        this._isActive = true;
-        if (!this._div) {
-          this._div = document.createElement("div");
-          this._div.style.position = "absolute";
-          this._div.style.top = `${DIV_TOUCH_POS_X}px`;
-          this._div.style.left = `${DIV_TOUCH_POS_Y}px`;
-          this._div.style.pointerEvents = "none";
-          this._div.style.zIndex = DIV_TOUCH_ZINDEX.toString();
-          this._canvasObserver = new CanvasObserver({
-            domElement: this._div,
-            renderer: this._renderer
-          });
-        }
-        if (this._deactivateOnMouseMove) {
-          globalThis.document.addEventListener("mousemove", this._boundOnMouseMove, true);
-        }
-        const canvas = this._renderer.view.canvas;
-        if (!canvas.parentNode) {
-          const observer = new MutationObserver(() => {
-            if (canvas.parentNode) {
-              observer.disconnect();
-              this._canvasObserver.ensureAttached();
-              this._initAccessibilitySetup();
-            }
-          });
-          observer.observe(document.body, { childList: true, subtree: true });
-        } else {
-          this._canvasObserver.ensureAttached();
-          this._initAccessibilitySetup();
-        }
-      }
-      // New method to handle initialization after div is ready
-      _initAccessibilitySetup() {
-        this._renderer.runners.postrender.add(this);
-        if (this._renderer.lastObjectRendered) {
-          this._updateAccessibleObjects(this._renderer.lastObjectRendered);
-        }
-      }
-      /**
-       * Deactivates the accessibility system. Removes listeners and accessibility elements.
-       * @private
-       */
-      _deactivate() {
-        if (!this._isActive || this._isMobileAccessibility) {
-          return;
-        }
-        this._isActive = false;
-        globalThis.document.removeEventListener("mousemove", this._boundOnMouseMove, true);
-        this._renderer.runners.postrender.remove(this);
-        for (const child of this._children) {
-          if (child._accessibleDiv?.parentNode) {
-            child._accessibleDiv.parentNode.removeChild(child._accessibleDiv);
-            child._accessibleDiv = null;
-          }
-          child._accessibleActive = false;
-        }
-        for (const accessibleType in this._pools) {
-          const pool = this._pools[accessibleType];
-          pool.forEach((div) => {
-            if (div.parentNode) {
-              div.parentNode.removeChild(div);
-            }
-          });
-          delete this._pools[accessibleType];
-        }
-        if (this._div?.parentNode) {
-          this._div.parentNode.removeChild(this._div);
-        }
-        this._pools = {};
-        this._children = [];
-      }
-      /**
-       * This recursive function will run through the scene graph and add any new accessible objects to the DOM layer.
-       * @private
-       * @param {Container} container - The Container to check.
-       */
-      _updateAccessibleObjects(container) {
-        if (!container.visible || !container.accessibleChildren) {
-          return;
-        }
-        if (container.accessible) {
-          if (!container._accessibleActive) {
-            this._addChild(container);
-          }
-          container._renderId = this._renderId;
-        }
-        const children = container.children;
-        if (children) {
-          for (let i = 0; i < children.length; i++) {
-            this._updateAccessibleObjects(children[i]);
-          }
-        }
-      }
-      /**
-       * Runner init called, view is available at this point.
-       * @ignore
-       */
-      init(options) {
-        const defaultOpts = _AccessibilitySystem2.defaultOptions;
-        const mergedOptions = {
-          accessibilityOptions: {
-            ...defaultOpts,
-            ...options?.accessibilityOptions || {}
-          }
-        };
-        this.debug = mergedOptions.accessibilityOptions.debug;
-        this._activateOnTab = mergedOptions.accessibilityOptions.activateOnTab;
-        this._deactivateOnMouseMove = mergedOptions.accessibilityOptions.deactivateOnMouseMove;
-        if (this._activateOnTab) {
-          globalThis.addEventListener("keydown", this._boundOnKeyDown, false);
-        }
-        if (mergedOptions.accessibilityOptions.enabledByDefault) {
-          this._activate();
-        }
-        this._renderer.runners.postrender.remove(this);
-      }
-      /**
-       * Updates the accessibility layer during rendering.
-       * - Removes divs for containers no longer in the scene
-       * - Updates the position and dimensions of the root div
-       * - Updates positions of active accessibility divs
-       * Only fires while the accessibility system is active.
-       * @ignore
-       */
-      postrender() {
-        const now = performance.now();
-        if (this._mobileInfo.android.device && now < this._androidUpdateCount) {
-          return;
-        }
-        this._androidUpdateCount = now + this._androidUpdateFrequency;
-        if ((!this._renderer.renderingToScreen || !this._renderer.view.canvas) && !this._isRunningTests) {
-          return;
-        }
-        const activeIds = new Set();
-        if (this._renderer.lastObjectRendered) {
-          this._updateAccessibleObjects(this._renderer.lastObjectRendered);
-          for (const child of this._children) {
-            if (child._renderId === this._renderId) {
-              activeIds.add(this._children.indexOf(child));
-            }
-          }
-        }
-        for (let i = this._children.length - 1; i >= 0; i--) {
-          const child = this._children[i];
-          if (!activeIds.has(i)) {
-            if (child._accessibleDiv && child._accessibleDiv.parentNode) {
-              child._accessibleDiv.parentNode.removeChild(child._accessibleDiv);
-              const pool = this._getPool(child.accessibleType);
-              pool.push(child._accessibleDiv);
-              child._accessibleDiv = null;
-            }
-            child._accessibleActive = false;
-            removeItems(this._children, i, 1);
-          }
-        }
-        if (this._renderer.renderingToScreen) {
-          this._canvasObserver.ensureAttached();
-        }
-        for (let i = 0; i < this._children.length; i++) {
-          const child = this._children[i];
-          if (!child._accessibleActive || !child._accessibleDiv) {
-            continue;
-          }
-          const div = child._accessibleDiv;
-          const hitArea = child.hitArea || child.getBounds().rectangle;
-          if (child.hitArea) {
-            const wt = child.worldTransform;
-            div.style.left = `${wt.tx + hitArea.x * wt.a}px`;
-            div.style.top = `${wt.ty + hitArea.y * wt.d}px`;
-            div.style.width = `${hitArea.width * wt.a}px`;
-            div.style.height = `${hitArea.height * wt.d}px`;
-          } else {
-            this._capHitArea(hitArea);
-            div.style.left = `${hitArea.x}px`;
-            div.style.top = `${hitArea.y}px`;
-            div.style.width = `${hitArea.width}px`;
-            div.style.height = `${hitArea.height}px`;
-          }
-        }
-        this._renderId++;
-      }
-      /**
-       * private function that will visually add the information to the
-       * accessibility div
-       * @param {HTMLElement} div -
-       */
-      _updateDebugHTML(div) {
-        div.innerHTML = `type: ${div.type}</br> title : ${div.title}</br> tabIndex: ${div.tabIndex}`;
-      }
-      /**
-       * Adjust the hit area based on the bounds of a display object
-       * @param {Rectangle} hitArea - Bounds of the child
-       */
-      _capHitArea(hitArea) {
-        if (hitArea.x < 0) {
-          hitArea.width += hitArea.x;
-          hitArea.x = 0;
-        }
-        if (hitArea.y < 0) {
-          hitArea.height += hitArea.y;
-          hitArea.y = 0;
-        }
-        const { width: viewWidth, height: viewHeight } = this._renderer;
-        if (hitArea.x + hitArea.width > viewWidth) {
-          hitArea.width = viewWidth - hitArea.x;
-        }
-        if (hitArea.y + hitArea.height > viewHeight) {
-          hitArea.height = viewHeight - hitArea.y;
-        }
-      }
-      /**
-       * Creates or reuses a div element for a Container and adds it to the accessibility layer.
-       * Sets up ARIA attributes, event listeners, and positioning based on the container's properties.
-       * @private
-       * @param {Container} container - The child to make accessible.
-       */
-      _addChild(container) {
-        const pool = this._getPool(container.accessibleType);
-        let div = pool.pop();
-        if (div) {
-          div.innerHTML = "";
-          div.removeAttribute("title");
-          div.removeAttribute("aria-label");
-          div.tabIndex = 0;
-        } else {
-          if (container.accessibleType === "button") {
-            div = document.createElement("button");
-            if (!this.debug) {
-              div.style.color = "transparent";
-            }
-          } else {
-            div = document.createElement(container.accessibleType);
-            div.style.cssText = `
-                        color: transparent;
-                        pointer-events: none;
-                        padding: 0;
-                        margin: 0;
-                        border: 0;
-                        outline: 0;
-                        background: transparent;
-                        box-sizing: border-box;
-                        user-select: none;
-                        -webkit-user-select: none;
-                        -moz-user-select: none;
-                        -ms-user-select: none;
-                    `;
-          }
-          div.style.width = `${DIV_TOUCH_SIZE}px`;
-          div.style.height = `${DIV_TOUCH_SIZE}px`;
-          div.style.backgroundColor = this.debug ? "rgba(255,255,255,0.5)" : "transparent";
-          div.style.position = "absolute";
-          div.style.zIndex = DIV_TOUCH_ZINDEX.toString();
-          div.style.borderStyle = "none";
-          if (navigator.userAgent.toLowerCase().includes("chrome")) {
-            div.setAttribute("aria-live", "off");
-          } else {
-            div.setAttribute("aria-live", "polite");
-          }
-          if (navigator.userAgent.match(/rv:.*Gecko\//)) {
-            div.setAttribute("aria-relevant", "additions");
-          } else {
-            div.setAttribute("aria-relevant", "text");
-          }
-          div.addEventListener("click", this._onClick.bind(this));
-          div.addEventListener("focus", this._onFocus.bind(this));
-          div.addEventListener("focusout", this._onFocusOut.bind(this));
-        }
-        div.style.pointerEvents = container.accessiblePointerEvents;
-        div.type = container.accessibleType;
-        if (container.accessibleText) {
-          div.innerText = container.accessibleText;
-        }
-        if (container.accessibleTitle && container.accessibleTitle !== null) {
-          div.title = container.accessibleTitle;
-        } else if (!container.accessibleHint || container.accessibleHint === null) {
-          div.title = `container ${container.tabIndex}`;
-        }
-        if (container.accessibleHint && container.accessibleHint !== null) {
-          div.setAttribute("aria-label", container.accessibleHint);
-        }
-        if (container.interactive) {
-          div.tabIndex = container.tabIndex;
-        } else {
-          div.tabIndex = 0;
-        }
-        if (this.debug) {
-          this._updateDebugHTML(div);
-        }
-        container._accessibleActive = true;
-        container._accessibleDiv = div;
-        div.container = container;
-        this._children.push(container);
-        this._div.appendChild(container._accessibleDiv);
-      }
-      /**
-       * Dispatch events with the EventSystem.
-       * @param e
-       * @param type
-       * @private
-       */
-      _dispatchEvent(e2, type) {
-        const { container: target } = e2.target;
-        const boundary = this._renderer.events.rootBoundary;
-        const event = Object.assign(new FederatedEvent(boundary), { target });
-        boundary.rootTarget = this._renderer.lastObjectRendered;
-        type.forEach((type2) => boundary.dispatchEvent(event, type2));
-      }
-      /**
-       * Maps the div button press to pixi's EventSystem (click)
-       * @private
-       * @param {MouseEvent} e - The click event.
-       */
-      _onClick(e2) {
-        this._dispatchEvent(e2, ["click", "pointertap", "tap"]);
-      }
-      /**
-       * Maps the div focus events to pixi's EventSystem (mouseover)
-       * @private
-       * @param {FocusEvent} e - The focus event.
-       */
-      _onFocus(e2) {
-        if (!e2.target.getAttribute("aria-live")) {
-          e2.target.setAttribute("aria-live", "assertive");
-        }
-        this._dispatchEvent(e2, ["mouseover"]);
-      }
-      /**
-       * Maps the div focus events to pixi's EventSystem (mouseout)
-       * @private
-       * @param {FocusEvent} e - The focusout event.
-       */
-      _onFocusOut(e2) {
-        if (!e2.target.getAttribute("aria-live")) {
-          e2.target.setAttribute("aria-live", "polite");
-        }
-        this._dispatchEvent(e2, ["mouseout"]);
-      }
-      /**
-       * Is called when a key is pressed
-       * @private
-       * @param {KeyboardEvent} e - The keydown event.
-       */
-      _onKeyDown(e2) {
-        if (e2.keyCode !== KEY_CODE_TAB || !this._activateOnTab) {
-          return;
-        }
-        this._activate();
-      }
-      /**
-       * Is called when the mouse moves across the renderer element
-       * @private
-       * @param {MouseEvent} e - The mouse event.
-       */
-      _onMouseMove(e2) {
-        if (e2.movementX === 0 && e2.movementY === 0) {
-          return;
-        }
-        this._deactivate();
-      }
-      /**
-       * Destroys the accessibility system. Removes all elements and listeners.
-       * > [!IMPORTANT] This is typically called automatically when the {@link Application} is destroyed.
-       * > A typically user should not need to call this method directly.
-       */
-      destroy() {
-        this._deactivate();
-        this._destroyTouchHook();
-        this._canvasObserver?.destroy();
-        this._canvasObserver = null;
-        this._div = null;
-        this._pools = null;
-        this._children = null;
-        this._renderer = null;
-        this._hookDiv = null;
-        globalThis.removeEventListener("keydown", this._boundOnKeyDown);
-        this._boundOnKeyDown = null;
-        globalThis.document.removeEventListener("mousemove", this._boundOnMouseMove, true);
-        this._boundOnMouseMove = null;
-      }
-      /**
-       * Enables or disables the accessibility system.
-       * @param enabled - Whether to enable or disable accessibility.
-       * @example
-       * ```js
-       * app.renderer.accessibility.setAccessibilityEnabled(true); // Enable accessibility
-       * app.renderer.accessibility.setAccessibilityEnabled(false); // Disable accessibility
-       * ```
-       */
-      setAccessibilityEnabled(enabled) {
-        if (enabled) {
-          this._activate();
-        } else {
-          this._deactivate();
-        }
-      }
-      _getPool(accessibleType) {
-        if (!this._pools[accessibleType]) {
-          this._pools[accessibleType] = [];
-        }
-        return this._pools[accessibleType];
-      }
-    };
-    _AccessibilitySystem.extension = {
-      type: [
-        ExtensionType.WebGLSystem,
-        ExtensionType.WebGPUSystem
-      ],
-      name: "accessibility"
-    };
-    _AccessibilitySystem.defaultOptions = {
-      /**
-       * Whether to enable accessibility features on initialization
-       * @default false
-       */
-      enabledByDefault: false,
-      /**
-       * Whether to visually show the accessibility divs for debugging
-       * @default false
-       */
-      debug: false,
-      /**
-       * Whether to activate accessibility when tab key is pressed
-       * @default true
-       */
-      activateOnTab: true,
-      /**
-       * Whether to deactivate accessibility when mouse moves
-       * @default true
-       */
-      deactivateOnMouseMove: true
-    };
-    AccessibilitySystem = _AccessibilitySystem;
-  }
-});
-
-// node_modules/pixi.js/lib/accessibility/accessibilityTarget.mjs
-var accessibilityTarget;
-var init_accessibilityTarget = __esm({
-  "node_modules/pixi.js/lib/accessibility/accessibilityTarget.mjs"() {
-    "use strict";
-    accessibilityTarget = {
-      accessible: false,
-      accessibleTitle: null,
-      accessibleHint: null,
-      tabIndex: 0,
-      accessibleType: "button",
-      accessibleText: null,
-      accessiblePointerEvents: "auto",
-      accessibleChildren: true,
-      _accessibleActive: false,
-      _accessibleDiv: null,
-      _renderId: -1
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/accessibility/init.mjs
-var init_init = __esm({
-  "node_modules/pixi.js/lib/accessibility/init.mjs"() {
-    init_Extensions();
-    init_Container();
-    init_AccessibilitySystem();
-    init_accessibilityTarget();
-    extensions.add(AccessibilitySystem);
-    extensions.mixin(Container, accessibilityTarget);
-  }
-});
-
-// node_modules/pixi.js/lib/dom/DOMPipe.mjs
-var DOMPipe;
-var init_DOMPipe = __esm({
-  "node_modules/pixi.js/lib/dom/DOMPipe.mjs"() {
-    init_Extensions();
-    init_CanvasObserver();
-    DOMPipe = class {
-      /**
-       * Constructor for the DOMPipe class.
-       * @param renderer - The renderer instance that this DOMPipe will be associated with.
-       */
-      constructor(renderer) {
-        this._attachedDomElements = [];
-        this._renderer = renderer;
-        this._renderer.runners.postrender.add(this);
-        this._renderer.runners.init.add(this);
-        this._domElement = document.createElement("div");
-        this._domElement.style.position = "absolute";
-        this._domElement.style.top = "0";
-        this._domElement.style.left = "0";
-        this._domElement.style.pointerEvents = "none";
-        this._domElement.style.zIndex = "1000";
-      }
-      /** Initializes the DOMPipe, setting up the main DOM element and adding it to the document body. */
-      init() {
-        this._canvasObserver = new CanvasObserver({
-          domElement: this._domElement,
-          renderer: this._renderer
-        });
-      }
-      /**
-       * Adds a renderable DOM container to the list of attached elements.
-       * @param domContainer - The DOM container to be added.
-       * @param _instructionSet - The instruction set (unused).
-       */
-      addRenderable(domContainer, _instructionSet) {
-        if (!this._attachedDomElements.includes(domContainer)) {
-          this._attachedDomElements.push(domContainer);
-        }
-      }
-      /**
-       * Updates a renderable DOM container.
-       * @param _domContainer - The DOM container to be updated (unused).
-       */
-      updateRenderable(_domContainer) {
-      }
-      /**
-       * Validates a renderable DOM container.
-       * @param _domContainer - The DOM container to be validated (unused).
-       * @returns Always returns true as validation is not required.
-       */
-      validateRenderable(_domContainer) {
-        return true;
-      }
-      /** Handles the post-rendering process, ensuring DOM elements are correctly positioned and visible. */
-      postrender() {
-        const attachedDomElements = this._attachedDomElements;
-        if (attachedDomElements.length === 0) {
-          this._domElement.remove();
-          return;
-        }
-        this._canvasObserver.ensureAttached();
-        for (let i = 0; i < attachedDomElements.length; i++) {
-          const domContainer = attachedDomElements[i];
-          const element = domContainer.element;
-          if (!domContainer.parent || domContainer.globalDisplayStatus < 7) {
-            element?.remove();
-            attachedDomElements.splice(i, 1);
-            i--;
-          } else {
-            if (!this._domElement.contains(element)) {
-              element.style.position = "absolute";
-              element.style.pointerEvents = "auto";
-              this._domElement.appendChild(element);
-            }
-            const wt = domContainer.worldTransform;
-            const anchor = domContainer._anchor;
-            const ax = domContainer.width * anchor.x;
-            const ay = domContainer.height * anchor.y;
-            element.style.transformOrigin = `${ax}px ${ay}px`;
-            element.style.transform = `matrix(${wt.a}, ${wt.b}, ${wt.c}, ${wt.d}, ${wt.tx - ax}, ${wt.ty - ay})`;
-            element.style.opacity = domContainer.groupAlpha.toString();
-          }
-        }
-      }
-      /** Destroys the DOMPipe, removing all attached DOM elements and cleaning up resources. */
-      destroy() {
-        this._renderer.runners.postrender.remove(this);
-        for (let i = 0; i < this._attachedDomElements.length; i++) {
-          const domContainer = this._attachedDomElements[i];
-          domContainer.element?.remove();
-        }
-        this._attachedDomElements.length = 0;
-        this._domElement.remove();
-        this._canvasObserver.destroy();
-        this._renderer = null;
-      }
-    };
-    DOMPipe.extension = {
-      type: [
-        ExtensionType.WebGLPipes,
-        ExtensionType.WebGPUPipes,
-        ExtensionType.CanvasPipes
-      ],
-      name: "dom"
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/scene/view/ViewContainer.mjs
-var ViewContainer;
-var init_ViewContainer = __esm({
-  "node_modules/pixi.js/lib/scene/view/ViewContainer.mjs"() {
-    init_Bounds();
-    init_Container();
-    ViewContainer = class extends Container {
-      constructor(options) {
-        super(options);
-        this.canBundle = true;
-        this.allowChildren = false;
-        this._roundPixels = 0;
-        this._lastUsed = -1;
-        this._gpuData = Object.create(null);
-        this.autoGarbageCollect = true;
-        this._gcLastUsed = -1;
-        this._bounds = new Bounds(0, 1, 0, 0);
-        this._boundsDirty = true;
-        this.autoGarbageCollect = options.autoGarbageCollect ?? true;
-      }
-      /**
-       * The local bounds of the view in its own coordinate space.
-       * Bounds are automatically updated when the view's content changes.
-       * @example
-       * ```ts
-       * // Get bounds dimensions
-       * const bounds = view.bounds;
-       * console.log(`Width: ${bounds.maxX - bounds.minX}`);
-       * console.log(`Height: ${bounds.maxY - bounds.minY}`);
-       * ```
-       * @returns The rectangular bounds of the view
-       * @see {@link Bounds} For bounds operations
-       */
-      get bounds() {
-        if (!this._boundsDirty) return this._bounds;
-        this.updateBounds();
-        this._boundsDirty = false;
-        return this._bounds;
-      }
-      /**
-       * Whether or not to round the x/y position of the sprite.
-       * @example
-       * ```ts
-       * // Enable pixel rounding for crisp rendering
-       * view.roundPixels = true;
-       * ```
-       * @default false
-       */
-      get roundPixels() {
-        return !!this._roundPixels;
-      }
-      set roundPixels(value) {
-        this._roundPixels = value ? 1 : 0;
-      }
-      /**
-       * Checks if the object contains the given point in local coordinates.
-       * Uses the view's bounds for hit testing.
-       * @example
-       * ```ts
-       * // Basic point check
-       * const localPoint = { x: 50, y: 25 };
-       * const contains = view.containsPoint(localPoint);
-       * console.log('Point is inside:', contains);
-       * ```
-       * @param point - The point to check in local coordinates
-       * @returns True if the point is within the view's bounds
-       * @see {@link ViewContainer#bounds} For the bounds used in hit testing
-       * @see {@link Container#toLocal} For converting global coordinates to local
-       */
-      containsPoint(point) {
-        const bounds = this.bounds;
-        const { x: x2, y: y2 } = point;
-        return x2 >= bounds.minX && x2 <= bounds.maxX && y2 >= bounds.minY && y2 <= bounds.maxY;
-      }
-      /** @private */
-      onViewUpdate() {
-        this._didViewChangeTick++;
-        this._boundsDirty = true;
-        if (this.didViewUpdate) return;
-        this.didViewUpdate = true;
-        const renderGroup = this.renderGroup || this.parentRenderGroup;
-        if (renderGroup) {
-          renderGroup.onChildViewUpdate(this);
-        }
-      }
-      /** Unloads the GPU data from the view. */
-      unload() {
-        this.emit("unload", this);
-        for (const key in this._gpuData) {
-          this._gpuData[key]?.destroy();
-        }
-        this._gpuData = Object.create(null);
-        this.onViewUpdate();
-      }
-      destroy(options) {
-        this.unload();
-        super.destroy(options);
-        this._bounds = null;
-      }
-      /**
-       * Collects renderables for the view container.
-       * @param instructionSet - The instruction set to collect renderables for.
-       * @param renderer - The renderer to collect renderables for.
-       * @param currentLayer - The current render layer.
-       * @internal
-       */
-      collectRenderablesSimple(instructionSet, renderer, currentLayer) {
-        const { renderPipes: renderPipes3 } = renderer;
-        renderPipes3.blendMode.pushBlendMode(this, this.groupBlendMode, instructionSet);
-        const rp = renderPipes3;
-        const pipe = rp[this.renderPipeId];
-        if (pipe?.addRenderable) {
-          pipe.addRenderable(this, instructionSet);
-        }
-        this.didViewUpdate = false;
-        const children = this.children;
-        const length2 = children.length;
-        for (let i = 0; i < length2; i++) {
-          children[i].collectRenderables(instructionSet, renderer, currentLayer);
-        }
-        renderPipes3.blendMode.popBlendMode(instructionSet);
-      }
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/dom/init.mjs
-var init_init2 = __esm({
-  "node_modules/pixi.js/lib/dom/init.mjs"() {
-    init_Extensions();
-    init_DOMPipe();
-    extensions.add(DOMPipe);
-  }
-});
-
-// node_modules/pixi.js/lib/events/EventTicker.mjs
-var EventsTickerClass, EventsTicker;
-var init_EventTicker = __esm({
-  "node_modules/pixi.js/lib/events/EventTicker.mjs"() {
-    init_const2();
-    init_Ticker();
-    EventsTickerClass = class {
-      constructor() {
-        this.interactionFrequency = 10;
-        this._deltaTime = 0;
-        this._didMove = false;
-        this._tickerAdded = false;
-        this._pauseUpdate = true;
-      }
-      /**
-       * Initializes the event ticker.
-       * @param events - The event system.
-       */
-      init(events) {
-        this.removeTickerListener();
-        this.events = events;
-        this.interactionFrequency = 10;
-        this._deltaTime = 0;
-        this._didMove = false;
-        this._tickerAdded = false;
-        this._pauseUpdate = true;
-      }
-      /** Whether to pause the update checks or not. */
-      get pauseUpdate() {
-        return this._pauseUpdate;
-      }
-      set pauseUpdate(paused) {
-        this._pauseUpdate = paused;
-      }
-      /** Adds the ticker listener. */
-      addTickerListener() {
-        if (this._tickerAdded || !this.domElement) {
-          return;
-        }
-        Ticker.system.add(this._tickerUpdate, this, UPDATE_PRIORITY.INTERACTION);
-        this._tickerAdded = true;
-      }
-      /** Removes the ticker listener. */
-      removeTickerListener() {
-        if (!this._tickerAdded) {
-          return;
-        }
-        Ticker.system.remove(this._tickerUpdate, this);
-        this._tickerAdded = false;
-      }
-      /** Sets flag to not fire extra events when the user has already moved there mouse */
-      pointerMoved() {
-        this._didMove = true;
-      }
-      /** Updates the state of interactive objects. */
-      _update() {
-        if (!this.domElement || this._pauseUpdate) {
-          return;
-        }
-        if (this._didMove) {
-          this._didMove = false;
-          return;
-        }
-        const rootPointerEvent = this.events["_rootPointerEvent"];
-        if (this.events.supportsTouchEvents && rootPointerEvent.pointerType === "touch") {
-          return;
-        }
-        globalThis.document.dispatchEvent(this.events.supportsPointerEvents ? new PointerEvent("pointermove", {
-          clientX: rootPointerEvent.clientX,
-          clientY: rootPointerEvent.clientY,
-          pointerType: rootPointerEvent.pointerType,
-          pointerId: rootPointerEvent.pointerId
-        }) : new MouseEvent("mousemove", {
-          clientX: rootPointerEvent.clientX,
-          clientY: rootPointerEvent.clientY
-        }));
-      }
-      /**
-       * Updates the state of interactive objects if at least {@link interactionFrequency}
-       * milliseconds have passed since the last invocation.
-       *
-       * Invoked by a throttled ticker update from {@link Ticker.system}.
-       * @param ticker - The throttled ticker.
-       */
-      _tickerUpdate(ticker) {
-        this._deltaTime += ticker.deltaTime;
-        if (this._deltaTime < this.interactionFrequency) {
-          return;
-        }
-        this._deltaTime = 0;
-        this._update();
-      }
-      /** Destroys the event ticker. */
-      destroy() {
-        this.removeTickerListener();
-        this.events = null;
-        this.domElement = null;
-        this._deltaTime = 0;
-        this._didMove = false;
-        this._tickerAdded = false;
-        this._pauseUpdate = true;
-      }
-    };
-    EventsTicker = new EventsTickerClass();
-  }
-});
-
-// node_modules/pixi.js/lib/events/FederatedMouseEvent.mjs
-var FederatedMouseEvent;
-var init_FederatedMouseEvent = __esm({
-  "node_modules/pixi.js/lib/events/FederatedMouseEvent.mjs"() {
-    init_Point();
-    init_FederatedEvent();
-    FederatedMouseEvent = class extends FederatedEvent {
-      constructor() {
-        super(...arguments);
-        this.client = new Point();
-        this.movement = new Point();
-        this.offset = new Point();
-        this.global = new Point();
-        this.screen = new Point();
-      }
-      /** @readonly */
-      get clientX() {
-        return this.client.x;
-      }
-      /** @readonly */
-      get clientY() {
-        return this.client.y;
-      }
-      /**
-       * Alias for {@link FederatedMouseEvent.clientX this.clientX}.
-       * @readonly
-       */
-      get x() {
-        return this.clientX;
-      }
-      /**
-       * Alias for {@link FederatedMouseEvent.clientY this.clientY}.
-       * @readonly
-       */
-      get y() {
-        return this.clientY;
-      }
-      /** @readonly */
-      get movementX() {
-        return this.movement.x;
-      }
-      /** @readonly */
-      get movementY() {
-        return this.movement.y;
-      }
-      /** @readonly */
-      get offsetX() {
-        return this.offset.x;
-      }
-      /** @readonly */
-      get offsetY() {
-        return this.offset.y;
-      }
-      /** @readonly */
-      get globalX() {
-        return this.global.x;
-      }
-      /** @readonly */
-      get globalY() {
-        return this.global.y;
-      }
-      /**
-       * The pointer coordinates in the renderer's screen. Alias for `screen.x`.
-       * @readonly
-       */
-      get screenX() {
-        return this.screen.x;
-      }
-      /**
-       * The pointer coordinates in the renderer's screen. Alias for `screen.y`.
-       * @readonly
-       */
-      get screenY() {
-        return this.screen.y;
-      }
-      /**
-       * Converts global coordinates into container-local coordinates.
-       *
-       * This method transforms coordinates from world space to a container's local space,
-       * useful for precise positioning and hit testing.
-       * @param container - The Container to get local coordinates for
-       * @param point - Optional Point object to store the result. If not provided, a new Point will be created
-       * @param globalPos - Optional custom global coordinates. If not provided, the event's global position is used
-       * @returns The local coordinates as a Point object
-       * @example
-       * ```ts
-       * // Basic usage - get local coordinates relative to a container
-       * sprite.on('pointermove', (event: FederatedMouseEvent) => {
-       *     // Get position relative to the sprite
-       *     const localPos = event.getLocalPosition(sprite);
-       *     console.log('Local position:', localPos.x, localPos.y);
-       * });
-       * // Using custom global coordinates
-       * const customGlobal = new Point(100, 100);
-       * sprite.on('pointermove', (event: FederatedMouseEvent) => {
-       *     // Transform custom coordinates
-       *     const localPos = event.getLocalPosition(sprite, undefined, customGlobal);
-       *     console.log('Custom local position:', localPos.x, localPos.y);
-       * });
-       * ```
-       * @see {@link Container.worldTransform} For the transformation matrix
-       * @see {@link Point} For the point class used to store coordinates
-       */
-      getLocalPosition(container, point, globalPos) {
-        return container.worldTransform.applyInverse(globalPos || this.global, point);
-      }
-      /**
-       * Whether the modifier key was pressed when this event natively occurred.
-       * @param key - The modifier key.
-       */
-      getModifierState(key) {
-        return "getModifierState" in this.nativeEvent && this.nativeEvent.getModifierState(key);
-      }
-      /**
-       * Not supported.
-       * @param _typeArg
-       * @param _canBubbleArg
-       * @param _cancelableArg
-       * @param _viewArg
-       * @param _detailArg
-       * @param _screenXArg
-       * @param _screenYArg
-       * @param _clientXArg
-       * @param _clientYArg
-       * @param _ctrlKeyArg
-       * @param _altKeyArg
-       * @param _shiftKeyArg
-       * @param _metaKeyArg
-       * @param _buttonArg
-       * @param _relatedTargetArg
-       * @deprecated since 7.0.0
-       * @ignore
-       */
-      // eslint-disable-next-line max-params
-      initMouseEvent(_typeArg, _canBubbleArg, _cancelableArg, _viewArg, _detailArg, _screenXArg, _screenYArg, _clientXArg, _clientYArg, _ctrlKeyArg, _altKeyArg, _shiftKeyArg, _metaKeyArg, _buttonArg, _relatedTargetArg) {
-        throw new Error("Method not implemented.");
-      }
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/events/FederatedPointerEvent.mjs
-var FederatedPointerEvent;
-var init_FederatedPointerEvent = __esm({
-  "node_modules/pixi.js/lib/events/FederatedPointerEvent.mjs"() {
-    init_FederatedMouseEvent();
-    FederatedPointerEvent = class extends FederatedMouseEvent {
-      constructor() {
-        super(...arguments);
-        this.width = 0;
-        this.height = 0;
-        this.isPrimary = false;
-        this.persistentDeviceId = 0;
-      }
-      /**
-       * Only included for completeness for now
-       * @ignore
-       */
-      getCoalescedEvents() {
-        if (this.type === "pointermove" || this.type === "mousemove" || this.type === "touchmove") {
-          return [this];
-        }
-        return [];
-      }
-      /**
-       * Only included for completeness for now
-       * @ignore
-       */
-      getPredictedEvents() {
-        throw new Error("getPredictedEvents is not supported!");
-      }
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/events/FederatedWheelEvent.mjs
-var FederatedWheelEvent;
-var init_FederatedWheelEvent = __esm({
-  "node_modules/pixi.js/lib/events/FederatedWheelEvent.mjs"() {
-    init_FederatedMouseEvent();
-    FederatedWheelEvent = class extends FederatedMouseEvent {
-      constructor() {
-        super(...arguments);
-        this.DOM_DELTA_PIXEL = 0;
-        this.DOM_DELTA_LINE = 1;
-        this.DOM_DELTA_PAGE = 2;
-      }
-    };
-    FederatedWheelEvent.DOM_DELTA_PIXEL = 0;
-    FederatedWheelEvent.DOM_DELTA_LINE = 1;
-    FederatedWheelEvent.DOM_DELTA_PAGE = 2;
-  }
-});
-
-// node_modules/pixi.js/lib/events/EventBoundary.mjs
-var PROPAGATION_LIMIT, tempHitLocation, tempLocalMapping, handlerKeys, captureKeys, EventBoundary;
-var init_EventBoundary = __esm({
-  "node_modules/pixi.js/lib/events/EventBoundary.mjs"() {
-    init_eventemitter3();
-    init_Point();
-    init_warn();
-    init_EventTicker();
-    init_FederatedMouseEvent();
-    init_FederatedPointerEvent();
-    init_FederatedWheelEvent();
-    PROPAGATION_LIMIT = 2048;
-    tempHitLocation = new Point();
-    tempLocalMapping = new Point();
-    handlerKeys = Object.create(null);
-    captureKeys = Object.create(null);
-    EventBoundary = class {
-      /**
-       * @param rootTarget - The holder of the event boundary.
-       */
-      constructor(rootTarget) {
-        this.dispatch = new eventemitter3_default();
-        this.moveOnAll = false;
-        this.enableGlobalMoveEvents = true;
-        this.mappingState = {
-          trackingData: {}
-        };
-        this.eventPool = new Map();
-        this._allInteractiveElements = [];
-        this._hitElements = [];
-        this._isPointerMoveEvent = false;
-        this.rootTarget = rootTarget;
-        this.hitPruneFn = this.hitPruneFn.bind(this);
-        this.hitTestFn = this.hitTestFn.bind(this);
-        this.mapPointerDown = this.mapPointerDown.bind(this);
-        this.mapPointerMove = this.mapPointerMove.bind(this);
-        this.mapPointerOut = this.mapPointerOut.bind(this);
-        this.mapPointerOver = this.mapPointerOver.bind(this);
-        this.mapPointerUp = this.mapPointerUp.bind(this);
-        this.mapPointerUpOutside = this.mapPointerUpOutside.bind(this);
-        this.mapWheel = this.mapWheel.bind(this);
-        this.mapContextMenu = this.mapContextMenu.bind(this);
-        this.mappingTable = {};
-        this.addEventMapping("pointerdown", this.mapPointerDown);
-        this.addEventMapping("pointermove", this.mapPointerMove);
-        this.addEventMapping("pointerout", this.mapPointerOut);
-        this.addEventMapping("pointerleave", this.mapPointerOut);
-        this.addEventMapping("pointerover", this.mapPointerOver);
-        this.addEventMapping("pointerup", this.mapPointerUp);
-        this.addEventMapping("pointerupoutside", this.mapPointerUpOutside);
-        this.addEventMapping("wheel", this.mapWheel);
-        this.addEventMapping("contextmenu", this.mapContextMenu);
-      }
-      /**
-       * Adds an event mapping for the event `type` handled by `fn`.
-       *
-       * Event mappings can be used to implement additional or custom events. They take an event
-       * coming from the upstream scene (or directly from the {@link EventSystem}) and dispatch new downstream events
-       * generally trickling down and bubbling up to {@link EventBoundary.rootTarget this.rootTarget}.
-       *
-       * To modify the semantics of existing events, the built-in mapping methods of EventBoundary should be overridden
-       * instead.
-       * @param type - The type of upstream event to map.
-       * @param fn - The mapping method. The context of this function must be bound manually, if desired.
-       */
-      addEventMapping(type, fn) {
-        if (!this.mappingTable[type]) {
-          this.mappingTable[type] = [];
-        }
-        this.mappingTable[type].push({
-          fn,
-          priority: 0
-        });
-        this.mappingTable[type].sort((a, b) => a.priority - b.priority);
-      }
-      /**
-       * Dispatches the given event
-       * @param e - The event to dispatch.
-       * @param type - The type of event to dispatch. Defaults to `e.type`.
-       */
-      dispatchEvent(e2, type) {
-        e2.propagationStopped = false;
-        e2.propagationImmediatelyStopped = false;
-        this.propagate(e2, type);
-        this.dispatch.emit(type || e2.type, e2);
-      }
-      /**
-       * Maps the given upstream event through the event boundary and propagates it downstream.
-       * @param e - The event to map.
-       */
-      mapEvent(e2) {
-        if (!this.rootTarget) {
-          return;
-        }
-        const mappers = this.mappingTable[e2.type];
-        if (mappers) {
-          for (let i = 0, j2 = mappers.length; i < j2; i++) {
-            mappers[i].fn(e2);
-          }
-        } else {
-          warn(`[EventBoundary]: Event mapping not defined for ${e2.type}`);
-        }
-      }
-      /**
-       * Finds the Container that is the target of a event at the given coordinates.
-       *
-       * The passed (x,y) coordinates are in the world space above this event boundary.
-       * @param x - The x coordinate of the event.
-       * @param y - The y coordinate of the event.
-       */
-      hitTest(x2, y2) {
-        EventsTicker.pauseUpdate = true;
-        const useMove = this._isPointerMoveEvent && this.enableGlobalMoveEvents;
-        const fn = useMove ? "hitTestMoveRecursive" : "hitTestRecursive";
-        const invertedPath = this[fn](
-          this.rootTarget,
-          this.rootTarget.eventMode,
-          tempHitLocation.set(x2, y2),
-          this.hitTestFn,
-          this.hitPruneFn
-        );
-        return invertedPath && invertedPath[0];
-      }
-      /**
-       * Propagate the passed event from from {@link EventBoundary.rootTarget this.rootTarget} to its
-       * target `e.target`.
-       * @param e - The event to propagate.
-       * @param type - The type of event to propagate. Defaults to `e.type`.
-       */
-      propagate(e2, type) {
-        if (!e2.target) {
-          return;
-        }
-        const composedPath = e2.composedPath();
-        e2.eventPhase = e2.CAPTURING_PHASE;
-        for (let i = 0, j2 = composedPath.length - 1; i < j2; i++) {
-          e2.currentTarget = composedPath[i];
-          this.notifyTarget(e2, type);
-          if (e2.propagationStopped || e2.propagationImmediatelyStopped) return;
-        }
-        e2.eventPhase = e2.AT_TARGET;
-        e2.currentTarget = e2.target;
-        this.notifyTarget(e2, type);
-        if (e2.propagationStopped || e2.propagationImmediatelyStopped) return;
-        e2.eventPhase = e2.BUBBLING_PHASE;
-        for (let i = composedPath.length - 2; i >= 0; i--) {
-          e2.currentTarget = composedPath[i];
-          this.notifyTarget(e2, type);
-          if (e2.propagationStopped || e2.propagationImmediatelyStopped) return;
-        }
-      }
-      /**
-       * Emits the event `e` to all interactive containers. The event is propagated in the bubbling phase always.
-       *
-       * This is used in the `globalpointermove` event.
-       * @param e - The emitted event.
-       * @param type - The listeners to notify.
-       * @param targets - The targets to notify.
-       */
-      all(e2, type, targets = this._allInteractiveElements) {
-        if (targets.length === 0) return;
-        e2.eventPhase = e2.BUBBLING_PHASE;
-        const events = Array.isArray(type) ? type : [type];
-        for (let i = targets.length - 1; i >= 0; i--) {
-          for (let j2 = 0; j2 < events.length; j2++) {
-            e2.currentTarget = targets[i];
-            this.notifyTarget(e2, events[j2]);
-          }
-        }
-      }
-      /**
-       * Finds the propagation path from {@link EventBoundary.rootTarget rootTarget} to the passed
-       * `target`. The last element in the path is `target`.
-       * @param target - The target to find the propagation path to.
-       */
-      propagationPath(target) {
-        const propagationPath = [target];
-        for (let i = 0; i < PROPAGATION_LIMIT && (target !== this.rootTarget && target.parent); i++) {
-          if (!target.parent) {
-            throw new Error("Cannot find propagation path to disconnected target");
-          }
-          propagationPath.push(target.parent);
-          target = target.parent;
-        }
-        propagationPath.reverse();
-        return propagationPath;
-      }
-      hitTestMoveRecursive(currentTarget, eventMode, location, testFn, pruneFn, ignore = false) {
-        let shouldReturn = false;
-        if (this._interactivePrune(currentTarget)) return null;
-        if (currentTarget.eventMode === "dynamic" || eventMode === "dynamic") {
-          EventsTicker.pauseUpdate = false;
-        }
-        if (currentTarget.interactiveChildren && currentTarget.children && currentTarget.children.length > 0) {
-          const children = currentTarget.children;
-          const ignoreChildren = ignore || pruneFn(currentTarget, location);
-          for (let i = children.length - 1; i >= 0; i--) {
-            const child = children[i];
-            const nestedHit = this.hitTestMoveRecursive(
-              child,
-              this._isInteractive(eventMode) ? eventMode : child.eventMode,
-              location,
-              testFn,
-              pruneFn,
-              ignoreChildren
-            );
-            if (nestedHit) {
-              if (nestedHit.length > 0 && !nestedHit[nestedHit.length - 1].parent) {
-                continue;
-              }
-              if (nestedHit.length > 0 || currentTarget.isInteractive()) {
-                nestedHit.push(currentTarget);
-              }
-              if (this._hitElements.length === 0) this._hitElements = nestedHit;
-              shouldReturn = true;
-            }
-          }
-        }
-        const isInteractiveMode = this._isInteractive(eventMode);
-        const isInteractiveTarget = currentTarget.isInteractive();
-        if (isInteractiveTarget) this._allInteractiveElements.push(currentTarget);
-        if (ignore || this._hitElements.length > 0) return null;
-        if (shouldReturn) return this._hitElements;
-        if (isInteractiveMode && (!pruneFn(currentTarget, location) && testFn(currentTarget, location))) {
-          return isInteractiveTarget ? [currentTarget] : [];
-        }
-        return null;
-      }
-      /**
-       * Recursive implementation for {@link EventBoundary.hitTest hitTest}.
-       * @param currentTarget - The Container that is to be hit tested.
-       * @param eventMode - The event mode for the `currentTarget` or one of its parents.
-       * @param location - The location that is being tested for overlap.
-       * @param testFn - Callback that determines whether the target passes hit testing. This callback
-       *  can assume that `pruneFn` failed to prune the container.
-       * @param pruneFn - Callback that determiness whether the target and all of its children
-       *  cannot pass the hit test. It is used as a preliminary optimization to prune entire subtrees
-       *  of the scene graph.
-       * @returns An array holding the hit testing target and all its ancestors in order. The first element
-       *  is the target itself and the last is {@link EventBoundary.rootTarget rootTarget}. This is the opposite
-       *  order w.r.t. the propagation path. If no hit testing target is found, null is returned.
-       */
-      hitTestRecursive(currentTarget, eventMode, location, testFn, pruneFn) {
-        if (this._interactivePrune(currentTarget) || pruneFn(currentTarget, location)) {
-          return null;
-        }
-        if (currentTarget.eventMode === "dynamic" || eventMode === "dynamic") {
-          EventsTicker.pauseUpdate = false;
-        }
-        if (currentTarget.interactiveChildren && currentTarget.children) {
-          const children = currentTarget.children;
-          const relativeLocation = location;
-          for (let i = children.length - 1; i >= 0; i--) {
-            const child = children[i];
-            const nestedHit = this.hitTestRecursive(
-              child,
-              this._isInteractive(eventMode) ? eventMode : child.eventMode,
-              relativeLocation,
-              testFn,
-              pruneFn
-            );
-            if (nestedHit) {
-              if (nestedHit.length > 0 && !nestedHit[nestedHit.length - 1].parent) {
-                continue;
-              }
-              const isInteractive = currentTarget.isInteractive();
-              if (nestedHit.length > 0 || isInteractive) nestedHit.push(currentTarget);
-              return nestedHit;
-            }
-          }
-        }
-        const isInteractiveMode = this._isInteractive(eventMode);
-        const isInteractiveTarget = currentTarget.isInteractive();
-        if (isInteractiveMode && testFn(currentTarget, location)) {
-          return isInteractiveTarget ? [currentTarget] : [];
-        }
-        return null;
-      }
-      _isInteractive(int) {
-        return int === "static" || int === "dynamic";
-      }
-      _interactivePrune(container) {
-        if (!container || !container.visible || !container.renderable || !container.measurable) {
-          return true;
-        }
-        if (container.eventMode === "none") {
-          return true;
-        }
-        if (container.eventMode === "passive" && !container.interactiveChildren) {
-          return true;
-        }
-        return false;
-      }
-      /**
-       * Checks whether the container or any of its children cannot pass the hit test at all.
-       *
-       * {@link EventBoundary}'s implementation uses the {@link Container.hitArea hitArea}
-       * and {@link Container._maskEffect} for pruning.
-       * @param container - The container to prune.
-       * @param location - The location to test for overlap.
-       */
-      hitPruneFn(container, location) {
-        if (container.hitArea) {
-          container.worldTransform.applyInverse(location, tempLocalMapping);
-          if (!container.hitArea.contains(tempLocalMapping.x, tempLocalMapping.y)) {
-            return true;
-          }
-        }
-        if (container.effects && container.effects.length) {
-          for (let i = 0; i < container.effects.length; i++) {
-            const effect = container.effects[i];
-            if (effect.containsPoint) {
-              const effectContainsPoint = effect.containsPoint(location, this.hitTestFn);
-              if (!effectContainsPoint) {
-                return true;
-              }
-            }
-          }
-        }
-        return false;
-      }
-      /**
-       * Checks whether the container passes hit testing for the given location.
-       * @param container - The container to test.
-       * @param location - The location to test for overlap.
-       * @returns - Whether `container` passes hit testing for `location`.
-       */
-      hitTestFn(container, location) {
-        if (container.hitArea) {
-          return true;
-        }
-        if (container?.containsPoint) {
-          container.worldTransform.applyInverse(location, tempLocalMapping);
-          return container.containsPoint(tempLocalMapping);
-        }
-        return false;
-      }
-      /**
-       * Notify all the listeners to the event's `currentTarget`.
-       *
-       * If the `currentTarget` contains the property `on<type>`, then it is called here,
-       * simulating the behavior from version 6.x and prior.
-       * @param e - The event passed to the target.
-       * @param type - The type of event to notify. Defaults to `e.type`.
-       */
-      notifyTarget(e2, type) {
-        if (!e2.currentTarget.isInteractive()) {
-          return;
-        }
-        type ?? (type = e2.type);
-        const handlerKey = handlerKeys[type] ?? (handlerKeys[type] = `on${type}`);
-        e2.currentTarget[handlerKey]?.(e2);
-        const key = e2.eventPhase === e2.CAPTURING_PHASE || e2.eventPhase === e2.AT_TARGET ? captureKeys[type] ?? (captureKeys[type] = `${type}capture`) : type;
-        this._notifyListeners(e2, key);
-        if (e2.eventPhase === e2.AT_TARGET) {
-          this._notifyListeners(e2, type);
-        }
-      }
-      /**
-       * Maps the upstream `pointerdown` events to a downstream `pointerdown` event.
-       *
-       * `touchstart`, `rightdown`, `mousedown` events are also dispatched for specific pointer types.
-       * @param from - The upstream `pointerdown` event.
-       */
-      mapPointerDown(from) {
-        if (!(from instanceof FederatedPointerEvent)) {
-          warn("EventBoundary cannot map a non-pointer event as a pointer event");
-          return;
-        }
-        const e2 = this.createPointerEvent(from);
-        this.dispatchEvent(e2, "pointerdown");
-        if (e2.pointerType === "touch") {
-          this.dispatchEvent(e2, "touchstart");
-        } else if (e2.pointerType === "mouse" || e2.pointerType === "pen") {
-          const isRightButton = e2.button === 2;
-          this.dispatchEvent(e2, isRightButton ? "rightdown" : "mousedown");
-        }
-        const trackingData = this.trackingData(from.pointerId);
-        trackingData.pressTargetsByButton[from.button] = e2.composedPath();
-        this.freeEvent(e2);
-      }
-      /**
-       * Maps the upstream `pointermove` to downstream `pointerout`, `pointerover`, and `pointermove` events, in that order.
-       *
-       * The tracking data for the specific pointer has an updated `overTarget`. `mouseout`, `mouseover`,
-       * `mousemove`, and `touchmove` events are fired as well for specific pointer types.
-       * @param from - The upstream `pointermove` event.
-       */
-      mapPointerMove(from) {
-        if (!(from instanceof FederatedPointerEvent)) {
-          warn("EventBoundary cannot map a non-pointer event as a pointer event");
-          return;
-        }
-        this._allInteractiveElements.length = 0;
-        this._hitElements.length = 0;
-        this._isPointerMoveEvent = true;
-        const e2 = this.createPointerEvent(from);
-        this._isPointerMoveEvent = false;
-        const isMouse = e2.pointerType === "mouse" || e2.pointerType === "pen";
-        const trackingData = this.trackingData(from.pointerId);
-        const outTarget = this.findMountedTarget(trackingData.overTargets);
-        if (trackingData.overTargets?.length > 0 && outTarget !== e2.target) {
-          const outType = from.type === "mousemove" ? "mouseout" : "pointerout";
-          const outEvent = this.createPointerEvent(from, outType, outTarget);
-          this.dispatchEvent(outEvent, "pointerout");
-          if (isMouse) this.dispatchEvent(outEvent, "mouseout");
-          if (!e2.composedPath().includes(outTarget)) {
-            const leaveEvent = this.createPointerEvent(from, "pointerleave", outTarget);
-            leaveEvent.eventPhase = leaveEvent.AT_TARGET;
-            while (leaveEvent.target && !e2.composedPath().includes(leaveEvent.target)) {
-              leaveEvent.currentTarget = leaveEvent.target;
-              this.notifyTarget(leaveEvent);
-              if (isMouse) this.notifyTarget(leaveEvent, "mouseleave");
-              leaveEvent.target = leaveEvent.target.parent;
-            }
-            this.freeEvent(leaveEvent);
-          }
-          this.freeEvent(outEvent);
-        }
-        if (outTarget !== e2.target) {
-          const overType = from.type === "mousemove" ? "mouseover" : "pointerover";
-          const overEvent = this.clonePointerEvent(e2, overType);
-          this.dispatchEvent(overEvent, "pointerover");
-          if (isMouse) this.dispatchEvent(overEvent, "mouseover");
-          let overTargetAncestor = outTarget?.parent;
-          while (overTargetAncestor && overTargetAncestor !== this.rootTarget.parent) {
-            if (overTargetAncestor === e2.target) break;
-            overTargetAncestor = overTargetAncestor.parent;
-          }
-          const didPointerEnter = !overTargetAncestor || overTargetAncestor === this.rootTarget.parent;
-          if (didPointerEnter) {
-            const enterEvent = this.clonePointerEvent(e2, "pointerenter");
-            enterEvent.eventPhase = enterEvent.AT_TARGET;
-            while (enterEvent.target && enterEvent.target !== outTarget && enterEvent.target !== this.rootTarget.parent) {
-              enterEvent.currentTarget = enterEvent.target;
-              this.notifyTarget(enterEvent);
-              if (isMouse) this.notifyTarget(enterEvent, "mouseenter");
-              enterEvent.target = enterEvent.target.parent;
-            }
-            this.freeEvent(enterEvent);
-          }
-          this.freeEvent(overEvent);
-        }
-        const allMethods = [];
-        const allowGlobalPointerEvents = this.enableGlobalMoveEvents ?? true;
-        this.moveOnAll ? allMethods.push("pointermove") : this.dispatchEvent(e2, "pointermove");
-        allowGlobalPointerEvents && allMethods.push("globalpointermove");
-        if (e2.pointerType === "touch") {
-          this.moveOnAll ? allMethods.splice(1, 0, "touchmove") : this.dispatchEvent(e2, "touchmove");
-          allowGlobalPointerEvents && allMethods.push("globaltouchmove");
-        }
-        if (isMouse) {
-          this.moveOnAll ? allMethods.splice(1, 0, "mousemove") : this.dispatchEvent(e2, "mousemove");
-          allowGlobalPointerEvents && allMethods.push("globalmousemove");
-          this.cursor = e2.target?.cursor;
-        }
-        if (allMethods.length > 0) {
-          this.all(e2, allMethods);
-        }
-        this._allInteractiveElements.length = 0;
-        this._hitElements.length = 0;
-        trackingData.overTargets = e2.composedPath();
-        this.freeEvent(e2);
-      }
-      /**
-       * Maps the upstream `pointerover` to downstream `pointerover` and `pointerenter` events, in that order.
-       *
-       * The tracking data for the specific pointer gets a new `overTarget`.
-       * @param from - The upstream `pointerover` event.
-       */
-      mapPointerOver(from) {
-        if (!(from instanceof FederatedPointerEvent)) {
-          warn("EventBoundary cannot map a non-pointer event as a pointer event");
-          return;
-        }
-        const trackingData = this.trackingData(from.pointerId);
-        const e2 = this.createPointerEvent(from);
-        const isMouse = e2.pointerType === "mouse" || e2.pointerType === "pen";
-        this.dispatchEvent(e2, "pointerover");
-        if (isMouse) this.dispatchEvent(e2, "mouseover");
-        if (e2.pointerType === "mouse") this.cursor = e2.target?.cursor;
-        const enterEvent = this.clonePointerEvent(e2, "pointerenter");
-        enterEvent.eventPhase = enterEvent.AT_TARGET;
-        while (enterEvent.target && enterEvent.target !== this.rootTarget.parent) {
-          enterEvent.currentTarget = enterEvent.target;
-          this.notifyTarget(enterEvent);
-          if (isMouse) this.notifyTarget(enterEvent, "mouseenter");
-          enterEvent.target = enterEvent.target.parent;
-        }
-        trackingData.overTargets = e2.composedPath();
-        this.freeEvent(e2);
-        this.freeEvent(enterEvent);
-      }
-      /**
-       * Maps the upstream `pointerout` to downstream `pointerout`, `pointerleave` events, in that order.
-       *
-       * The tracking data for the specific pointer is cleared of a `overTarget`.
-       * @param from - The upstream `pointerout` event.
-       */
-      mapPointerOut(from) {
-        if (!(from instanceof FederatedPointerEvent)) {
-          warn("EventBoundary cannot map a non-pointer event as a pointer event");
-          return;
-        }
-        const trackingData = this.trackingData(from.pointerId);
-        if (trackingData.overTargets) {
-          const isMouse = from.pointerType === "mouse" || from.pointerType === "pen";
-          const outTarget = this.findMountedTarget(trackingData.overTargets);
-          const outEvent = this.createPointerEvent(from, "pointerout", outTarget);
-          this.dispatchEvent(outEvent);
-          if (isMouse) this.dispatchEvent(outEvent, "mouseout");
-          const leaveEvent = this.createPointerEvent(from, "pointerleave", outTarget);
-          leaveEvent.eventPhase = leaveEvent.AT_TARGET;
-          while (leaveEvent.target && leaveEvent.target !== this.rootTarget.parent) {
-            leaveEvent.currentTarget = leaveEvent.target;
-            this.notifyTarget(leaveEvent);
-            if (isMouse) this.notifyTarget(leaveEvent, "mouseleave");
-            leaveEvent.target = leaveEvent.target.parent;
-          }
-          trackingData.overTargets = null;
-          this.freeEvent(outEvent);
-          this.freeEvent(leaveEvent);
-        }
-        this.cursor = null;
-      }
-      /**
-       * Maps the upstream `pointerup` event to downstream `pointerup`, `pointerupoutside`,
-       * and `click`/`rightclick`/`pointertap` events, in that order.
-       *
-       * The `pointerupoutside` event bubbles from the original `pointerdown` target to the most specific
-       * ancestor of the `pointerdown` and `pointerup` targets, which is also the `click` event's target. `touchend`,
-       * `rightup`, `mouseup`, `touchendoutside`, `rightupoutside`, `mouseupoutside`, and `tap` are fired as well for
-       * specific pointer types.
-       * @param from - The upstream `pointerup` event.
-       */
-      mapPointerUp(from) {
-        if (!(from instanceof FederatedPointerEvent)) {
-          warn("EventBoundary cannot map a non-pointer event as a pointer event");
-          return;
-        }
-        const now = performance.now();
-        const e2 = this.createPointerEvent(from);
-        this.dispatchEvent(e2, "pointerup");
-        if (e2.pointerType === "touch") {
-          this.dispatchEvent(e2, "touchend");
-        } else if (e2.pointerType === "mouse" || e2.pointerType === "pen") {
-          const isRightButton = e2.button === 2;
-          this.dispatchEvent(e2, isRightButton ? "rightup" : "mouseup");
-        }
-        const trackingData = this.trackingData(from.pointerId);
-        const pressTarget = this.findMountedTarget(trackingData.pressTargetsByButton[from.button]);
-        let clickTarget = pressTarget;
-        if (pressTarget && !e2.composedPath().includes(pressTarget)) {
-          let currentTarget = pressTarget;
-          while (currentTarget && !e2.composedPath().includes(currentTarget)) {
-            e2.currentTarget = currentTarget;
-            this.notifyTarget(e2, "pointerupoutside");
-            if (e2.pointerType === "touch") {
-              this.notifyTarget(e2, "touchendoutside");
-            } else if (e2.pointerType === "mouse" || e2.pointerType === "pen") {
-              const isRightButton = e2.button === 2;
-              this.notifyTarget(e2, isRightButton ? "rightupoutside" : "mouseupoutside");
-            }
-            currentTarget = currentTarget.parent;
-          }
-          delete trackingData.pressTargetsByButton[from.button];
-          clickTarget = currentTarget;
-        }
-        if (clickTarget) {
-          const clickEvent = this.clonePointerEvent(e2, "click");
-          clickEvent.target = clickTarget;
-          clickEvent.path = null;
-          if (!trackingData.clicksByButton[from.button]) {
-            trackingData.clicksByButton[from.button] = {
-              clickCount: 0,
-              target: clickEvent.target,
-              timeStamp: now
-            };
-          }
-          const clickHistory = trackingData.clicksByButton[from.button];
-          if (clickHistory.target === clickEvent.target && now - clickHistory.timeStamp < 200) {
-            ++clickHistory.clickCount;
-          } else {
-            clickHistory.clickCount = 1;
-          }
-          clickHistory.target = clickEvent.target;
-          clickHistory.timeStamp = now;
-          clickEvent.detail = clickHistory.clickCount;
-          if (clickEvent.pointerType === "mouse") {
-            const isRightButton = clickEvent.button === 2;
-            this.dispatchEvent(clickEvent, isRightButton ? "rightclick" : "click");
-          } else if (clickEvent.pointerType === "touch") {
-            this.dispatchEvent(clickEvent, "tap");
-          }
-          this.dispatchEvent(clickEvent, "pointertap");
-          this.freeEvent(clickEvent);
-        }
-        this.freeEvent(e2);
-      }
-      /**
-       * Maps the upstream `pointerupoutside` event to a downstream `pointerupoutside` event, bubbling from the original
-       * `pointerdown` target to `rootTarget`.
-       *
-       * (The most specific ancestor of the `pointerdown` event and the `pointerup` event must the
-       * `{@link EventBoundary}'s root because the `pointerup` event occurred outside of the boundary.)
-       *
-       * `touchendoutside`, `mouseupoutside`, and `rightupoutside` events are fired as well for specific pointer
-       * types. The tracking data for the specific pointer is cleared of a `pressTarget`.
-       * @param from - The upstream `pointerupoutside` event.
-       */
-      mapPointerUpOutside(from) {
-        if (!(from instanceof FederatedPointerEvent)) {
-          warn("EventBoundary cannot map a non-pointer event as a pointer event");
-          return;
-        }
-        const trackingData = this.trackingData(from.pointerId);
-        const pressTarget = this.findMountedTarget(trackingData.pressTargetsByButton[from.button]);
-        const e2 = this.createPointerEvent(from);
-        if (pressTarget) {
-          let currentTarget = pressTarget;
-          while (currentTarget) {
-            e2.currentTarget = currentTarget;
-            this.notifyTarget(e2, "pointerupoutside");
-            if (e2.pointerType === "touch") {
-              this.notifyTarget(e2, "touchendoutside");
-            } else if (e2.pointerType === "mouse" || e2.pointerType === "pen") {
-              this.notifyTarget(e2, e2.button === 2 ? "rightupoutside" : "mouseupoutside");
-            }
-            currentTarget = currentTarget.parent;
-          }
-          delete trackingData.pressTargetsByButton[from.button];
-        }
-        this.freeEvent(e2);
-      }
-      /**
-       * Maps the upstream `wheel` event to a downstream `wheel` event.
-       * @param from - The upstream `wheel` event.
-       */
-      mapWheel(from) {
-        if (!(from instanceof FederatedWheelEvent)) {
-          warn("EventBoundary cannot map a non-wheel event as a wheel event");
-          return;
-        }
-        const wheelEvent = this.createWheelEvent(from);
-        this.dispatchEvent(wheelEvent);
-        this.freeEvent(wheelEvent);
-      }
-      /**
-       * Maps the upstream `contextmenu` event to a downstream `contextmenu` event.
-       * @param from - The upstream `contextmenu` event.
-       */
-      mapContextMenu(from) {
-        if (!(from instanceof FederatedPointerEvent)) {
-          warn("EventBoundary cannot map a non-pointer event as a pointer event");
-          return;
-        }
-        const e2 = this.createPointerEvent(from);
-        this.dispatchEvent(e2, "contextmenu");
-        this.freeEvent(e2);
-      }
-      /**
-       * Finds the most specific event-target in the given propagation path that is still mounted in the scene graph.
-       *
-       * This is used to find the correct `pointerup` and `pointerout` target in the case that the original `pointerdown`
-       * or `pointerover` target was unmounted from the scene graph.
-       * @param propagationPath - The propagation path was valid in the past.
-       * @returns - The most specific event-target still mounted at the same location in the scene graph.
-       */
-      findMountedTarget(propagationPath) {
-        if (!propagationPath) {
-          return null;
-        }
-        let currentTarget = propagationPath[0];
-        for (let i = 1; i < propagationPath.length; i++) {
-          if (propagationPath[i].parent === currentTarget) {
-            currentTarget = propagationPath[i];
-          } else {
-            break;
-          }
-        }
-        return currentTarget;
-      }
-      /**
-       * Creates an event whose `originalEvent` is `from`, with an optional `type` and `target` override.
-       *
-       * The event is allocated using {@link EventBoundary#allocateEvent this.allocateEvent}.
-       * @param from - The `originalEvent` for the returned event.
-       * @param [type=from.type] - The type of the returned event.
-       * @param target - The target of the returned event.
-       */
-      createPointerEvent(from, type, target) {
-        const event = this.allocateEvent(FederatedPointerEvent);
-        this.copyPointerData(from, event);
-        this.copyMouseData(from, event);
-        this.copyData(from, event);
-        event.nativeEvent = from.nativeEvent;
-        event.originalEvent = from;
-        event.target = target ?? this.hitTest(event.global.x, event.global.y) ?? this._hitElements[0];
-        if (typeof type === "string") {
-          event.type = type;
-        }
-        return event;
-      }
-      /**
-       * Creates a wheel event whose `originalEvent` is `from`.
-       *
-       * The event is allocated using {@link EventBoundary#allocateEvent this.allocateEvent}.
-       * @param from - The upstream wheel event.
-       */
-      createWheelEvent(from) {
-        const event = this.allocateEvent(FederatedWheelEvent);
-        this.copyWheelData(from, event);
-        this.copyMouseData(from, event);
-        this.copyData(from, event);
-        event.nativeEvent = from.nativeEvent;
-        event.originalEvent = from;
-        event.target = this.hitTest(event.global.x, event.global.y);
-        return event;
-      }
-      /**
-       * Clones the event `from`, with an optional `type` override.
-       *
-       * The event is allocated using {@link EventBoundary#allocateEvent this.allocateEvent}.
-       * @param from - The event to clone.
-       * @param [type=from.type] - The type of the returned event.
-       */
-      clonePointerEvent(from, type) {
-        const event = this.allocateEvent(FederatedPointerEvent);
-        event.nativeEvent = from.nativeEvent;
-        event.originalEvent = from.originalEvent;
-        this.copyPointerData(from, event);
-        this.copyMouseData(from, event);
-        this.copyData(from, event);
-        event.target = from.target;
-        event.path = from.composedPath().slice();
-        event.type = type ?? event.type;
-        return event;
-      }
-      /**
-       * Copies wheel {@link FederatedWheelEvent} data from `from` into `to`.
-       *
-       * The following properties are copied:
-       * + deltaMode
-       * + deltaX
-       * + deltaY
-       * + deltaZ
-       * @param from - The event to copy data from.
-       * @param to - The event to copy data into.
-       */
-      copyWheelData(from, to) {
-        to.deltaMode = from.deltaMode;
-        to.deltaX = from.deltaX;
-        to.deltaY = from.deltaY;
-        to.deltaZ = from.deltaZ;
-      }
-      /**
-       * Copies pointer {@link FederatedPointerEvent} data from `from` into `to`.
-       *
-       * The following properties are copied:
-       * + pointerId
-       * + width
-       * + height
-       * + isPrimary
-       * + pointerType
-       * + pressure
-       * + tangentialPressure
-       * + tiltX
-       * + tiltY
-       * @param from - The event to copy data from.
-       * @param to - The event to copy data into.
-       */
-      copyPointerData(from, to) {
-        if (!(from instanceof FederatedPointerEvent && to instanceof FederatedPointerEvent)) return;
-        to.pointerId = from.pointerId;
-        to.width = from.width;
-        to.height = from.height;
-        to.isPrimary = from.isPrimary;
-        to.pointerType = from.pointerType;
-        to.pressure = from.pressure;
-        to.tangentialPressure = from.tangentialPressure;
-        to.tiltX = from.tiltX;
-        to.tiltY = from.tiltY;
-        to.twist = from.twist;
-        to.persistentDeviceId = from.persistentDeviceId;
-      }
-      /**
-       * Copies mouse {@link FederatedMouseEvent} data from `from` to `to`.
-       *
-       * The following properties are copied:
-       * + altKey
-       * + button
-       * + buttons
-       * + clientX
-       * + clientY
-       * + metaKey
-       * + movementX
-       * + movementY
-       * + pageX
-       * + pageY
-       * + x
-       * + y
-       * + screen
-       * + shiftKey
-       * + global
-       * @param from - The event to copy data from.
-       * @param to - The event to copy data into.
-       */
-      copyMouseData(from, to) {
-        if (!(from instanceof FederatedMouseEvent && to instanceof FederatedMouseEvent)) return;
-        to.altKey = from.altKey;
-        to.button = from.button;
-        to.buttons = from.buttons;
-        to.client.copyFrom(from.client);
-        to.ctrlKey = from.ctrlKey;
-        to.metaKey = from.metaKey;
-        to.movement.copyFrom(from.movement);
-        to.screen.copyFrom(from.screen);
-        to.shiftKey = from.shiftKey;
-        to.global.copyFrom(from.global);
-      }
-      /**
-       * Copies base {@link FederatedEvent} data from `from` into `to`.
-       *
-       * The following properties are copied:
-       * + isTrusted
-       * + srcElement
-       * + timeStamp
-       * + type
-       * @param from - The event to copy data from.
-       * @param to - The event to copy data into.
-       */
-      copyData(from, to) {
-        to.isTrusted = from.isTrusted;
-        to.srcElement = from.srcElement;
-        to.timeStamp = performance.now();
-        to.type = from.type;
-        to.detail = from.detail;
-        to.view = from.view;
-        to.which = from.which;
-        to.layer.copyFrom(from.layer);
-        to.page.copyFrom(from.page);
-      }
-      /**
-       * @param id - The pointer ID.
-       * @returns The tracking data stored for the given pointer. If no data exists, a blank
-       *  state will be created.
-       */
-      trackingData(id) {
-        if (!this.mappingState.trackingData[id]) {
-          this.mappingState.trackingData[id] = {
-            pressTargetsByButton: {},
-            clicksByButton: {},
-            overTarget: null
-          };
-        }
-        return this.mappingState.trackingData[id];
-      }
-      /**
-       * Allocate a specific type of event from {@link EventBoundary#eventPool this.eventPool}.
-       *
-       * This allocation is constructor-agnostic, as long as it only takes one argument - this event
-       * boundary.
-       * @param constructor - The event's constructor.
-       * @returns An event of the given type.
-       */
-      allocateEvent(constructor) {
-        if (!this.eventPool.has(constructor)) {
-          this.eventPool.set(constructor, []);
-        }
-        const event = this.eventPool.get(constructor).pop() || new constructor(this);
-        event.eventPhase = event.NONE;
-        event.currentTarget = null;
-        event.defaultPrevented = false;
-        event.path = null;
-        event.target = null;
-        return event;
-      }
-      /**
-       * Frees the event and puts it back into the event pool.
-       *
-       * It is illegal to reuse the event until it is allocated again, using `this.allocateEvent`.
-       *
-       * It is also advised that events not allocated from {@link EventBoundary#allocateEvent this.allocateEvent}
-       * not be freed. This is because of the possibility that the same event is freed twice, which can cause
-       * it to be allocated twice & result in overwriting.
-       * @param event - The event to be freed.
-       * @throws Error if the event is managed by another event boundary.
-       */
-      freeEvent(event) {
-        if (event.manager !== this) throw new Error("It is illegal to free an event not managed by this EventBoundary!");
-        const constructor = event.constructor;
-        if (!this.eventPool.has(constructor)) {
-          this.eventPool.set(constructor, []);
-        }
-        this.eventPool.get(constructor).push(event);
-      }
-      /**
-       * Similar to {@link EventEmitter.emit}, except it stops if the `propagationImmediatelyStopped` flag
-       * is set on the event.
-       * @param e - The event to call each listener with.
-       * @param type - The event key.
-       */
-      _notifyListeners(e2, type) {
-        const listeners = e2.currentTarget._events[type];
-        if (!listeners) return;
-        if ("fn" in listeners) {
-          if (listeners.once) e2.currentTarget.removeListener(type, listeners.fn, void 0, true);
-          listeners.fn.call(listeners.context, e2);
-        } else {
-          for (let i = 0, j2 = listeners.length; i < j2 && !e2.propagationImmediatelyStopped; i++) {
-            if (listeners[i].once) e2.currentTarget.removeListener(type, listeners[i].fn, void 0, true);
-            listeners[i].fn.call(listeners[i].context, e2);
-          }
-        }
-      }
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/events/EventSystem.mjs
-var MOUSE_POINTER_ID, TOUCH_TO_POINTER, _EventSystem, EventSystem;
-var init_EventSystem = __esm({
-  "node_modules/pixi.js/lib/events/EventSystem.mjs"() {
-    init_Extensions();
-    init_EventBoundary();
-    init_EventTicker();
-    init_FederatedPointerEvent();
-    init_FederatedWheelEvent();
-    MOUSE_POINTER_ID = 1;
-    TOUCH_TO_POINTER = {
-      touchstart: "pointerdown",
-      touchend: "pointerup",
-      touchendoutside: "pointerupoutside",
-      touchmove: "pointermove",
-      touchcancel: "pointercancel"
-    };
-    _EventSystem = class _EventSystem2 {
-      /**
-       * @param {Renderer} renderer
-       */
-      constructor(renderer) {
-        this.supportsTouchEvents = "ontouchstart" in globalThis;
-        this.supportsPointerEvents = !!globalThis.PointerEvent;
-        this.domElement = null;
-        this.resolution = 1;
-        this.renderer = renderer;
-        this.rootBoundary = new EventBoundary(null);
-        EventsTicker.init(this);
-        this.autoPreventDefault = true;
-        this._eventsAdded = false;
-        this._rootPointerEvent = new FederatedPointerEvent(null);
-        this._rootWheelEvent = new FederatedWheelEvent(null);
-        this._rootContextMenuEvent = new FederatedPointerEvent(null);
-        this.cursorStyles = {
-          default: "inherit",
-          pointer: "pointer"
-        };
-        this.features = new Proxy({ ..._EventSystem2.defaultEventFeatures }, {
-          set: (target, key, value) => {
-            if (key === "globalMove") {
-              this.rootBoundary.enableGlobalMoveEvents = value;
-            }
-            target[key] = value;
-            return true;
-          }
-        });
-        this._onPointerDown = this._onPointerDown.bind(this);
-        this._onPointerMove = this._onPointerMove.bind(this);
-        this._onPointerUp = this._onPointerUp.bind(this);
-        this._onPointerOverOut = this._onPointerOverOut.bind(this);
-        this._onContextMenu = this._onContextMenu.bind(this);
-        this.onWheel = this.onWheel.bind(this);
-      }
-      /**
-       * The default interaction mode for all display objects.
-       * @see Container.eventMode
-       * @type {EventMode}
-       * @readonly
-       * @since 7.2.0
-       */
-      static get defaultEventMode() {
-        return this._defaultEventMode;
-      }
-      /**
-       * Runner init called, view is available at this point.
-       * @ignore
-       */
-      init(options) {
-        const { canvas, resolution } = this.renderer;
-        this.setTargetElement(canvas);
-        this.resolution = resolution;
-        _EventSystem2._defaultEventMode = options.eventMode ?? "passive";
-        Object.assign(this.features, options.eventFeatures ?? {});
-        this.rootBoundary.enableGlobalMoveEvents = this.features.globalMove;
-      }
-      /**
-       * Handle changing resolution.
-       * @ignore
-       */
-      resolutionChange(resolution) {
-        this.resolution = resolution;
-      }
-      /** Destroys all event listeners and detaches the renderer. */
-      destroy() {
-        EventsTicker.destroy();
-        this.setTargetElement(null);
-        this.renderer = null;
-        this._currentCursor = null;
-      }
-      /**
-       * Sets the current cursor mode, handling any callbacks or CSS style changes.
-       * The cursor can be a CSS cursor string, a custom callback function, or a key from the cursorStyles dictionary.
-       * @param mode - Cursor mode to set. Can be:
-       * - A CSS cursor string (e.g., 'pointer', 'grab')
-       * - A key from the cursorStyles dictionary
-       * - null/undefined to reset to default
-       * @example
-       * ```ts
-       * // Using predefined cursor styles
-       * app.renderer.events.setCursor('pointer');    // Set standard pointer cursor
-       * app.renderer.events.setCursor('grab');       // Set grab cursor
-       * app.renderer.events.setCursor(null);         // Reset to default
-       *
-       * // Using custom cursor styles
-       * app.renderer.events.cursorStyles.custom = 'url("cursor.png"), auto';
-       * app.renderer.events.setCursor('custom');     // Apply custom cursor
-       *
-       * // Using callback-based cursor
-       * app.renderer.events.cursorStyles.dynamic = (mode) => {
-       *     document.body.style.cursor = mode === 'hover' ? 'pointer' : 'default';
-       * };
-       * app.renderer.events.setCursor('dynamic');    // Trigger cursor callback
-       * ```
-       * @remarks
-       * - Has no effect on OffscreenCanvas except for callback-based cursors
-       * - Caches current cursor to avoid unnecessary DOM updates
-       * - Supports CSS cursor values, style objects, and callback functions
-       * @see {@link EventSystem.cursorStyles} For defining custom cursor styles
-       * @see {@link https://developer.mozilla.org/en-US/docs/Web/CSS/cursor} MDN Cursor Reference
-       */
-      setCursor(mode) {
-        mode || (mode = "default");
-        let applyStyles = true;
-        if (globalThis.OffscreenCanvas && this.domElement instanceof OffscreenCanvas) {
-          applyStyles = false;
-        }
-        if (this._currentCursor === mode) {
-          return;
-        }
-        this._currentCursor = mode;
-        const style = this.cursorStyles[mode];
-        if (style) {
-          switch (typeof style) {
-            case "string":
-              if (applyStyles) {
-                this.domElement.style.cursor = style;
-              }
-              break;
-            case "function":
-              style(mode);
-              break;
-            case "object":
-              if (applyStyles) {
-                Object.assign(this.domElement.style, style);
-              }
-              break;
-          }
-        } else if (applyStyles && typeof mode === "string" && !Object.prototype.hasOwnProperty.call(this.cursorStyles, mode)) {
-          this.domElement.style.cursor = mode;
-        }
-      }
-      /**
-       * The global pointer event instance containing the most recent pointer state.
-       * This is useful for accessing pointer information without listening to events.
-       * @example
-       * ```ts
-       * // Access current pointer position at any time
-       * const eventSystem = app.renderer.events;
-       * const pointer = eventSystem.pointer;
-       *
-       * // Get global coordinates
-       * console.log('Position:', pointer.global.x, pointer.global.y);
-       *
-       * // Check button state
-       * console.log('Buttons pressed:', pointer.buttons);
-       *
-       * // Get pointer type and pressure
-       * console.log('Type:', pointer.pointerType);
-       * console.log('Pressure:', pointer.pressure);
-       * ```
-       * @readonly
-       * @since 7.2.0
-       * @see {@link FederatedPointerEvent} For all available pointer properties
-       */
-      get pointer() {
-        return this._rootPointerEvent;
-      }
-      /**
-       * Event handler for pointer down events on {@link EventSystem#domElement this.domElement}.
-       * @param nativeEvent - The native mouse/pointer/touch event.
-       */
-      _onPointerDown(nativeEvent) {
-        if (!this.features.click) return;
-        this.rootBoundary.rootTarget = this.renderer.lastObjectRendered;
-        const events = this._normalizeToPointerData(nativeEvent);
-        if (this.autoPreventDefault && events[0].isNormalized) {
-          const cancelable = nativeEvent.cancelable || !("cancelable" in nativeEvent);
-          if (cancelable) {
-            nativeEvent.preventDefault();
-          }
-        }
-        for (let i = 0, j2 = events.length; i < j2; i++) {
-          const nativeEvent2 = events[i];
-          const federatedEvent = this._bootstrapEvent(this._rootPointerEvent, nativeEvent2);
-          this.rootBoundary.mapEvent(federatedEvent);
-        }
-        this.setCursor(this.rootBoundary.cursor);
-      }
-      /**
-       * Event handler for pointer move events on on {@link EventSystem#domElement this.domElement}.
-       * @param nativeEvent - The native mouse/pointer/touch events.
-       */
-      _onPointerMove(nativeEvent) {
-        if (!this.features.move) return;
-        this.rootBoundary.rootTarget = this.renderer.lastObjectRendered;
-        EventsTicker.pointerMoved();
-        const normalizedEvents = this._normalizeToPointerData(nativeEvent);
-        for (let i = 0, j2 = normalizedEvents.length; i < j2; i++) {
-          const event = this._bootstrapEvent(this._rootPointerEvent, normalizedEvents[i]);
-          this.rootBoundary.mapEvent(event);
-        }
-        this.setCursor(this.rootBoundary.cursor);
-      }
-      /**
-       * Event handler for pointer up events on {@link EventSystem#domElement this.domElement}.
-       * @param nativeEvent - The native mouse/pointer/touch event.
-       */
-      _onPointerUp(nativeEvent) {
-        if (!this.features.click) return;
-        this.rootBoundary.rootTarget = this.renderer.lastObjectRendered;
-        let target = nativeEvent.target;
-        if (nativeEvent.composedPath && nativeEvent.composedPath().length > 0) {
-          target = nativeEvent.composedPath()[0];
-        }
-        const outside = target !== this.domElement ? "outside" : "";
-        const normalizedEvents = this._normalizeToPointerData(nativeEvent);
-        for (let i = 0, j2 = normalizedEvents.length; i < j2; i++) {
-          const event = this._bootstrapEvent(this._rootPointerEvent, normalizedEvents[i]);
-          event.type += outside;
-          this.rootBoundary.mapEvent(event);
-        }
-        this.setCursor(this.rootBoundary.cursor);
-      }
-      /**
-       * Event handler for pointer over & out events on {@link EventSystem#domElement this.domElement}.
-       * @param nativeEvent - The native mouse/pointer/touch event.
-       */
-      _onPointerOverOut(nativeEvent) {
-        if (!this.features.click) return;
-        this.rootBoundary.rootTarget = this.renderer.lastObjectRendered;
-        const normalizedEvents = this._normalizeToPointerData(nativeEvent);
-        for (let i = 0, j2 = normalizedEvents.length; i < j2; i++) {
-          const event = this._bootstrapEvent(this._rootPointerEvent, normalizedEvents[i]);
-          this.rootBoundary.mapEvent(event);
-        }
-        this.setCursor(this.rootBoundary.cursor);
-      }
-      /**
-       * Event handler for `contextmenu` events on {@link EventSystem#domElement this.domElement}.
-       *
-       * {@link EventSystem#autoPreventDefault autoPreventDefault} does not apply, so the browser menu
-       * opens unless a listener calls `preventDefault()`.
-       * @param nativeEvent - The native mouse/pointer event.
-       */
-      _onContextMenu(nativeEvent) {
-        if (!this.features.click) return;
-        this.rootBoundary.rootTarget = this.renderer.lastObjectRendered;
-        const normalizedEvents = this._normalizeToPointerData(nativeEvent);
-        for (let i = 0, j2 = normalizedEvents.length; i < j2; i++) {
-          const event = this._bootstrapEvent(this._rootContextMenuEvent, normalizedEvents[i]);
-          this.rootBoundary.mapEvent(event);
-        }
-        this.setCursor(this.rootBoundary.cursor);
-      }
-      /**
-       * Passive handler for `wheel` events on {@link EventSystem.domElement this.domElement}.
-       * @param nativeEvent - The native wheel event.
-       */
-      onWheel(nativeEvent) {
-        if (!this.features.wheel) return;
-        const wheelEvent = this.normalizeWheelEvent(nativeEvent);
-        this.rootBoundary.rootTarget = this.renderer.lastObjectRendered;
-        this.rootBoundary.mapEvent(wheelEvent);
-      }
-      /**
-       * Sets the {@link EventSystem#domElement domElement} and binds event listeners.
-       * This method manages the DOM event bindings for the event system, allowing you to
-       * change or remove the target element that receives input events.
-       * > [!IMPORTANT] This will default to the canvas element of the renderer, so you
-       * > should not need to call this unless you are using a custom element.
-       * @param element - The new DOM element to bind events to, or null to remove all event bindings
-       * @example
-       * ```ts
-       * // Set a new canvas element as the target
-       * const canvas = document.createElement('canvas');
-       * app.renderer.events.setTargetElement(canvas);
-       *
-       * // Remove all event bindings
-       * app.renderer.events.setTargetElement(null);
-       *
-       * // Switch to a different canvas
-       * const newCanvas = document.querySelector('#game-canvas');
-       * app.renderer.events.setTargetElement(newCanvas);
-       * ```
-       * @remarks
-       * - Automatically removes event listeners from previous element
-       * - Required for the event system to function
-       * - Safe to call multiple times
-       * @see {@link EventSystem#domElement} The current DOM element
-       * @see {@link EventsTicker} For the ticker system that tracks pointer movement
-       */
-      setTargetElement(element) {
-        this._removeEvents();
-        this.domElement = element;
-        EventsTicker.domElement = element;
-        this._addEvents();
-      }
-      /** Register event listeners on {@link Renderer#domElement this.domElement}. */
-      _addEvents() {
-        if (this._eventsAdded || !this.domElement) {
-          return;
-        }
-        EventsTicker.addTickerListener();
-        const style = this.domElement.style;
-        if (style) {
-          if (globalThis.navigator.msPointerEnabled) {
-            style.msContentZooming = "none";
-            style.msTouchAction = "none";
-          } else if (this.supportsPointerEvents) {
-            style.touchAction = "none";
-          }
-        }
-        if (this.supportsPointerEvents) {
-          globalThis.document.addEventListener("pointermove", this._onPointerMove, true);
-          this.domElement.addEventListener("pointerdown", this._onPointerDown, true);
-          this.domElement.addEventListener("pointerleave", this._onPointerOverOut, true);
-          this.domElement.addEventListener("pointerover", this._onPointerOverOut, true);
-          globalThis.addEventListener("pointerup", this._onPointerUp, true);
-        } else {
-          globalThis.document.addEventListener("mousemove", this._onPointerMove, true);
-          this.domElement.addEventListener("mousedown", this._onPointerDown, true);
-          this.domElement.addEventListener("mouseout", this._onPointerOverOut, true);
-          this.domElement.addEventListener("mouseover", this._onPointerOverOut, true);
-          globalThis.addEventListener("mouseup", this._onPointerUp, true);
-          if (this.supportsTouchEvents) {
-            this.domElement.addEventListener("touchstart", this._onPointerDown, true);
-            this.domElement.addEventListener("touchend", this._onPointerUp, true);
-            this.domElement.addEventListener("touchmove", this._onPointerMove, true);
-          }
-        }
-        this.domElement.addEventListener("wheel", this.onWheel, {
-          passive: true,
-          capture: true
-        });
-        this.domElement.addEventListener("contextmenu", this._onContextMenu, true);
-        this._eventsAdded = true;
-      }
-      /** Unregister event listeners on {@link EventSystem#domElement this.domElement}. */
-      _removeEvents() {
-        if (!this._eventsAdded || !this.domElement) {
-          return;
-        }
-        EventsTicker.removeTickerListener();
-        const style = this.domElement.style;
-        if (style) {
-          if (globalThis.navigator.msPointerEnabled) {
-            style.msContentZooming = "";
-            style.msTouchAction = "";
-          } else if (this.supportsPointerEvents) {
-            style.touchAction = "";
-          }
-        }
-        if (this.supportsPointerEvents) {
-          globalThis.document.removeEventListener("pointermove", this._onPointerMove, true);
-          this.domElement.removeEventListener("pointerdown", this._onPointerDown, true);
-          this.domElement.removeEventListener("pointerleave", this._onPointerOverOut, true);
-          this.domElement.removeEventListener("pointerover", this._onPointerOverOut, true);
-          globalThis.removeEventListener("pointerup", this._onPointerUp, true);
-        } else {
-          globalThis.document.removeEventListener("mousemove", this._onPointerMove, true);
-          this.domElement.removeEventListener("mousedown", this._onPointerDown, true);
-          this.domElement.removeEventListener("mouseout", this._onPointerOverOut, true);
-          this.domElement.removeEventListener("mouseover", this._onPointerOverOut, true);
-          globalThis.removeEventListener("mouseup", this._onPointerUp, true);
-          if (this.supportsTouchEvents) {
-            this.domElement.removeEventListener("touchstart", this._onPointerDown, true);
-            this.domElement.removeEventListener("touchend", this._onPointerUp, true);
-            this.domElement.removeEventListener("touchmove", this._onPointerMove, true);
-          }
-        }
-        this.domElement.removeEventListener("wheel", this.onWheel, true);
-        this.domElement.removeEventListener("contextmenu", this._onContextMenu, true);
-        this.domElement = null;
-        this._eventsAdded = false;
-      }
-      /**
-       * Maps coordinates from DOM/screen space into PixiJS normalized coordinates.
-       * This takes into account the current scale, position, and resolution of the DOM element.
-       * @param point - The point to store the mapped coordinates in
-       * @param x - The x coordinate in DOM/client space
-       * @param y - The y coordinate in DOM/client space
-       * @example
-       * ```ts
-       * // Map mouse coordinates to PixiJS space
-       * const point = new Point();
-       * app.renderer.events.mapPositionToPoint(
-       *     point,
-       *     event.clientX,
-       *     event.clientY
-       * );
-       * console.log('Mapped position:', point.x, point.y);
-       *
-       * // Using with pointer events
-       * sprite.on('pointermove', (event) => {
-       *     // event.global already contains mapped coordinates
-       *     console.log('Global:', event.global.x, event.global.y);
-       *
-       *     // Map to local coordinates
-       *     const local = event.getLocalPosition(sprite);
-       *     console.log('Local:', local.x, local.y);
-       * });
-       * ```
-       * @remarks
-       * - Accounts for element scaling and positioning
-       * - Adjusts for device pixel ratio/resolution
-       */
-      mapPositionToPoint(point, x2, y2) {
-        const rect = this.domElement.isConnected ? this.domElement.getBoundingClientRect() : {
-          x: 0,
-          y: 0,
-          width: this.domElement.width,
-          height: this.domElement.height,
-          left: 0,
-          top: 0
-        };
-        const resolutionMultiplier = 1 / this.resolution;
-        point.x = (x2 - rect.left) * (this.domElement.width / rect.width) * resolutionMultiplier;
-        point.y = (y2 - rect.top) * (this.domElement.height / rect.height) * resolutionMultiplier;
-      }
-      /**
-       * Ensures that the original event object contains all data that a regular pointer event would have
-       * @param event - The original event data from a touch or mouse event
-       * @returns An array containing a single normalized pointer event, in the case of a pointer
-       *  or mouse event, or a multiple normalized pointer events if there are multiple changed touches
-       */
-      _normalizeToPointerData(event) {
-        const normalizedEvents = [];
-        if (this.supportsTouchEvents && event instanceof TouchEvent) {
-          for (let i = 0, li = event.changedTouches.length; i < li; i++) {
-            const touch = event.changedTouches[i];
-            if (typeof touch.button === "undefined") touch.button = 0;
-            if (typeof touch.buttons === "undefined") touch.buttons = 1;
-            if (typeof touch.isPrimary === "undefined") {
-              touch.isPrimary = event.touches.length === 1 && event.type === "touchstart";
-            }
-            if (typeof touch.width === "undefined") touch.width = touch.radiusX || 1;
-            if (typeof touch.height === "undefined") touch.height = touch.radiusY || 1;
-            if (typeof touch.tiltX === "undefined") touch.tiltX = 0;
-            if (typeof touch.tiltY === "undefined") touch.tiltY = 0;
-            if (typeof touch.pointerType === "undefined") touch.pointerType = "touch";
-            if (typeof touch.pointerId === "undefined") touch.pointerId = touch.identifier || 0;
-            if (typeof touch.pressure === "undefined") touch.pressure = touch.force || 0.5;
-            if (typeof touch.twist === "undefined") touch.twist = 0;
-            if (typeof touch.tangentialPressure === "undefined") touch.tangentialPressure = 0;
-            if (typeof touch.layerX === "undefined") touch.layerX = touch.offsetX = touch.clientX;
-            if (typeof touch.layerY === "undefined") touch.layerY = touch.offsetY = touch.clientY;
-            touch.isNormalized = true;
-            touch.type = event.type;
-            touch.altKey ?? (touch.altKey = event.altKey);
-            touch.ctrlKey ?? (touch.ctrlKey = event.ctrlKey);
-            touch.metaKey ?? (touch.metaKey = event.metaKey);
-            touch.shiftKey ?? (touch.shiftKey = event.shiftKey);
-            normalizedEvents.push(touch);
-          }
-        } else if (!globalThis.MouseEvent || event instanceof MouseEvent && (!this.supportsPointerEvents || !(event instanceof globalThis.PointerEvent))) {
-          const tempEvent = event;
-          if (typeof tempEvent.isPrimary === "undefined") tempEvent.isPrimary = true;
-          if (typeof tempEvent.width === "undefined") tempEvent.width = 1;
-          if (typeof tempEvent.height === "undefined") tempEvent.height = 1;
-          if (typeof tempEvent.tiltX === "undefined") tempEvent.tiltX = 0;
-          if (typeof tempEvent.tiltY === "undefined") tempEvent.tiltY = 0;
-          if (typeof tempEvent.pointerType === "undefined") tempEvent.pointerType = "mouse";
-          if (typeof tempEvent.pointerId === "undefined") tempEvent.pointerId = MOUSE_POINTER_ID;
-          if (typeof tempEvent.pressure === "undefined") tempEvent.pressure = 0.5;
-          if (typeof tempEvent.twist === "undefined") tempEvent.twist = 0;
-          if (typeof tempEvent.tangentialPressure === "undefined") tempEvent.tangentialPressure = 0;
-          tempEvent.isNormalized = true;
-          normalizedEvents.push(tempEvent);
-        } else {
-          normalizedEvents.push(event);
-        }
-        return normalizedEvents;
-      }
-      /**
-       * Normalizes the native {@link https://w3c.github.io/uievents/#interface-wheelevent WheelEvent}.
-       *
-       * The returned {@link FederatedWheelEvent} is a shared instance. It will not persist across
-       * multiple native wheel events.
-       * @param nativeEvent - The native wheel event that occurred on the canvas.
-       * @returns A federated wheel event.
-       */
-      normalizeWheelEvent(nativeEvent) {
-        const event = this._rootWheelEvent;
-        this._transferMouseData(event, nativeEvent);
-        event.deltaX = nativeEvent.deltaX;
-        event.deltaY = nativeEvent.deltaY;
-        event.deltaZ = nativeEvent.deltaZ;
-        event.deltaMode = nativeEvent.deltaMode;
-        this.mapPositionToPoint(event.screen, nativeEvent.clientX, nativeEvent.clientY);
-        event.global.copyFrom(event.screen);
-        event.offset.copyFrom(event.screen);
-        event.nativeEvent = nativeEvent;
-        event.type = nativeEvent.type;
-        return event;
-      }
-      /**
-       * Normalizes the `nativeEvent` into a federateed {@link FederatedPointerEvent}.
-       * @param event
-       * @param nativeEvent
-       */
-      _bootstrapEvent(event, nativeEvent) {
-        event.originalEvent = null;
-        event.nativeEvent = nativeEvent;
-        event.pointerId = nativeEvent.pointerId;
-        event.width = nativeEvent.width;
-        event.height = nativeEvent.height;
-        event.isPrimary = nativeEvent.isPrimary;
-        event.pointerType = nativeEvent.pointerType;
-        event.pressure = nativeEvent.pressure;
-        event.tangentialPressure = nativeEvent.tangentialPressure;
-        event.tiltX = nativeEvent.tiltX;
-        event.tiltY = nativeEvent.tiltY;
-        event.twist = nativeEvent.twist;
-        this._transferMouseData(event, nativeEvent);
-        this.mapPositionToPoint(event.screen, nativeEvent.clientX, nativeEvent.clientY);
-        event.global.copyFrom(event.screen);
-        event.offset.copyFrom(event.screen);
-        event.isTrusted = nativeEvent.isTrusted;
-        if (event.type === "pointerleave") {
-          event.type = "pointerout";
-        }
-        if (event.type.startsWith("mouse")) {
-          event.type = event.type.replace("mouse", "pointer");
-        }
-        if (event.type.startsWith("touch")) {
-          event.type = TOUCH_TO_POINTER[event.type] || event.type;
-        }
-        return event;
-      }
-      /**
-       * Transfers base & mouse event data from the `nativeEvent` to the federated event.
-       * @param event
-       * @param nativeEvent
-       */
-      _transferMouseData(event, nativeEvent) {
-        event.isTrusted = nativeEvent.isTrusted;
-        event.srcElement = nativeEvent.srcElement;
-        event.timeStamp = performance.now();
-        event.type = nativeEvent.type;
-        event.altKey = nativeEvent.altKey;
-        event.button = nativeEvent.button;
-        event.buttons = nativeEvent.buttons;
-        event.client.x = nativeEvent.clientX;
-        event.client.y = nativeEvent.clientY;
-        event.ctrlKey = nativeEvent.ctrlKey;
-        event.metaKey = nativeEvent.metaKey;
-        event.movement.x = nativeEvent.movementX;
-        event.movement.y = nativeEvent.movementY;
-        event.page.x = nativeEvent.pageX;
-        event.page.y = nativeEvent.pageY;
-        event.relatedTarget = null;
-        event.shiftKey = nativeEvent.shiftKey;
-      }
-    };
-    _EventSystem.extension = {
-      name: "events",
-      type: [
-        ExtensionType.WebGLSystem,
-        ExtensionType.CanvasSystem,
-        ExtensionType.WebGPUSystem
-      ],
-      priority: -1
-    };
-    _EventSystem.defaultEventFeatures = {
-      /** Enables pointer events associated with pointer movement. */
-      move: true,
-      /** Enables global pointer move events. */
-      globalMove: true,
-      /** Enables pointer events associated with clicking. */
-      click: true,
-      /** Enables wheel events. */
-      wheel: true
-    };
-    EventSystem = _EventSystem;
-  }
-});
-
-// node_modules/pixi.js/lib/events/FederatedEventTarget.mjs
-var FederatedContainer;
-var init_FederatedEventTarget = __esm({
-  "node_modules/pixi.js/lib/events/FederatedEventTarget.mjs"() {
-    init_EventSystem();
-    init_FederatedEvent();
-    FederatedContainer = {
-      onclick: null,
-      oncontextmenu: null,
-      onmousedown: null,
-      onmouseenter: null,
-      onmouseleave: null,
-      onmousemove: null,
-      onglobalmousemove: null,
-      onmouseout: null,
-      onmouseover: null,
-      onmouseup: null,
-      onmouseupoutside: null,
-      onpointercancel: null,
-      onpointerdown: null,
-      onpointerenter: null,
-      onpointerleave: null,
-      onpointermove: null,
-      onglobalpointermove: null,
-      onpointerout: null,
-      onpointerover: null,
-      onpointertap: null,
-      onpointerup: null,
-      onpointerupoutside: null,
-      onrightclick: null,
-      onrightdown: null,
-      onrightup: null,
-      onrightupoutside: null,
-      ontap: null,
-      ontouchcancel: null,
-      ontouchend: null,
-      ontouchendoutside: null,
-      ontouchmove: null,
-      onglobaltouchmove: null,
-      ontouchstart: null,
-      onwheel: null,
-      get interactive() {
-        return this.eventMode === "dynamic" || this.eventMode === "static";
-      },
-      set interactive(value) {
-        this.eventMode = value ? "static" : "passive";
-      },
-      _internalEventMode: void 0,
-      get eventMode() {
-        return this._internalEventMode ?? EventSystem.defaultEventMode;
-      },
-      set eventMode(value) {
-        this._internalEventMode = value;
-      },
-      isInteractive() {
-        return this.eventMode === "static" || this.eventMode === "dynamic";
-      },
-      interactiveChildren: true,
-      hitArea: null,
-      addEventListener(type, listener, options) {
-        const capture = typeof options === "boolean" && options || typeof options === "object" && options.capture;
-        const signal = typeof options === "object" ? options.signal : void 0;
-        const once = typeof options === "object" ? options.once === true : false;
-        const context2 = typeof listener === "function" ? void 0 : listener;
-        type = capture ? `${type}capture` : type;
-        const listenerFn = typeof listener === "function" ? listener : listener.handleEvent;
-        const emitter = this;
-        if (signal) {
-          signal.addEventListener("abort", () => {
-            emitter.off(type, listenerFn, context2);
-          });
-        }
-        if (once) {
-          emitter.once(type, listenerFn, context2);
-        } else {
-          emitter.on(type, listenerFn, context2);
-        }
-      },
-      removeEventListener(type, listener, options) {
-        const capture = typeof options === "boolean" && options || typeof options === "object" && options.capture;
-        const context2 = typeof listener === "function" ? void 0 : listener;
-        type = capture ? `${type}capture` : type;
-        listener = typeof listener === "function" ? listener : listener.handleEvent;
-        this.off(type, listener, context2);
-      },
-      dispatchEvent(e2) {
-        if (!(e2 instanceof FederatedEvent)) {
-          throw new Error("Container cannot propagate events outside of the Federated Events API");
-        }
-        e2.defaultPrevented = false;
-        e2.path = null;
-        e2.target = this;
-        e2.manager.dispatchEvent(e2);
-        return !e2.defaultPrevented;
-      }
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/events/init.mjs
-var init_init3 = __esm({
-  "node_modules/pixi.js/lib/events/init.mjs"() {
-    init_Extensions();
-    init_Container();
-    init_EventSystem();
-    init_FederatedEventTarget();
-    extensions.add(EventSystem);
-    extensions.mixin(Container, FederatedContainer);
-  }
-});
-
-// node_modules/pixi.js/lib/assets/loader/parsers/LoaderParser.mjs
-var LoaderParserPriority;
-var init_LoaderParser = __esm({
-  "node_modules/pixi.js/lib/assets/loader/parsers/LoaderParser.mjs"() {
-    "use strict";
-    LoaderParserPriority = ((LoaderParserPriority2) => {
-      LoaderParserPriority2[LoaderParserPriority2["Low"] = 0] = "Low";
-      LoaderParserPriority2[LoaderParserPriority2["Normal"] = 1] = "Normal";
-      LoaderParserPriority2[LoaderParserPriority2["High"] = 2] = "High";
-      return LoaderParserPriority2;
-    })(LoaderParserPriority || {});
-  }
-});
-
-// node_modules/pixi.js/lib/environment-browser/BrowserAdapter.mjs
-var BrowserAdapter;
-var init_BrowserAdapter = __esm({
-  "node_modules/pixi.js/lib/environment-browser/BrowserAdapter.mjs"() {
-    "use strict";
-    BrowserAdapter = {
-      createCanvas: (width, height) => {
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
-        return canvas;
-      },
-      createImage: () => new Image(),
-      getCanvasRenderingContext2D: () => CanvasRenderingContext2D,
-      getWebGLRenderingContext: () => WebGLRenderingContext,
-      getNavigator: () => navigator,
-      getBaseUrl: () => document.baseURI ?? window.location.href,
-      getFontFaceSet: () => document.fonts,
-      fetch: (url, options) => fetch(url, options),
-      parseXML: (xml) => {
-        const parser = new DOMParser();
-        return parser.parseFromString(xml, "text/xml");
-      }
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/environment/adapter.mjs
-var currentAdapter, DOMAdapter;
-var init_adapter = __esm({
-  "node_modules/pixi.js/lib/environment/adapter.mjs"() {
-    init_BrowserAdapter();
-    currentAdapter = BrowserAdapter;
-    DOMAdapter = {
-      /**
-       * Returns the current adapter.
-       * @returns {environment.Adapter} The current adapter.
-       */
-      get() {
-        return currentAdapter;
-      },
-      /**
-       * Sets the current adapter.
-       * @param adapter - The new adapter.
-       */
-      set(adapter) {
-        currentAdapter = adapter;
-      }
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/utils/path.mjs
-function assertPath(path2) {
-  if (typeof path2 !== "string") {
-    throw new TypeError(`Path must be a string. Received ${JSON.stringify(path2)}`);
-  }
-}
-function removeUrlParams(url) {
-  const re = url.split("?")[0];
-  return re.split("#")[0];
-}
-function escapeRegExp(string) {
-  return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-function replaceAll(str, find, replace) {
-  return str.replace(new RegExp(escapeRegExp(find), "g"), replace);
-}
-function normalizeStringPosix(path2, allowAboveRoot) {
-  let res = "";
-  let lastSegmentLength = 0;
-  let lastSlash = -1;
-  let dots = 0;
-  let code = -1;
-  for (let i = 0; i <= path2.length; ++i) {
-    if (i < path2.length) {
-      code = path2.charCodeAt(i);
-    } else if (code === 47) {
-      break;
-    } else {
-      code = 47;
-    }
-    if (code === 47) {
-      if (lastSlash === i - 1 || dots === 1) {
-      } else if (lastSlash !== i - 1 && dots === 2) {
-        if (res.length < 2 || lastSegmentLength !== 2 || res.charCodeAt(res.length - 1) !== 46 || res.charCodeAt(res.length - 2) !== 46) {
-          if (res.length > 2) {
-            const lastSlashIndex = res.lastIndexOf("/");
-            if (lastSlashIndex !== res.length - 1) {
-              if (lastSlashIndex === -1) {
-                res = "";
-                lastSegmentLength = 0;
-              } else {
-                res = res.slice(0, lastSlashIndex);
-                lastSegmentLength = res.length - 1 - res.lastIndexOf("/");
-              }
-              lastSlash = i;
-              dots = 0;
-              continue;
-            }
-          } else if (res.length === 2 || res.length === 1) {
-            res = "";
-            lastSegmentLength = 0;
-            lastSlash = i;
-            dots = 0;
-            continue;
-          }
-        }
-        if (allowAboveRoot) {
-          if (res.length > 0) {
-            res += "/..";
-          } else {
-            res = "..";
-          }
-          lastSegmentLength = 2;
-        }
-      } else {
-        if (res.length > 0) {
-          res += `/${path2.slice(lastSlash + 1, i)}`;
-        } else {
-          res = path2.slice(lastSlash + 1, i);
-        }
-        lastSegmentLength = i - lastSlash - 1;
-      }
-      lastSlash = i;
-      dots = 0;
-    } else if (code === 46 && dots !== -1) {
-      ++dots;
-    } else {
-      dots = -1;
-    }
-  }
-  return res;
-}
-var path;
-var init_path = __esm({
-  "node_modules/pixi.js/lib/utils/path.mjs"() {
-    init_adapter();
-    path = {
-      /**
-       * Converts a path to posix format.
-       * @param path - The path to convert to posix
-       * @example
-       * ```ts
-       * // Convert a Windows path to POSIX format
-       * path.toPosix('C:\\Users\\User\\Documents\\file.txt');
-       * // -> 'C:/Users/User/Documents/file.txt'
-       * ```
-       */
-      toPosix(path2) {
-        return replaceAll(path2, "\\", "/");
-      },
-      /**
-       * Checks if the path is a URL e.g. http://, https://
-       * @param path - The path to check
-       * @example
-       * ```ts
-       * // Check if a path is a URL
-       * path.isUrl('http://www.example.com');
-       * // -> true
-       * path.isUrl('C:/Users/User/Documents/file.txt');
-       * // -> false
-       * ```
-       */
-      isUrl(path2) {
-        return /^https?:/.test(this.toPosix(path2));
-      },
-      /**
-       * Checks if the path is a data URL
-       * @param path - The path to check
-       * @example
-       * ```ts
-       * // Check if a path is a data URL
-       * path.isDataUrl('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUA...');
-       * // -> true
-       * ```
-       */
-      isDataUrl(path2) {
-        return /^data:([a-z]+\/[a-z0-9-+.]+(;[a-z0-9-.!#$%*+.{}|~`]+=[a-z0-9-.!#$%*+.{}()_|~`]+)*)?(;base64)?,([a-z0-9!$&',()*+;=\-._~:@\/?%\s<>]*?)$/i.test(path2);
-      },
-      /**
-       * Checks if the path is a blob URL
-       * @param path - The path to check
-       * @example
-       * ```ts
-       * // Check if a path is a blob URL
-       * path.isBlobUrl('blob:http://www.example.com/12345678-1234-1234-1234-123456789012');
-       * // -> true
-       * ```
-       */
-      isBlobUrl(path2) {
-        return path2.startsWith("blob:");
-      },
-      /**
-       * Checks if the path has a protocol e.g. http://, https://, file:///, data:, blob:, C:/
-       * This will return true for windows file paths
-       * @param path - The path to check
-       * @example
-       * ```ts
-       * // Check if a path has a protocol
-       * path.hasProtocol('http://www.example.com');
-       * // -> true
-       * path.hasProtocol('C:/Users/User/Documents/file.txt');
-       * // -> true
-       * ```
-       */
-      hasProtocol(path2) {
-        return /^[^/:]+:/.test(this.toPosix(path2));
-      },
-      /**
-       * Returns the protocol of the path e.g. http://, https://, file:///, data:, blob:, C:/
-       * @param path - The path to get the protocol from
-       * @example
-       * ```ts
-       * // Get the protocol from a URL
-       * path.getProtocol('http://www.example.com/path/to/resource');
-       * // -> 'http://'
-       * // Get the protocol from a file path
-       * path.getProtocol('C:/Users/User/Documents/file.txt');
-       * // -> 'C:/'
-       * ```
-       */
-      getProtocol(path2) {
-        assertPath(path2);
-        path2 = this.toPosix(path2);
-        const matchFile = /^file:\/\/\//.exec(path2);
-        if (matchFile) {
-          return matchFile[0];
-        }
-        const matchProtocol = /^[^/:]+:\/{0,2}/.exec(path2);
-        if (matchProtocol) {
-          return matchProtocol[0];
-        }
-        return "";
-      },
-      /**
-       * Converts URL to an absolute path.
-       * When loading from a Web Worker, we must use absolute paths.
-       * If the URL is already absolute we return it as is
-       * If it's not, we convert it
-       * @param url - The URL to test
-       * @param customBaseUrl - The base URL to use
-       * @param customRootUrl - The root URL to use
-       * @example
-       * ```ts
-       * // Convert a relative URL to an absolute path
-       * path.toAbsolute('images/texture.png', 'http://example.com/assets/');
-       * // -> 'http://example.com/assets/images/texture.png'
-       * ```
-       */
-      toAbsolute(url, customBaseUrl, customRootUrl) {
-        assertPath(url);
-        if (this.isDataUrl(url) || this.isBlobUrl(url)) return url;
-        const baseUrl = removeUrlParams(this.toPosix(customBaseUrl ?? DOMAdapter.get().getBaseUrl()));
-        const rootUrl = removeUrlParams(this.toPosix(customRootUrl ?? this.rootname(baseUrl)));
-        url = this.toPosix(url);
-        if (url.startsWith("/")) {
-          return path.join(rootUrl, url.slice(1));
-        }
-        const absolutePath = this.isAbsolute(url) ? url : this.join(baseUrl, url);
-        return absolutePath;
-      },
-      /**
-       * Normalizes the given path, resolving '..' and '.' segments
-       * @param path - The path to normalize
-       * @example
-       * ```ts
-       * // Normalize a path with relative segments
-       * path.normalize('http://www.example.com/foo/bar/../baz');
-       * // -> 'http://www.example.com/foo/baz'
-       * // Normalize a file path with relative segments
-       * path.normalize('C:\\Users\\User\\Documents\\..\\file.txt');
-       * // -> 'C:/Users/User/file.txt'
-       * ```
-       */
-      normalize(path2) {
-        assertPath(path2);
-        if (path2.length === 0) return ".";
-        if (this.isDataUrl(path2) || this.isBlobUrl(path2)) return path2;
-        path2 = this.toPosix(path2);
-        let protocol = "";
-        const isAbsolute = path2.startsWith("/");
-        if (this.hasProtocol(path2)) {
-          protocol = this.rootname(path2);
-          path2 = path2.slice(protocol.length);
-        }
-        const trailingSeparator = path2.endsWith("/");
-        path2 = normalizeStringPosix(path2, false);
-        if (path2.length > 0 && trailingSeparator) path2 += "/";
-        if (isAbsolute) return `/${path2}`;
-        return protocol + path2;
-      },
-      /**
-       * Determines if path is an absolute path.
-       * Absolute paths can be urls, data urls, or paths on disk
-       * @param path - The path to test
-       * @example
-       * ```ts
-       * // Check if a path is absolute
-       * path.isAbsolute('http://www.example.com/foo/bar');
-       * // -> true
-       * path.isAbsolute('C:/Users/User/Documents/file.txt');
-       * // -> true
-       * ```
-       */
-      isAbsolute(path2) {
-        assertPath(path2);
-        path2 = this.toPosix(path2);
-        if (this.hasProtocol(path2)) return true;
-        return path2.startsWith("/");
-      },
-      /**
-       * Joins all given path segments together using the platform-specific separator as a delimiter,
-       * then normalizes the resulting path
-       * @param segments - The segments of the path to join
-       * @example
-       * ```ts
-       * // Join multiple path segments
-       * path.join('assets', 'images', 'sprite.png');
-       * // -> 'assets/images/sprite.png'
-       * // Join with relative segments
-       * path.join('assets', 'images', '../textures', 'sprite.png');
-       * // -> 'assets/textures/sprite.png'
-       * ```
-       */
-      join(...segments) {
-        if (segments.length === 0) {
-          return ".";
-        }
-        let joined;
-        for (let i = 0; i < segments.length; ++i) {
-          const arg = segments[i];
-          assertPath(arg);
-          if (arg.length > 0) {
-            if (joined === void 0) joined = arg;
-            else {
-              const prevArg = segments[i - 1] ?? "";
-              if (this.joinExtensions.includes(this.extname(prevArg).toLowerCase())) {
-                joined += `/../${arg}`;
-              } else {
-                joined += `/${arg}`;
-              }
-            }
-          }
-        }
-        if (joined === void 0) {
-          return ".";
-        }
-        return this.normalize(joined);
-      },
-      /**
-       * Returns the directory name of a path
-       * @param path - The path to parse
-       * @example
-       * ```ts
-       * // Get the directory name of a path
-       * path.dirname('http://www.example.com/foo/bar/baz.png');
-       * // -> 'http://www.example.com/foo/bar'
-       * // Get the directory name of a file path
-       * path.dirname('C:/Users/User/Documents/file.txt');
-       * // -> 'C:/Users/User/Documents'
-       * ```
-       */
-      dirname(path2) {
-        assertPath(path2);
-        if (path2.length === 0) return ".";
-        path2 = this.toPosix(path2);
-        let code = path2.charCodeAt(0);
-        const hasRoot = code === 47;
-        let end = -1;
-        let matchedSlash = true;
-        const proto = this.getProtocol(path2);
-        const origpath = path2;
-        path2 = path2.slice(proto.length);
-        for (let i = path2.length - 1; i >= 1; --i) {
-          code = path2.charCodeAt(i);
-          if (code === 47) {
-            if (!matchedSlash) {
-              end = i;
-              break;
-            }
-          } else {
-            matchedSlash = false;
-          }
-        }
-        if (end === -1) return hasRoot ? "/" : this.isUrl(origpath) ? proto + path2 : proto;
-        if (hasRoot && end === 1) return "//";
-        return proto + path2.slice(0, end);
-      },
-      /**
-       * Returns the root of the path e.g. /, C:/, file:///, http://domain.com/
-       * @param path - The path to parse
-       * @example
-       * ```ts
-       * // Get the root of a URL
-       * path.rootname('http://www.example.com/foo/bar/baz.png');
-       * // -> 'http://www.example.com/'
-       * // Get the root of a file path
-       * path.rootname('C:/Users/User/Documents/file.txt');
-       * // -> 'C:/'
-       * ```
-       */
-      rootname(path2) {
-        assertPath(path2);
-        path2 = this.toPosix(path2);
-        let root = "";
-        if (path2.startsWith("/")) root = "/";
-        else {
-          root = this.getProtocol(path2);
-        }
-        if (this.isUrl(path2)) {
-          const index = path2.indexOf("/", root.length);
-          if (index !== -1) {
-            root = path2.slice(0, index);
-          } else root = path2;
-          if (!root.endsWith("/")) root += "/";
-        }
-        return root;
-      },
-      /**
-       * Returns the last portion of a path
-       * @param path - The path to test
-       * @param ext - Optional extension to remove
-       * @example
-       * ```ts
-       * // Get the basename of a URL
-       * path.basename('http://www.example.com/foo/bar/baz.png');
-       * // -> 'baz.png'
-       * // Get the basename of a file path
-       * path.basename('C:/Users/User/Documents/file.txt');
-       * // -> 'file.txt'
-       * ```
-       */
-      basename(path2, ext) {
-        assertPath(path2);
-        if (ext) assertPath(ext);
-        path2 = removeUrlParams(this.toPosix(path2));
-        let start = 0;
-        let end = -1;
-        let matchedSlash = true;
-        let i;
-        if (ext !== void 0 && ext.length > 0 && ext.length <= path2.length) {
-          if (ext.length === path2.length && ext === path2) return "";
-          let extIdx = ext.length - 1;
-          let firstNonSlashEnd = -1;
-          for (i = path2.length - 1; i >= 0; --i) {
-            const code = path2.charCodeAt(i);
-            if (code === 47) {
-              if (!matchedSlash) {
-                start = i + 1;
-                break;
-              }
-            } else {
-              if (firstNonSlashEnd === -1) {
-                matchedSlash = false;
-                firstNonSlashEnd = i + 1;
-              }
-              if (extIdx >= 0) {
-                if (code === ext.charCodeAt(extIdx)) {
-                  if (--extIdx === -1) {
-                    end = i;
-                  }
-                } else {
-                  extIdx = -1;
-                  end = firstNonSlashEnd;
-                }
-              }
-            }
-          }
-          if (start === end) end = firstNonSlashEnd;
-          else if (end === -1) end = path2.length;
-          return path2.slice(start, end);
-        }
-        for (i = path2.length - 1; i >= 0; --i) {
-          if (path2.charCodeAt(i) === 47) {
-            if (!matchedSlash) {
-              start = i + 1;
-              break;
-            }
-          } else if (end === -1) {
-            matchedSlash = false;
-            end = i + 1;
-          }
-        }
-        if (end === -1) return "";
-        return path2.slice(start, end);
-      },
-      /**
-       * Returns the extension of the path, from the last occurrence of the . (period) character to end of string in the last
-       * portion of the path. If there is no . in the last portion of the path, or if there are no . characters other than
-       * the first character of the basename of path, an empty string is returned.
-       * @param path - The path to parse
-       * @example
-       * ```ts
-       * // Get the extension of a URL
-       * path.extname('http://www.example.com/foo/bar/baz.png');
-       * // -> '.png'
-       * // Get the extension of a file path
-       * path.extname('C:/Users/User/Documents/file.txt');
-       * // -> '.txt'
-       * ```
-       */
-      extname(path2) {
-        assertPath(path2);
-        path2 = removeUrlParams(this.toPosix(path2));
-        let startDot = -1;
-        let startPart = 0;
-        let end = -1;
-        let matchedSlash = true;
-        let preDotState = 0;
-        for (let i = path2.length - 1; i >= 0; --i) {
-          const code = path2.charCodeAt(i);
-          if (code === 47) {
-            if (!matchedSlash) {
-              startPart = i + 1;
-              break;
-            }
-            continue;
-          }
-          if (end === -1) {
-            matchedSlash = false;
-            end = i + 1;
-          }
-          if (code === 46) {
-            if (startDot === -1) startDot = i;
-            else if (preDotState !== 1) preDotState = 1;
-          } else if (startDot !== -1) {
-            preDotState = -1;
-          }
-        }
-        if (startDot === -1 || end === -1 || preDotState === 0 || preDotState === 1 && startDot === end - 1 && startDot === startPart + 1) {
-          return "";
-        }
-        return path2.slice(startDot, end);
-      },
-      /**
-       * Parses a path into an object containing the 'root', `dir`, `base`, `ext`, and `name` properties.
-       * @param path - The path to parse
-       * @example
-       * ```ts
-       * // Parse a URL
-       * const parsed = path.parse('http://www.example.com/foo/bar/baz.png');
-       * // -> {
-       * //   root: 'http://www.example.com/',
-       * //   dir: 'http://www.example.com/foo/bar',
-       * //   base: 'baz.png',
-       * //   ext: '.png',
-       * //   name: 'baz'
-       * // }
-       * // Parse a file path
-       * const parsedFile = path.parse('C:/Users/User/Documents/file.txt');
-       * // -> {
-       * //   root: 'C:/',
-       * //   dir: 'C:/Users/User/Documents',
-       * //   base: 'file.txt',
-       * //   ext: '.txt',
-       * //   name: 'file'
-       * // }
-       * ```
-       */
-      parse(path2) {
-        assertPath(path2);
-        const ret = { root: "", dir: "", base: "", ext: "", name: "" };
-        if (path2.length === 0) return ret;
-        path2 = removeUrlParams(this.toPosix(path2));
-        let code = path2.charCodeAt(0);
-        const isAbsolute = this.isAbsolute(path2);
-        let start;
-        const protocol = "";
-        ret.root = this.rootname(path2);
-        if (isAbsolute || this.hasProtocol(path2)) {
-          start = 1;
-        } else {
-          start = 0;
-        }
-        let startDot = -1;
-        let startPart = 0;
-        let end = -1;
-        let matchedSlash = true;
-        let i = path2.length - 1;
-        let preDotState = 0;
-        for (; i >= start; --i) {
-          code = path2.charCodeAt(i);
-          if (code === 47) {
-            if (!matchedSlash) {
-              startPart = i + 1;
-              break;
-            }
-            continue;
-          }
-          if (end === -1) {
-            matchedSlash = false;
-            end = i + 1;
-          }
-          if (code === 46) {
-            if (startDot === -1) startDot = i;
-            else if (preDotState !== 1) preDotState = 1;
-          } else if (startDot !== -1) {
-            preDotState = -1;
-          }
-        }
-        if (startDot === -1 || end === -1 || preDotState === 0 || preDotState === 1 && startDot === end - 1 && startDot === startPart + 1) {
-          if (end !== -1) {
-            if (startPart === 0 && isAbsolute) ret.base = ret.name = path2.slice(1, end);
-            else ret.base = ret.name = path2.slice(startPart, end);
-          }
-        } else {
-          if (startPart === 0 && isAbsolute) {
-            ret.name = path2.slice(1, startDot);
-            ret.base = path2.slice(1, end);
-          } else {
-            ret.name = path2.slice(startPart, startDot);
-            ret.base = path2.slice(startPart, end);
-          }
-          ret.ext = path2.slice(startDot, end);
-        }
-        ret.dir = this.dirname(path2);
-        if (protocol) ret.dir = protocol + ret.dir;
-        return ret;
-      },
-      sep: "/",
-      delimiter: ":",
-      joinExtensions: [".html"]
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/assets/utils/convertToList.mjs
-var convertToList;
-var init_convertToList = __esm({
-  "node_modules/pixi.js/lib/assets/utils/convertToList.mjs"() {
-    "use strict";
-    convertToList = (input, transform, forceTransform = false) => {
-      if (!Array.isArray(input)) {
-        input = [input];
-      }
-      if (!transform) {
-        return input;
-      }
-      return input.map((item) => {
-        if (typeof item === "string" || forceTransform) {
-          return transform(item);
-        }
-        return item;
-      });
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/assets/utils/createStringVariations.mjs
-function processX(base, ids, depth, result, tags) {
-  const id = ids[depth];
-  for (let i = 0; i < id.length; i++) {
-    const value = id[i];
-    if (depth < ids.length - 1) {
-      processX(base.replace(result[depth], value), ids, depth + 1, result, tags);
-    } else {
-      tags.push(base.replace(result[depth], value));
-    }
-  }
-}
-function createStringVariations(string) {
-  const regex = /\{(.*?)\}/g;
-  const result = string.match(regex);
-  const tags = [];
-  if (result) {
-    const ids = [];
-    result.forEach((vars) => {
-      const split = vars.substring(1, vars.length - 1).split(",");
-      ids.push(split);
-    });
-    processX(string, ids, 0, result, tags);
-  } else {
-    tags.push(string);
-  }
-  return tags;
-}
-var init_createStringVariations = __esm({
-  "node_modules/pixi.js/lib/assets/utils/createStringVariations.mjs"() {
-    "use strict";
-  }
-});
-
-// node_modules/pixi.js/lib/assets/utils/isSingleItem.mjs
-var isSingleItem;
-var init_isSingleItem = __esm({
-  "node_modules/pixi.js/lib/assets/utils/isSingleItem.mjs"() {
-    "use strict";
-    isSingleItem = (item) => !Array.isArray(item);
-  }
-});
-
-// node_modules/pixi.js/lib/assets/resolver/Resolver.mjs
-function getUrlExtension(url) {
-  return url.split(".").pop().split("?").shift().split("#").shift();
-}
-var Resolver;
-var init_Resolver = __esm({
-  "node_modules/pixi.js/lib/assets/resolver/Resolver.mjs"() {
-    init_warn();
-    init_path();
-    init_convertToList();
-    init_createStringVariations();
-    init_isSingleItem();
-    Resolver = class {
-      constructor() {
-        this._defaultBundleIdentifierOptions = {
-          connector: "-",
-          createBundleAssetId: (bundleId, assetId) => `${bundleId}${this._bundleIdConnector}${assetId}`,
-          extractAssetIdFromBundle: (bundleId, assetBundleId) => assetBundleId.replace(`${bundleId}${this._bundleIdConnector}`, "")
-        };
-        this._bundleIdConnector = this._defaultBundleIdentifierOptions.connector;
-        this._createBundleAssetId = this._defaultBundleIdentifierOptions.createBundleAssetId;
-        this._extractAssetIdFromBundle = this._defaultBundleIdentifierOptions.extractAssetIdFromBundle;
-        this._assetMap = {};
-        this._preferredOrder = [];
-        this._parsers = [];
-        this._resolverHash = {};
-        this._bundles = {};
-      }
-      /**
-       * Override how the resolver deals with generating bundle ids.
-       * must be called before any bundles are added
-       * @param bundleIdentifier - the bundle identifier options
-       */
-      setBundleIdentifier(bundleIdentifier) {
-        this._bundleIdConnector = bundleIdentifier.connector ?? this._bundleIdConnector;
-        this._createBundleAssetId = bundleIdentifier.createBundleAssetId ?? this._createBundleAssetId;
-        this._extractAssetIdFromBundle = bundleIdentifier.extractAssetIdFromBundle ?? this._extractAssetIdFromBundle;
-        if (this._extractAssetIdFromBundle("foo", this._createBundleAssetId("foo", "bar")) !== "bar") {
-          throw new Error("[Resolver] GenerateBundleAssetId are not working correctly");
-        }
-      }
-      /**
-       * Let the resolver know which assets you prefer to use when resolving assets.
-       * Multiple prefer user defined rules can be added.
-       * @example
-       * resolver.prefer({
-       *     // first look for something with the correct format, and then then correct resolution
-       *     priority: ['format', 'resolution'],
-       *     params:{
-       *         format:'webp', // prefer webp images
-       *         resolution: 2, // prefer a resolution of 2
-       *     }
-       * })
-       * resolver.add('foo', ['bar@2x.webp', 'bar@2x.png', 'bar.webp', 'bar.png']);
-       * resolver.resolveUrl('foo') // => 'bar@2x.webp'
-       * @param preferOrders - the prefer options
-       */
-      prefer(...preferOrders) {
-        preferOrders.forEach((prefer) => {
-          this._preferredOrder.push(prefer);
-          if (!prefer.priority) {
-            prefer.priority = Object.keys(prefer.params);
-          }
-        });
-        this._resolverHash = {};
-      }
-      /**
-       * Set the base path to prepend to all urls when resolving
-       * @example
-       * resolver.basePath = 'https://home.com/';
-       * resolver.add('foo', 'bar.ong');
-       * resolver.resolveUrl('foo', 'bar.png'); // => 'https://home.com/bar.png'
-       * @param basePath - the base path to use
-       */
-      set basePath(basePath) {
-        this._basePath = basePath;
-      }
-      get basePath() {
-        return this._basePath;
-      }
-      /**
-       * Set the root path for root-relative URLs. By default the `basePath`'s root is used. If no `basePath` is set, then the
-       * default value for browsers is `window.location.origin`
-       * @example
-       * // Application hosted on https://home.com/some-path/index.html
-       * resolver.basePath = 'https://home.com/some-path/';
-       * resolver.rootPath = 'https://home.com/';
-       * resolver.add('foo', '/bar.png');
-       * resolver.resolveUrl('foo', '/bar.png'); // => 'https://home.com/bar.png'
-       * @param rootPath - the root path to use
-       */
-      set rootPath(rootPath) {
-        this._rootPath = rootPath;
-      }
-      get rootPath() {
-        return this._rootPath;
-      }
-      /**
-       * All the active URL parsers that help the parser to extract information and create
-       * an asset object-based on parsing the URL itself.
-       *
-       * Can be added using the extensions API
-       * @example
-       * resolver.add('foo', [
-       *     {
-       *         resolution: 2,
-       *         format: 'png',
-       *         src: 'image@2x.png',
-       *     },
-       *     {
-       *         resolution:1,
-       *         format:'png',
-       *         src: 'image.png',
-       *     },
-       * ]);
-       *
-       * // With a url parser the information such as resolution and file format could extracted from the url itself:
-       * extensions.add({
-       *     extension: ExtensionType.ResolveParser,
-       *     test: loadTextures.test, // test if url ends in an image
-       *     parse: (value: string) =>
-       *     ({
-       *         resolution: parseFloat(Resolver.RETINA_PREFIX.exec(value)?.[1] ?? '1'),
-       *         format: value.split('.').pop(),
-       *         src: value,
-       *     }),
-       * });
-       *
-       * // Now resolution and format can be extracted from the url
-       * resolver.add('foo', [
-       *     'image@2x.png',
-       *     'image.png',
-       * ]);
-       */
-      get parsers() {
-        return this._parsers;
-      }
-      /** Used for testing, this resets the resolver to its initial state */
-      reset() {
-        this.setBundleIdentifier(this._defaultBundleIdentifierOptions);
-        this._assetMap = {};
-        this._preferredOrder = [];
-        this._resolverHash = {};
-        this._rootPath = null;
-        this._basePath = null;
-        this._manifest = null;
-        this._bundles = {};
-        this._defaultSearchParams = null;
-      }
-      /**
-       * Sets the default URL search parameters for the URL resolver. The urls can be specified as a string or an object.
-       * @param searchParams - the default url parameters to append when resolving urls
-       */
-      setDefaultSearchParams(searchParams) {
-        if (typeof searchParams === "string") {
-          this._defaultSearchParams = searchParams;
-        } else {
-          const queryValues = searchParams;
-          this._defaultSearchParams = Object.keys(queryValues).map((key) => `${encodeURIComponent(key)}=${encodeURIComponent(queryValues[key])}`).join("&");
-        }
-      }
-      /**
-       * Returns the aliases for a given asset
-       * @param asset - the asset to get the aliases for
-       */
-      getAlias(asset) {
-        const { alias, src } = asset;
-        const aliasesToUse = convertToList(
-          alias || src,
-          (value) => {
-            if (typeof value === "string") return value;
-            if (Array.isArray(value)) return value.map((v2) => v2?.src ?? v2);
-            if (value?.src) return value.src;
-            return value;
-          },
-          true
-        );
-        return aliasesToUse;
-      }
-      /**
-       * Removes the specified alias for an asset.
-       *
-       * This only removes the alias mapping. It does **not** remove, unload, or destroy the
-       * underlying asset. If the asset is already cached, it stays in memory until you call
-       * `Assets.unload`.
-       *
-       * If `asset` is provided, the alias is only removed when the resolver's current mapping for
-       * that alias matches the given `ResolvedAsset`. This lets you avoid accidentally removing an
-       * alias that has been reassigned.
-       *
-       * Silently returns if the alias does not exist or the asset does not match.
-       * @param alias - the alias to remove
-       * @param asset - only remove the alias if it is currently assigned to this asset
-       * @example
-       * ```ts
-       * resolver.add({ alias: 'hero', src: 'hero.png' });
-       *
-       * // Simple removal
-       * resolver.removeAlias('hero');
-       *
-       * // Conditional removal — only if alias currently maps to a specific asset
-       * const resolved = resolver.resolve('hero');
-       * resolver.removeAlias('hero', resolved);
-       * ```
-       */
-      removeAlias(alias, asset) {
-        if (!this._assetMap[alias]) {
-          return;
-        }
-        if (asset && asset !== this._resolverHash[alias]) {
-          return;
-        }
-        delete this._resolverHash[alias];
-        delete this._assetMap[alias];
-      }
-      /**
-       * Add a manifest to the asset resolver. This is a nice way to add all the asset information in one go.
-       * generally a manifest would be built using a tool.
-       * @param manifest - the manifest to add to the resolver
-       */
-      addManifest(manifest) {
-        if (this._manifest) {
-          warn("[Resolver] Manifest already exists, this will be overwritten");
-        }
-        this._manifest = manifest;
-        manifest.bundles.forEach((bundle) => {
-          this.addBundle(bundle.name, bundle.assets);
-        });
-      }
-      /**
-       * This adds a bundle of assets in one go so that you can resolve them as a group.
-       * For example you could add a bundle for each screen in you pixi app
-       * @example
-       * resolver.addBundle('animals', [
-       *  { alias: 'bunny', src: 'bunny.png' },
-       *  { alias: 'chicken', src: 'chicken.png' },
-       *  { alias: 'thumper', src: 'thumper.png' },
-       * ]);
-       * // or
-       * resolver.addBundle('animals', {
-       *     bunny: 'bunny.png',
-       *     chicken: 'chicken.png',
-       *     thumper: 'thumper.png',
-       * });
-       *
-       * const resolvedAssets = await resolver.resolveBundle('animals');
-       * @param bundleId - The id of the bundle to add
-       * @param assets - A record of the asset or assets that will be chosen from when loading via the specified key
-       */
-      addBundle(bundleId, assets) {
-        const assetNames = [];
-        let convertedAssets = assets;
-        if (!Array.isArray(assets)) {
-          convertedAssets = Object.entries(assets).map(([alias, src]) => {
-            if (typeof src === "string" || Array.isArray(src)) {
-              return { alias, src };
-            }
-            return { alias, ...src };
-          });
-        }
-        convertedAssets.forEach((asset) => {
-          const srcs = asset.src;
-          const aliases = asset.alias;
-          let ids;
-          if (typeof aliases === "string") {
-            const bundleAssetId = this._createBundleAssetId(bundleId, aliases);
-            assetNames.push(bundleAssetId);
-            ids = [aliases, bundleAssetId];
-          } else {
-            const bundleIds = aliases.map((name) => this._createBundleAssetId(bundleId, name));
-            assetNames.push(...bundleIds);
-            ids = [...aliases, ...bundleIds];
-          }
-          this.add({
-            ...asset,
-            ...{
-              alias: ids,
-              src: srcs
-            }
-          });
-        });
-        this._bundles[bundleId] = assetNames;
-      }
-      /**
-       * Tells the resolver what keys are associated with witch asset.
-       * The most important thing the resolver does
-       * @example
-       * // Single key, single asset:
-       * resolver.add({alias: 'foo', src: 'bar.png');
-       * resolver.resolveUrl('foo') // => 'bar.png'
-       *
-       * // Multiple keys, single asset:
-       * resolver.add({alias: ['foo', 'boo'], src: 'bar.png'});
-       * resolver.resolveUrl('foo') // => 'bar.png'
-       * resolver.resolveUrl('boo') // => 'bar.png'
-       *
-       * // Multiple keys, multiple assets:
-       * resolver.add({alias: ['foo', 'boo'], src: ['bar.png', 'bar.webp']});
-       * resolver.resolveUrl('foo') // => 'bar.png'
-       *
-       * // Add custom data attached to the resolver
-       * Resolver.add({
-       *     alias: 'bunnyBooBooSmooth',
-       *     src: 'bunny{png,webp}',
-       *     data: { scaleMode:SCALE_MODES.NEAREST }, // Base texture options
-       * });
-       *
-       * resolver.resolve('bunnyBooBooSmooth') // => { src: 'bunny.png', data: { scaleMode: SCALE_MODES.NEAREST } }
-       * @param aliases - the UnresolvedAsset or array of UnresolvedAssets to add to the resolver
-       */
-      add(aliases) {
-        const assets = [];
-        if (Array.isArray(aliases)) {
-          assets.push(...aliases);
-        } else {
-          assets.push(aliases);
-        }
-        let keyCheck;
-        keyCheck = (key) => {
-          if (this.hasKey(key)) {
-            warn(`[Resolver] already has key: ${key} overwriting`);
-          }
-        };
-        const assetArray = convertToList(assets);
-        assetArray.forEach((asset) => {
-          const { src } = asset;
-          let {
-            data,
-            format,
-            loadParser: userDefinedLoadParser,
-            parser: userDefinedParser
-          } = asset;
-          const srcsToUse = convertToList(src).map((src2) => {
-            if (typeof src2 === "string") {
-              return createStringVariations(src2);
-            }
-            return Array.isArray(src2) ? src2 : [src2];
-          });
-          const aliasesToUse = this.getAlias(asset);
-          Array.isArray(aliasesToUse) ? aliasesToUse.forEach(keyCheck) : keyCheck(aliasesToUse);
-          const resolvedAssets = [];
-          const parseUrl = (url) => {
-            const parser = this._parsers.find((p2) => p2.test(url));
-            return {
-              src: url,
-              ...parser?.parse(url)
-            };
-          };
-          srcsToUse.forEach((srcs) => {
-            srcs.forEach((src2) => {
-              let formattedAsset = {};
-              if (typeof src2 !== "object") {
-                formattedAsset = parseUrl(src2);
-              } else {
-                data = src2.data ?? data;
-                format = src2.format ?? format;
-                if (src2.loadParser || src2.parser) {
-                  userDefinedLoadParser = src2.loadParser ?? userDefinedLoadParser;
-                  userDefinedParser = src2.parser ?? userDefinedParser;
-                }
-                formattedAsset = {
-                  ...parseUrl(src2.src),
-                  ...src2
-                };
-              }
-              if (!aliasesToUse) {
-                throw new Error(`[Resolver] alias is undefined for this asset: ${formattedAsset.src}`);
-              }
-              formattedAsset = this._buildResolvedAsset(formattedAsset, {
-                aliases: aliasesToUse,
-                data,
-                format,
-                loadParser: userDefinedLoadParser,
-                parser: userDefinedParser,
-                progressSize: asset.progressSize
-              });
-              resolvedAssets.push(formattedAsset);
-            });
-          });
-          aliasesToUse.forEach((alias) => {
-            this._assetMap[alias] = resolvedAssets;
-          });
-        });
-      }
-      /**
-       * If the resolver has had a manifest set via setManifest, this will return the assets urls for
-       * a given bundleId or bundleIds.
-       * @example
-       * // Manifest Example
-       * const manifest = {
-       *     bundles: [
-       *         {
-       *             name: 'load-screen',
-       *             assets: [
-       *                 {
-       *                     alias: 'background',
-       *                     src: 'sunset.png',
-       *                 },
-       *                 {
-       *                     alias: 'bar',
-       *                     src: 'load-bar.{png,webp}',
-       *                 },
-       *             ],
-       *         },
-       *         {
-       *             name: 'game-screen',
-       *             assets: [
-       *                 {
-       *                     alias: 'character',
-       *                     src: 'robot.png',
-       *                 },
-       *                 {
-       *                     alias: 'enemy',
-       *                     src: 'bad-guy.png',
-       *                 },
-       *             ],
-       *         },
-       *     ]
-       * };
-       *
-       * resolver.setManifest(manifest);
-       * const resolved = resolver.resolveBundle('load-screen');
-       * @param bundleIds - The bundle ids to resolve
-       * @returns All the bundles assets or a hash of assets for each bundle specified
-       */
-      resolveBundle(bundleIds) {
-        const singleAsset = isSingleItem(bundleIds);
-        bundleIds = convertToList(bundleIds);
-        const out2 = {};
-        bundleIds.forEach((bundleId) => {
-          const assetNames = this._bundles[bundleId];
-          if (assetNames) {
-            const results = this.resolve(assetNames);
-            const assets = {};
-            for (const key in results) {
-              const asset = results[key];
-              assets[this._extractAssetIdFromBundle(bundleId, key)] = asset;
-            }
-            out2[bundleId] = assets;
-          }
-        });
-        return singleAsset ? out2[bundleIds[0]] : out2;
-      }
-      /**
-       * Does exactly what resolve does, but returns just the URL rather than the whole asset object
-       * @param key - The key or keys to resolve
-       * @returns - The URLs associated with the key(s)
-       */
-      resolveUrl(key) {
-        const result = this.resolve(key);
-        if (typeof key !== "string") {
-          const out2 = {};
-          for (const i in result) {
-            out2[i] = result[i].src;
-          }
-          return out2;
-        }
-        return result.src;
-      }
-      resolve(keys) {
-        const singleAsset = isSingleItem(keys);
-        keys = convertToList(keys);
-        const result = {};
-        keys.forEach((key) => {
-          if (!this._resolverHash[key]) {
-            if (this._assetMap[key]) {
-              let assets = this._assetMap[key];
-              const preferredOrder = this._getPreferredOrder(assets);
-              preferredOrder?.priority.forEach((priorityKey) => {
-                preferredOrder.params[priorityKey].forEach((value) => {
-                  const filteredAssets = assets.filter((asset) => {
-                    if (asset[priorityKey]) {
-                      return asset[priorityKey] === value;
-                    }
-                    return false;
-                  });
-                  if (filteredAssets.length) {
-                    assets = filteredAssets;
-                  }
-                });
-              });
-              this._resolverHash[key] = assets[0];
-            } else {
-              this._resolverHash[key] = this._buildResolvedAsset({
-                alias: [key],
-                src: key
-              }, {});
-            }
-          }
-          result[key] = this._resolverHash[key];
-        });
-        return singleAsset ? result[keys[0]] : result;
-      }
-      /**
-       * Checks if an asset with a given key exists in the resolver
-       * @param key - The key of the asset
-       */
-      hasKey(key) {
-        return !!this._assetMap[key];
-      }
-      /**
-       * Checks if a bundle with the given key exists in the resolver
-       * @param key - The key of the bundle
-       */
-      hasBundle(key) {
-        return !!this._bundles[key];
-      }
-      /**
-       * Internal function for figuring out what prefer criteria an asset should use.
-       * @param assets
-       */
-      _getPreferredOrder(assets) {
-        for (let i = 0; i < assets.length; i++) {
-          const asset = assets[i];
-          const preferred = this._preferredOrder.find((preference) => preference.params.format.includes(asset.format));
-          if (preferred) {
-            return preferred;
-          }
-        }
-        return this._preferredOrder[0];
-      }
-      /**
-       * Appends the default url parameters to the url
-       * @param url - The url to append the default parameters to
-       * @returns - The url with the default parameters appended
-       */
-      _appendDefaultSearchParams(url) {
-        if (!this._defaultSearchParams) return url;
-        const paramConnector = /\?/.test(url) ? "&" : "?";
-        return `${url}${paramConnector}${this._defaultSearchParams}`;
-      }
-      _buildResolvedAsset(formattedAsset, data) {
-        const { aliases, data: assetData, loadParser, parser, format, progressSize } = data;
-        if (this._basePath || this._rootPath) {
-          formattedAsset.src = path.toAbsolute(formattedAsset.src, this._basePath, this._rootPath);
-        }
-        formattedAsset.alias = aliases ?? formattedAsset.alias ?? [formattedAsset.src];
-        formattedAsset.src = this._appendDefaultSearchParams(formattedAsset.src);
-        formattedAsset.data = { ...assetData || {}, ...formattedAsset.data };
-        formattedAsset.loadParser = loadParser ?? formattedAsset.loadParser;
-        formattedAsset.parser = parser ?? formattedAsset.parser;
-        formattedAsset.format = format ?? formattedAsset.format ?? getUrlExtension(formattedAsset.src);
-        if (progressSize !== void 0) {
-          formattedAsset.progressSize = progressSize;
-        }
-        return formattedAsset;
-      }
-    };
-    Resolver.RETINA_PREFIX = /@([0-9\.]+)x/;
-  }
-});
-
-// node_modules/pixi.js/lib/assets/utils/copySearchParams.mjs
-var copySearchParams;
-var init_copySearchParams = __esm({
-  "node_modules/pixi.js/lib/assets/utils/copySearchParams.mjs"() {
-    "use strict";
-    copySearchParams = (targetUrl, sourceUrl) => {
-      const searchParams = sourceUrl.split("?")[1];
-      if (searchParams) {
-        targetUrl += `?${searchParams}`;
-      }
-      return targetUrl;
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/spritesheet/Spritesheet.mjs
-var _Spritesheet, Spritesheet;
-var init_Spritesheet = __esm({
-  "node_modules/pixi.js/lib/spritesheet/Spritesheet.mjs"() {
-    init_Rectangle();
-    init_TextureSource();
-    init_Texture();
-    _Spritesheet = class _Spritesheet2 {
-      constructor(optionsOrTexture, arg1) {
-        this.linkedSheets = [];
-        let options = optionsOrTexture;
-        if (optionsOrTexture?.source instanceof TextureSource) {
-          options = {
-            texture: optionsOrTexture,
-            data: arg1
-          };
-        }
-        const { texture, data, cachePrefix = "" } = options;
-        this.cachePrefix = cachePrefix;
-        this._texture = texture instanceof Texture ? texture : null;
-        this.textureSource = texture.source;
-        this.textures = {};
-        this.animations = {};
-        this.data = data;
-        const metaResolution = parseFloat(data.meta.scale);
-        if (metaResolution) {
-          this.resolution = metaResolution;
-          texture.source.resolution = this.resolution;
-        } else {
-          this.resolution = texture.source._resolution;
-        }
-        this._frames = this.data.frames;
-        this._frameKeys = Object.keys(this._frames);
-        this._batchIndex = 0;
-        this._callback = null;
-      }
-      /**
-       * Parse spritesheet from loaded data. This is done asynchronously
-       * to prevent creating too many Texture within a single process.
-       */
-      parse() {
-        return new Promise((resolve) => {
-          this._callback = resolve;
-          this._batchIndex = 0;
-          if (this._frameKeys.length <= _Spritesheet2.BATCH_SIZE) {
-            this._processFrames(0);
-            this._processAnimations();
-            this._parseComplete();
-          } else {
-            this._nextBatch();
-          }
-        });
-      }
-      /**
-       * Parse spritesheet from loaded data. This is done synchronously
-       * and is only suitable for smaller spritesheets (less than ~1000 frames)
-       * or may cause too many Texture within a single process. However, synchronous parsing may be
-       * more convenient since the called does not need to be asynchronous and is safe for
-       * small-to-medium sized spritesheets.
-       *
-       * Other than being synchronous, `parseSync` is otherwise identical to `.parse()`.
-       */
-      parseSync() {
-        this._processFrames(0, true);
-        this._processAnimations();
-        return this.textures;
-      }
-      /**
-       * Process a batch of frames
-       * @param initialFrameIndex - The index of frame to start.
-       * @param processAll - if true will process all frames in a single batch, ignoring BATCH_SIZE - this
-       * is used for synchronous parsing.
-       */
-      _processFrames(initialFrameIndex, processAll = false) {
-        let frameIndex = initialFrameIndex;
-        const maxFrames = processAll ? Infinity : _Spritesheet2.BATCH_SIZE;
-        while (frameIndex - initialFrameIndex < maxFrames && frameIndex < this._frameKeys.length) {
-          const i = this._frameKeys[frameIndex];
-          const data = this._frames[i];
-          const rect = data.frame;
-          if (rect) {
-            let frame = null;
-            let trim = null;
-            const sourceSize = data.trimmed !== false && data.sourceSize ? data.sourceSize : data.frame;
-            const orig = new Rectangle(
-              0,
-              0,
-              Math.floor(sourceSize.w) / this.resolution,
-              Math.floor(sourceSize.h) / this.resolution
-            );
-            if (data.rotated) {
-              frame = new Rectangle(
-                Math.floor(rect.x) / this.resolution,
-                Math.floor(rect.y) / this.resolution,
-                Math.floor(rect.h) / this.resolution,
-                Math.floor(rect.w) / this.resolution
-              );
-            } else {
-              frame = new Rectangle(
-                Math.floor(rect.x) / this.resolution,
-                Math.floor(rect.y) / this.resolution,
-                Math.floor(rect.w) / this.resolution,
-                Math.floor(rect.h) / this.resolution
-              );
-            }
-            if (data.trimmed !== false && data.spriteSourceSize) {
-              trim = new Rectangle(
-                Math.floor(data.spriteSourceSize.x) / this.resolution,
-                Math.floor(data.spriteSourceSize.y) / this.resolution,
-                Math.floor(rect.w) / this.resolution,
-                Math.floor(rect.h) / this.resolution
-              );
-            }
-            this.textures[i] = new Texture({
-              source: this.textureSource,
-              frame,
-              orig,
-              trim,
-              rotate: data.rotated ? 2 : 0,
-              defaultAnchor: data.anchor,
-              defaultBorders: data.borders,
-              label: i.toString()
-            });
-          }
-          frameIndex++;
-        }
-      }
-      /** Parse animations config. */
-      _processAnimations() {
-        const animations = this.data.animations || {};
-        for (const animName in animations) {
-          this.animations[animName] = [];
-          for (let i = 0; i < animations[animName].length; i++) {
-            const frameName = animations[animName][i];
-            this.animations[animName].push(this.textures[frameName]);
-          }
-        }
-      }
-      /** The parse has completed. */
-      _parseComplete() {
-        const callback = this._callback;
-        this._callback = null;
-        this._batchIndex = 0;
-        callback.call(this, this.textures);
-      }
-      /** Begin the next batch of textures. */
-      _nextBatch() {
-        this._processFrames(this._batchIndex * _Spritesheet2.BATCH_SIZE);
-        this._batchIndex++;
-        setTimeout(() => {
-          if (this._batchIndex * _Spritesheet2.BATCH_SIZE < this._frameKeys.length) {
-            this._nextBatch();
-          } else {
-            this._processAnimations();
-            this._parseComplete();
-          }
-        }, 0);
-      }
-      /**
-       * Destroy Spritesheet and don't use after this.
-       * @param {boolean} [destroyBase=false] - Whether to destroy the base texture as well
-       */
-      destroy(destroyBase = false) {
-        for (const i in this.textures) {
-          this.textures[i].destroy();
-        }
-        this._frames = null;
-        this._frameKeys = null;
-        this.data = null;
-        this.textures = null;
-        if (destroyBase) {
-          this._texture?.destroy();
-          this.textureSource.destroy();
-        }
-        this._texture = null;
-        this.textureSource = null;
-        this.linkedSheets = [];
-      }
-    };
-    _Spritesheet.BATCH_SIZE = 1e3;
-    Spritesheet = _Spritesheet;
-  }
-});
-
-// node_modules/pixi.js/lib/spritesheet/spritesheetAsset.mjs
-function getCacheableAssets(keys, asset, ignoreMultiPack) {
-  const out2 = {};
-  keys.forEach((key) => {
-    out2[key] = asset;
-  });
-  Object.keys(asset.textures).forEach((key) => {
-    out2[`${asset.cachePrefix}${key}`] = asset.textures[key];
-  });
-  if (!ignoreMultiPack) {
-    const basePath = path.dirname(keys[0]);
-    asset.linkedSheets.forEach((item, i) => {
-      const out22 = getCacheableAssets([`${basePath}/${asset.data.meta.related_multi_packs[i]}`], item, true);
-      Object.assign(out2, out22);
-    });
-  }
-  return out2;
-}
-var validImages, spritesheetAsset;
-var init_spritesheetAsset = __esm({
-  "node_modules/pixi.js/lib/spritesheet/spritesheetAsset.mjs"() {
-    init_LoaderParser();
-    init_Resolver();
-    init_copySearchParams();
-    init_Extensions();
-    init_Texture();
-    init_path();
-    init_Spritesheet();
-    validImages = [
-      "jpg",
-      "png",
-      "jpeg",
-      "avif",
-      "webp",
-      "basis",
-      "etc2",
-      "bc7",
-      "bc6h",
-      "bc5",
-      "bc4",
-      "bc3",
-      "bc2",
-      "bc1",
-      "eac",
-      "astc"
-    ];
-    spritesheetAsset = {
-      extension: ExtensionType.Asset,
-      /** Handle the caching of the related Spritesheet Textures */
-      cache: {
-        test: (asset) => asset instanceof Spritesheet,
-        getCacheableAssets: (keys, asset) => getCacheableAssets(keys, asset, false)
-      },
-      /** Resolve the resolution of the asset. */
-      resolver: {
-        extension: {
-          type: ExtensionType.ResolveParser,
-          name: "resolveSpritesheet"
-        },
-        test: (value) => {
-          const tempURL = value.split("?")[0];
-          const split = tempURL.split(".");
-          const extension = split.pop();
-          const format = split.pop();
-          return extension === "json" && validImages.includes(format);
-        },
-        parse: (value) => {
-          const split = value.split(".");
-          return {
-            resolution: parseFloat(Resolver.RETINA_PREFIX.exec(value)?.[1] ?? "1"),
-            format: split[split.length - 2],
-            src: value
-          };
-        }
-      },
-      /**
-       * Loader plugin that parses sprite sheets!
-       * once the JSON has been loaded this checks to see if the JSON is spritesheet data.
-       * If it is, we load the spritesheets image and parse the data into Spritesheet
-       * All textures in the sprite sheet are then added to the cache
-       */
-      loader: {
-        /** used for deprecation purposes */
-        name: "spritesheetLoader",
-        id: "spritesheet",
-        extension: {
-          type: ExtensionType.LoadParser,
-          priority: LoaderParserPriority.Normal,
-          name: "spritesheetLoader"
-        },
-        async testParse(asset, options) {
-          return path.extname(options.src).toLowerCase() === ".json" && !!asset.frames;
-        },
-        async parse(asset, options, loader) {
-          const {
-            texture: imageTexture,
-            // if user need to use preloaded texture
-            imageFilename,
-            // if user need to use custom filename (not from jsonFile.meta.image)
-            textureOptions,
-            // if user need to set texture options on texture
-            cachePrefix
-            // if user need to use custom cache prefix
-          } = options?.data ?? {};
-          let basePath = path.dirname(options.src);
-          if (basePath && basePath.lastIndexOf("/") !== basePath.length - 1) {
-            basePath += "/";
-          }
-          let texture;
-          if (imageTexture instanceof Texture) {
-            texture = imageTexture;
-          } else {
-            const imagePath = copySearchParams(basePath + (imageFilename ?? asset.meta.image), options.src);
-            const assets = await loader.load([{ src: imagePath, data: textureOptions }]);
-            texture = assets[imagePath];
-          }
-          const spritesheet = new Spritesheet({
-            texture: texture.source,
-            data: asset,
-            cachePrefix
-          });
-          await spritesheet.parse();
-          const multiPacks = asset?.meta?.related_multi_packs;
-          if (Array.isArray(multiPacks)) {
-            const promises = [];
-            for (const item of multiPacks) {
-              if (typeof item !== "string") {
-                continue;
-              }
-              let itemUrl = basePath + item;
-              if (options.data?.ignoreMultiPack) {
-                continue;
-              }
-              itemUrl = copySearchParams(itemUrl, options.src);
-              promises.push(loader.load({
-                src: itemUrl,
-                data: {
-                  textureOptions,
-                  ignoreMultiPack: true
-                }
-              }));
-            }
-            const res = await Promise.all(promises);
-            spritesheet.linkedSheets = res;
-            res.forEach((item) => {
-              item.linkedSheets = [spritesheet].concat(spritesheet.linkedSheets.filter((sp) => sp !== item));
-            });
-          }
-          return spritesheet;
-        },
-        async unload(spritesheet, _resolvedAsset, loader) {
-          await loader.unload(spritesheet.textureSource._sourceOrigin);
-          spritesheet.destroy(false);
-        }
-      }
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/spritesheet/init.mjs
-var init_init4 = __esm({
-  "node_modules/pixi.js/lib/spritesheet/init.mjs"() {
-    init_Extensions();
-    init_spritesheetAsset();
-    extensions.add(spritesheetAsset);
-  }
-});
-
-// node_modules/pixi.js/lib/utils/data/updateQuadBounds.mjs
-function updateQuadBounds(bounds, anchor, texture) {
-  const { width, height } = texture.orig;
-  const trim = texture.trim;
-  if (trim) {
-    const sourceWidth = trim.width;
-    const sourceHeight = trim.height;
-    bounds.minX = trim.x - anchor._x * width;
-    bounds.maxX = bounds.minX + sourceWidth;
-    bounds.minY = trim.y - anchor._y * height;
-    bounds.maxY = bounds.minY + sourceHeight;
-  } else {
-    bounds.minX = -anchor._x * width;
-    bounds.maxX = bounds.minX + width;
-    bounds.minY = -anchor._y * height;
-    bounds.maxY = bounds.minY + height;
-  }
-}
-var init_updateQuadBounds = __esm({
-  "node_modules/pixi.js/lib/utils/data/updateQuadBounds.mjs"() {
-    "use strict";
-  }
-});
-
-// node_modules/pixi.js/lib/scene/sprite/Sprite.mjs
-var Sprite;
-var init_Sprite = __esm({
-  "node_modules/pixi.js/lib/scene/sprite/Sprite.mjs"() {
-    init_ObservablePoint();
-    init_Texture();
-    init_updateQuadBounds();
-    init_deprecation();
-    init_ViewContainer();
-    Sprite = class _Sprite extends ViewContainer {
-      /**
-       * @param options - The options for creating the sprite.
-       */
-      constructor(options = Texture.EMPTY) {
-        if (options instanceof Texture) {
-          options = { texture: options };
-        }
-        const { texture = Texture.EMPTY, anchor, roundPixels, width, height, ...rest } = options;
-        super({
-          label: "Sprite",
-          ...rest
-        });
-        this.renderPipeId = "sprite";
-        this.batched = true;
-        this._visualBounds = { minX: 0, maxX: 1, minY: 0, maxY: 0 };
-        this._anchor = new ObservablePoint(
-          {
-            _onUpdate: () => {
-              this.onViewUpdate();
-            }
-          }
-        );
-        if (anchor) {
-          this.anchor = anchor;
-        } else if (texture.defaultAnchor) {
-          this.anchor = texture.defaultAnchor;
-        }
-        this.texture = texture;
-        this.allowChildren = false;
-        this.roundPixels = roundPixels ?? false;
-        if (width !== void 0) this.width = width;
-        if (height !== void 0) this.height = height;
-      }
-      /**
-       * Creates a new sprite based on a source texture, image, video, or canvas element.
-       * This is a convenience method that automatically creates and manages textures.
-       * @example
-       * ```ts
-       * // Create from path or URL
-       * const sprite = Sprite.from('assets/image.png');
-       *
-       * // Create from existing texture
-       * const sprite = Sprite.from(texture);
-       *
-       * // Create from canvas
-       * const canvas = document.createElement('canvas');
-       * const sprite = Sprite.from(canvas, true); // Skip caching new texture
-       * ```
-       * @param source - The source to create the sprite from. Can be a path to an image, a texture,
-       * or any valid texture source (canvas, video, etc.)
-       * @param skipCache - Whether to skip adding to the texture cache when creating a new texture
-       * @returns A new sprite based on the source
-       * @see {@link Texture.from} For texture creation details
-       * @see {@link Assets} For asset loading and management
-       */
-      static from(source3, skipCache = false) {
-        if (source3 instanceof Texture) {
-          return new _Sprite(source3);
-        }
-        return new _Sprite(Texture.from(source3, skipCache));
-      }
-      set texture(value) {
-        value || (value = Texture.EMPTY);
-        const currentTexture = this._texture;
-        if (currentTexture === value) return;
-        if (currentTexture && currentTexture.dynamic) currentTexture.off("update", this.onViewUpdate, this);
-        if (value.dynamic) value.on("update", this.onViewUpdate, this);
-        this._texture = value;
-        if (this._width) {
-          this._setWidth(this._width, this._texture.orig.width);
-        }
-        if (this._height) {
-          this._setHeight(this._height, this._texture.orig.height);
-        }
-        this.onViewUpdate();
-      }
-      /**
-       * The texture that is displayed by the sprite. When changed, automatically updates
-       * the sprite dimensions and manages texture event listeners.
-       * @example
-       * ```ts
-       * // Create sprite with texture
-       * const sprite = new Sprite({
-       *     texture: Texture.from('sprite.png')
-       * });
-       *
-       * // Update texture
-       * sprite.texture = Texture.from('newSprite.png');
-       *
-       * // Use texture from spritesheet
-       * const sheet = await Assets.load('spritesheet.json');
-       * sprite.texture = sheet.textures['frame1.png'];
-       *
-       * // Reset to empty texture
-       * sprite.texture = Texture.EMPTY;
-       * ```
-       * @see {@link Texture} For texture creation and management
-       * @see {@link Assets} For asset loading
-       */
-      get texture() {
-        return this._texture;
-      }
-      /**
-       * The bounds of the sprite, taking into account the texture's trim area.
-       * @example
-       * ```ts
-       * const texture = new Texture({
-       *     source: new TextureSource({ width: 300, height: 300 }),
-       *     frame: new Rectangle(196, 66, 58, 56),
-       *     trim: new Rectangle(4, 4, 58, 56),
-       *     orig: new Rectangle(0, 0, 64, 64),
-       *     rotate: 2,
-       * });
-       * const sprite = new Sprite(texture);
-       * const visualBounds = sprite.visualBounds;
-       * // console.log(visualBounds); // { minX: -4, maxX: 62, minY: -4, maxY: 60 }
-       */
-      get visualBounds() {
-        updateQuadBounds(this._visualBounds, this._anchor, this._texture);
-        return this._visualBounds;
-      }
-      /**
-       * @deprecated
-       * @ignore
-       */
-      get sourceBounds() {
-        deprecation("8.6.1", "Sprite.sourceBounds is deprecated, use visualBounds instead.");
-        return this.visualBounds;
-      }
-      /** @private */
-      updateBounds() {
-        const anchor = this._anchor;
-        const texture = this._texture;
-        const bounds = this._bounds;
-        const { width, height } = texture.orig;
-        bounds.minX = -anchor._x * width;
-        bounds.maxX = bounds.minX + width;
-        bounds.minY = -anchor._y * height;
-        bounds.maxY = bounds.minY + height;
-      }
-      /**
-       * Destroys this sprite renderable and optionally its texture.
-       * @param options - Options parameter. A boolean will act as if all options
-       *  have been set to that value
-       * @example
-       * sprite.destroy();
-       * sprite.destroy(true);
-       * sprite.destroy({ texture: true, textureSource: true });
-       */
-      destroy(options = false) {
-        super.destroy(options);
-        const destroyTexture = typeof options === "boolean" ? options : options?.texture;
-        if (destroyTexture) {
-          const destroyTextureSource = typeof options === "boolean" ? options : options?.textureSource;
-          this._texture.destroy(destroyTextureSource);
-        }
-        this._texture = null;
-        this._visualBounds = null;
-        this._bounds = null;
-        this._anchor = null;
-      }
-      /**
-       * The anchor sets the origin point of the sprite. The default value is taken from the {@link Texture}
-       * and passed to the constructor.
-       *
-       * - The default is `(0,0)`, this means the sprite's origin is the top left.
-       * - Setting the anchor to `(0.5,0.5)` means the sprite's origin is centered.
-       * - Setting the anchor to `(1,1)` would mean the sprite's origin point will be the bottom right corner.
-       *
-       * If you pass only single parameter, it will set both x and y to the same value as shown in the example below.
-       * @example
-       * ```ts
-       * // Center the anchor point
-       * sprite.anchor = 0.5; // Sets both x and y to 0.5
-       * sprite.position.set(400, 300); // Sprite will be centered at this position
-       *
-       * // Set specific x/y anchor points
-       * sprite.anchor = {
-       *     x: 1, // Right edge
-       *     y: 0  // Top edge
-       * };
-       *
-       * // Using individual coordinates
-       * sprite.anchor.set(0.5, 1); // Center-bottom
-       *
-       * // For rotation around center
-       * sprite.anchor.set(0.5);
-       * sprite.rotation = Math.PI / 4; // 45 degrees around center
-       *
-       * // For scaling from center
-       * sprite.anchor.set(0.5);
-       * sprite.scale.set(2); // Scales from center point
-       * ```
-       */
-      get anchor() {
-        return this._anchor;
-      }
-      set anchor(value) {
-        typeof value === "number" ? this._anchor.set(value) : this._anchor.copyFrom(value);
-      }
-      /**
-       * The width of the sprite, setting this will actually modify the scale to achieve the value set.
-       * @example
-       * ```ts
-       * // Set width directly
-       * sprite.width = 200;
-       * console.log(sprite.scale.x); // Scale adjusted to match width
-       *
-       * // Set width while preserving aspect ratio
-       * const ratio = sprite.height / sprite.width;
-       * sprite.width = 300;
-       * sprite.height = 300 * ratio;
-       *
-       * // For better performance when setting both width and height
-       * sprite.setSize(300, 400); // Avoids recalculating bounds twice
-       *
-       * // Reset to original texture size
-       * sprite.width = sprite.texture.orig.width;
-       * ```
-       */
-      get width() {
-        return Math.abs(this.scale.x) * this._texture.orig.width;
-      }
-      set width(value) {
-        this._setWidth(value, this._texture.orig.width);
-        this._width = value;
-      }
-      /**
-       * The height of the sprite, setting this will actually modify the scale to achieve the value set.
-       * @example
-       * ```ts
-       * // Set height directly
-       * sprite.height = 150;
-       * console.log(sprite.scale.y); // Scale adjusted to match height
-       *
-       * // Set height while preserving aspect ratio
-       * const ratio = sprite.width / sprite.height;
-       * sprite.height = 200;
-       * sprite.width = 200 * ratio;
-       *
-       * // For better performance when setting both width and height
-       * sprite.setSize(300, 400); // Avoids recalculating bounds twice
-       *
-       * // Reset to original texture size
-       * sprite.height = sprite.texture.orig.height;
-       * ```
-       */
-      get height() {
-        return Math.abs(this.scale.y) * this._texture.orig.height;
-      }
-      set height(value) {
-        this._setHeight(value, this._texture.orig.height);
-        this._height = value;
-      }
-      /**
-       * Retrieves the size of the Sprite as a [Size]{@link Size} object based on the texture dimensions and scale.
-       * This is faster than getting width and height separately as it only calculates the bounds once.
-       * @example
-       * ```ts
-       * // Basic size retrieval
-       * const sprite = new Sprite(Texture.from('sprite.png'));
-       * const size = sprite.getSize();
-       * console.log(`Size: ${size.width}x${size.height}`);
-       *
-       * // Reuse existing size object
-       * const reuseSize = { width: 0, height: 0 };
-       * sprite.getSize(reuseSize);
-       * ```
-       * @param out - Optional object to store the size in, to avoid allocating a new object
-       * @returns The size of the Sprite
-       * @see {@link Sprite#width} For getting just the width
-       * @see {@link Sprite#height} For getting just the height
-       * @see {@link Sprite#setSize} For setting both width and height
-       */
-      getSize(out2) {
-        out2 || (out2 = {});
-        out2.width = Math.abs(this.scale.x) * this._texture.orig.width;
-        out2.height = Math.abs(this.scale.y) * this._texture.orig.height;
-        return out2;
-      }
-      /**
-       * Sets the size of the Sprite to the specified width and height.
-       * This is faster than setting width and height separately as it only recalculates bounds once.
-       * @example
-       * ```ts
-       * // Basic size setting
-       * const sprite = new Sprite(Texture.from('sprite.png'));
-       * sprite.setSize(100, 200); // Width: 100, Height: 200
-       *
-       * // Set uniform size
-       * sprite.setSize(100); // Sets both width and height to 100
-       *
-       * // Set size with object
-       * sprite.setSize({
-       *     width: 200,
-       *     height: 300
-       * });
-       *
-       * // Reset to texture size
-       * sprite.setSize(
-       *     sprite.texture.orig.width,
-       *     sprite.texture.orig.height
-       * );
-       * ```
-       * @param value - This can be either a number or a {@link Size} object
-       * @param height - The height to set. Defaults to the value of `width` if not provided
-       * @see {@link Sprite#width} For setting width only
-       * @see {@link Sprite#height} For setting height only
-       * @see {@link Sprite#texture} For the source dimensions
-       */
-      setSize(value, height) {
-        if (typeof value === "object") {
-          height = value.height ?? value.width;
-          value = value.width;
-        } else {
-          height ?? (height = value);
-        }
-        value !== void 0 && this._setWidth(value, this._texture.orig.width);
-        height !== void 0 && this._setHeight(height, this._texture.orig.height);
-      }
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/mask/utils/addMaskBounds.mjs
-function addMaskBounds(mask, bounds, skipUpdateTransform) {
-  const boundsToMask = tempBounds;
-  mask.measurable = true;
-  getGlobalBounds(mask, skipUpdateTransform, boundsToMask);
-  bounds.addBoundsMask(boundsToMask);
-  mask.measurable = false;
-}
-var tempBounds;
-var init_addMaskBounds = __esm({
-  "node_modules/pixi.js/lib/rendering/mask/utils/addMaskBounds.mjs"() {
-    init_Bounds();
-    init_getGlobalBounds();
-    tempBounds = new Bounds();
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/mask/utils/addMaskLocalBounds.mjs
-function addMaskLocalBounds(mask, bounds, localRoot) {
-  const boundsToMask = boundsPool.get();
-  mask.measurable = true;
-  const tempMatrix9 = matrixPool.get().identity();
-  const relativeMask = getMatrixRelativeToParent(mask, localRoot, tempMatrix9);
-  getLocalBounds(mask, boundsToMask, relativeMask);
-  mask.measurable = false;
-  bounds.addBoundsMask(boundsToMask);
-  matrixPool.return(tempMatrix9);
-  boundsPool.return(boundsToMask);
-}
-function getMatrixRelativeToParent(target, root, matrix) {
-  if (!target) {
-    warn("Mask bounds, renderable is not inside the root container");
-    return matrix;
-  }
-  if (target !== root) {
-    getMatrixRelativeToParent(target.parent, root, matrix);
-    target.updateLocalTransform();
-    matrix.append(target.localTransform);
-  }
-  return matrix;
-}
-var init_addMaskLocalBounds = __esm({
-  "node_modules/pixi.js/lib/rendering/mask/utils/addMaskLocalBounds.mjs"() {
-    init_getLocalBounds();
-    init_matrixAndBoundsPool();
-    init_warn();
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/mask/alpha/AlphaMask.mjs
-var AlphaMask;
-var init_AlphaMask = __esm({
-  "node_modules/pixi.js/lib/rendering/mask/alpha/AlphaMask.mjs"() {
-    init_Extensions();
-    init_Sprite();
-    init_addMaskBounds();
-    init_addMaskLocalBounds();
-    AlphaMask = class {
-      constructor(options) {
-        this.priority = 0;
-        this.inverse = false;
-        this.channel = "red";
-        this.pipe = "alphaMask";
-        if (options?.mask) {
-          this.init(options.mask);
-        }
-      }
-      init(mask) {
-        this.mask = mask;
-        this.renderMaskToTexture = !(mask instanceof Sprite);
-        this.mask.renderable = this.renderMaskToTexture;
-        this.mask.includeInBuild = !this.renderMaskToTexture;
-        this.mask.measurable = false;
-      }
-      reset() {
-        if (this.mask === null) return;
-        this.mask.measurable = true;
-        this.mask = null;
-      }
-      addBounds(bounds, skipUpdateTransform) {
-        if (!this.inverse) {
-          addMaskBounds(this.mask, bounds, skipUpdateTransform);
-        }
-      }
-      addLocalBounds(bounds, localRoot) {
-        addMaskLocalBounds(this.mask, bounds, localRoot);
-      }
-      containsPoint(point, hitTestFn) {
-        const mask = this.mask;
-        return hitTestFn(mask, point);
-      }
-      destroy() {
-        this.reset();
-      }
-      static test(mask) {
-        return mask instanceof Sprite;
-      }
-    };
-    AlphaMask.extension = ExtensionType.MaskEffect;
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/mask/color/ColorMask.mjs
-var ColorMask;
-var init_ColorMask = __esm({
-  "node_modules/pixi.js/lib/rendering/mask/color/ColorMask.mjs"() {
-    init_Extensions();
-    ColorMask = class {
-      constructor(options) {
-        this.priority = 0;
-        this.pipe = "colorMask";
-        if (options?.mask) {
-          this.init(options.mask);
-        }
-      }
-      init(mask) {
-        this.mask = mask;
-      }
-      destroy() {
-      }
-      static test(mask) {
-        return typeof mask === "number";
-      }
-    };
-    ColorMask.extension = ExtensionType.MaskEffect;
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/mask/stencil/StencilMask.mjs
-var StencilMask;
-var init_StencilMask = __esm({
-  "node_modules/pixi.js/lib/rendering/mask/stencil/StencilMask.mjs"() {
-    init_Extensions();
-    init_Container();
-    init_addMaskBounds();
-    init_addMaskLocalBounds();
-    StencilMask = class {
-      constructor(options) {
-        this.priority = 0;
-        this.pipe = "stencilMask";
-        if (options?.mask) {
-          this.init(options.mask);
-        }
-      }
-      init(mask) {
-        this.mask = mask;
-        this.mask.includeInBuild = false;
-        this.mask.measurable = false;
-      }
-      reset() {
-        if (this.mask === null) return;
-        this.mask.measurable = true;
-        this.mask.includeInBuild = true;
-        this.mask = null;
-      }
-      addBounds(bounds, skipUpdateTransform) {
-        addMaskBounds(this.mask, bounds, skipUpdateTransform);
-      }
-      addLocalBounds(bounds, localRoot) {
-        addMaskLocalBounds(this.mask, bounds, localRoot);
-      }
-      containsPoint(point, hitTestFn) {
-        const mask = this.mask;
-        return hitTestFn(mask, point);
-      }
-      destroy() {
-        this.reset();
-      }
-      static test(mask) {
-        return mask instanceof Container;
-      }
-    };
-    StencilMask.extension = ExtensionType.MaskEffect;
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/shared/texture/sources/CanvasSource.mjs
-var CanvasSource;
-var init_CanvasSource = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/shared/texture/sources/CanvasSource.mjs"() {
-    init_adapter();
-    init_Extensions();
-    init_TextureSource();
-    CanvasSource = class extends TextureSource {
-      constructor(options) {
-        if (!options.resource) {
-          options.resource = DOMAdapter.get().createCanvas();
-        }
-        if (!options.width) {
-          options.width = options.resource.width;
-          if (!options.autoDensity) {
-            options.width /= options.resolution;
-          }
-        }
-        if (!options.height) {
-          options.height = options.resource.height;
-          if (!options.autoDensity) {
-            options.height /= options.resolution;
-          }
-        }
-        super(options);
-        this.uploadMethodId = "image";
-        this.autoDensity = options.autoDensity;
-        this.resizeCanvas();
-        this.transparent = !!options.transparent;
-      }
-      resizeCanvas() {
-        if (this.autoDensity && "style" in this.resource) {
-          this.resource.style.width = `${this.width}px`;
-          this.resource.style.height = `${this.height}px`;
-        }
-        if (this.resource.width !== this.pixelWidth || this.resource.height !== this.pixelHeight) {
-          this.resource.width = this.pixelWidth;
-          this.resource.height = this.pixelHeight;
-        }
-      }
-      resize(width = this.width, height = this.height, resolution = this._resolution) {
-        const didResize = super.resize(width, height, resolution);
-        if (didResize) {
-          this.resizeCanvas();
-        }
-        return didResize;
-      }
-      static test(resource) {
-        return globalThis.HTMLCanvasElement && resource instanceof HTMLCanvasElement || globalThis.OffscreenCanvas && resource instanceof OffscreenCanvas;
-      }
-      /**
-       * Returns the 2D rendering context for the canvas.
-       * Caches the context after creating it.
-       * @returns The 2D rendering context of the canvas.
-       */
-      get context2D() {
-        return this._context2D || (this._context2D = this.resource.getContext("2d"));
-      }
-    };
-    CanvasSource.extension = ExtensionType.TextureSource;
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/shared/texture/sources/ImageSource.mjs
-var ImageSource;
-var init_ImageSource = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/shared/texture/sources/ImageSource.mjs"() {
-    init_Extensions();
-    init_TextureSource();
-    ImageSource = class extends TextureSource {
-      constructor(options) {
-        super(options);
-        this.uploadMethodId = "image";
-        this.autoGarbageCollect = true;
-      }
-      static test(resource) {
-        return globalThis.HTMLImageElement && resource instanceof HTMLImageElement || typeof ImageBitmap !== "undefined" && resource instanceof ImageBitmap || globalThis.VideoFrame && resource instanceof VideoFrame;
-      }
-    };
-    ImageSource.extension = ExtensionType.TextureSource;
-  }
-});
-
-// node_modules/pixi.js/lib/utils/browser/detectVideoAlphaMode.mjs
-async function detectVideoAlphaMode() {
-  promise ?? (promise = (async () => {
-    const canvas = DOMAdapter.get().createCanvas(1, 1);
-    const gl = canvas.getContext("webgl");
-    if (!gl) {
-      return "premultiply-alpha-on-upload";
-    }
-    const video = await new Promise((resolve) => {
-      const video2 = document.createElement("video");
-      video2.onloadeddata = () => resolve(video2);
-      video2.onerror = () => resolve(null);
-      video2.autoplay = false;
-      video2.crossOrigin = "anonymous";
-      video2.preload = "auto";
-      video2.src = "data:video/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAHTEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHGTbuMU6uEElTDZ1OsggEXTbuMU6uEHFO7a1OsggG97AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmoCrXsYMPQkBNgIRMYXZmV0GETGF2ZkSJiEBEAAAAAAAAFlSua8yuAQAAAAAAAEPXgQFzxYgAAAAAAAAAAZyBACK1nIN1bmSIgQCGhVZfVlA5g4EBI+ODhAJiWgDglLCBArqBApqBAlPAgQFVsIRVuYEBElTDZ9Vzc9JjwItjxYgAAAAAAAAAAWfInEWjh0VOQ09ERVJEh49MYXZjIGxpYnZweC12cDlnyKJFo4hEVVJBVElPTkSHlDAwOjAwOjAwLjA0MDAwMDAwMAAAH0O2dcfngQCgwqGggQAAAIJJg0IAABAAFgA4JBwYSgAAICAAEb///4r+AAB1oZ2mm+6BAaWWgkmDQgAAEAAWADgkHBhKAAAgIABIQBxTu2uRu4+zgQC3iveBAfGCAXHwgQM=";
-      video2.load();
-    });
-    if (!video) {
-      return "premultiply-alpha-on-upload";
-    }
-    const texture = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, texture);
-    const framebuffer = gl.createFramebuffer();
-    gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
-    gl.framebufferTexture2D(
-      gl.FRAMEBUFFER,
-      gl.COLOR_ATTACHMENT0,
-      gl.TEXTURE_2D,
-      texture,
-      0
-    );
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
-    const pixel = new Uint8Array(4);
-    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
-    gl.deleteFramebuffer(framebuffer);
-    gl.deleteTexture(texture);
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
-    return pixel[0] <= pixel[3] ? "premultiplied-alpha" : "premultiply-alpha-on-upload";
-  })());
-  return promise;
-}
-var promise;
-var init_detectVideoAlphaMode = __esm({
-  "node_modules/pixi.js/lib/utils/browser/detectVideoAlphaMode.mjs"() {
-    init_adapter();
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/shared/texture/sources/VideoSource.mjs
-var _VideoSource, VideoSource;
-var init_VideoSource = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/shared/texture/sources/VideoSource.mjs"() {
-    init_Extensions();
-    init_Ticker();
-    init_detectVideoAlphaMode();
-    init_TextureSource();
-    _VideoSource = class _VideoSource2 extends TextureSource {
-      constructor(options) {
-        super(options);
-        this.isReady = false;
-        this.uploadMethodId = "video";
-        options = {
-          ..._VideoSource2.defaultOptions,
-          ...options
-        };
-        this._autoUpdate = true;
-        this._isConnectedToTicker = false;
-        this._updateFPS = options.updateFPS || 0;
-        this._msToNextUpdate = 0;
-        this.autoPlay = options.autoPlay !== false;
-        this.alphaMode = options.alphaMode ?? "premultiply-alpha-on-upload";
-        this._videoFrameRequestCallback = this._videoFrameRequestCallback.bind(this);
-        this._videoFrameRequestCallbackHandle = null;
-        this._load = null;
-        this._resolve = null;
-        this._reject = null;
-        this._onCanPlay = this._onCanPlay.bind(this);
-        this._onCanPlayThrough = this._onCanPlayThrough.bind(this);
-        this._onError = this._onError.bind(this);
-        this._onPlayStart = this._onPlayStart.bind(this);
-        this._onPlayStop = this._onPlayStop.bind(this);
-        this._onSeeked = this._onSeeked.bind(this);
-        this._onLoadedMetadata = this._onLoadedMetadata.bind(this);
-        if (options.autoLoad !== false) {
-          void this.load();
-        }
-      }
-      /** Update the video frame if the source is not destroyed and meets certain conditions. */
-      updateFrame() {
-        if (this.destroyed) {
-          return;
-        }
-        if (this._updateFPS) {
-          const elapsedMS = Ticker.shared.elapsedMS * this.resource.playbackRate;
-          this._msToNextUpdate = Math.floor(this._msToNextUpdate - elapsedMS);
-        }
-        if (!this._updateFPS || this._msToNextUpdate <= 0) {
-          this._msToNextUpdate = this._updateFPS ? Math.floor(1e3 / this._updateFPS) : 0;
-        }
-        if (this.isValid) {
-          this.update();
-        }
-      }
-      /** Callback to update the video frame and potentially request the next frame update. */
-      _videoFrameRequestCallback() {
-        this.updateFrame();
-        if (this.destroyed) {
-          this._videoFrameRequestCallbackHandle = null;
-        } else {
-          this._videoFrameRequestCallbackHandle = this.resource.requestVideoFrameCallback(
-            this._videoFrameRequestCallback
-          );
-        }
-      }
-      /**
-       * Checks if the resource has valid dimensions.
-       * @returns {boolean} True if width and height are set, otherwise false.
-       */
-      get isValid() {
-        return !!this.resource.videoWidth && !!this.resource.videoHeight;
-      }
-      /**
-       * Start preloading the video resource.
-       * @returns {Promise<this>} Handle the validate event
-       */
-      async load() {
-        if (this._load) {
-          return this._load;
-        }
-        const source3 = this.resource;
-        const options = this.options;
-        if ((source3.readyState === source3.HAVE_ENOUGH_DATA || source3.readyState === source3.HAVE_FUTURE_DATA) && source3.width && source3.height) {
-          source3.complete = true;
-        }
-        source3.addEventListener("play", this._onPlayStart);
-        source3.addEventListener("pause", this._onPlayStop);
-        source3.addEventListener("seeked", this._onSeeked);
-        if (!this._isSourceReady()) {
-          if (!options.preload) {
-            source3.addEventListener("canplay", this._onCanPlay);
-          }
-          source3.addEventListener("canplaythrough", this._onCanPlayThrough);
-          source3.addEventListener("error", this._onError, true);
-        } else {
-          this._mediaReady();
-        }
-        if (!this.isValid) {
-          source3.addEventListener("loadedmetadata", this._onLoadedMetadata);
-        }
-        this.alphaMode = await detectVideoAlphaMode();
-        this._load = new Promise((resolve, reject) => {
-          if (this.isValid) {
-            resolve(this);
-          } else {
-            this._resolve = resolve;
-            this._reject = reject;
-            if (options.preloadTimeoutMs !== void 0) {
-              this._preloadTimeout = setTimeout(() => {
-                this._onError(new ErrorEvent(`Preload exceeded timeout of ${options.preloadTimeoutMs}ms`));
-              });
-            }
-            source3.load();
-          }
-        });
-        return this._load;
-      }
-      /**
-       * Handle video error events.
-       * @param event - The error event
-       */
-      _onError(event) {
-        this.resource.removeEventListener("error", this._onError, true);
-        this.emit("error", event);
-        if (this._reject) {
-          this._reject(event);
-          this._reject = null;
-          this._resolve = null;
-        }
-      }
-      /**
-       * Checks if the underlying source is playing.
-       * @returns True if playing.
-       */
-      _isSourcePlaying() {
-        const source3 = this.resource;
-        return !source3.paused && !source3.ended;
-      }
-      /**
-       * Checks if the underlying source is ready for playing.
-       * @returns True if ready.
-       */
-      _isSourceReady() {
-        const source3 = this.resource;
-        return source3.readyState > 2;
-      }
-      /** Runs the update loop when the video is ready to play. */
-      _onPlayStart() {
-        this._configureAutoUpdate();
-      }
-      /** Stops the update loop when a pause event is triggered. */
-      _onPlayStop() {
-        this._configureAutoUpdate();
-      }
-      /** Handles behavior when the video completes seeking to the current playback position. */
-      _onSeeked() {
-        if (this._autoUpdate && !this._isSourcePlaying()) {
-          this._msToNextUpdate = 0;
-          this.updateFrame();
-          this._msToNextUpdate = 0;
-        }
-      }
-      /** When intrinsic size becomes known after play / canplay (common with MediaStream). */
-      _onLoadedMetadata() {
-        if (!this.isValid) {
-          return;
-        }
-        this._mediaReady();
-      }
-      _onCanPlay() {
-        const source3 = this.resource;
-        source3.removeEventListener("canplay", this._onCanPlay);
-        this._mediaReady();
-      }
-      _onCanPlayThrough() {
-        const source3 = this.resource;
-        source3.removeEventListener("canplaythrough", this._onCanPlayThrough);
-        if (this._preloadTimeout) {
-          clearTimeout(this._preloadTimeout);
-          this._preloadTimeout = void 0;
-        }
-        this._mediaReady();
-      }
-      /** Fired when the video is loaded and ready to play. */
-      _mediaReady() {
-        const source3 = this.resource;
-        if (this.isValid) {
-          this.isReady = true;
-          this.resize(source3.videoWidth, source3.videoHeight);
-        }
-        this._msToNextUpdate = 0;
-        this.updateFrame();
-        this._msToNextUpdate = 0;
-        if (this._resolve && this.isValid) {
-          this._resolve(this);
-          this._resolve = null;
-          this._reject = null;
-        }
-        if (this._isSourcePlaying()) {
-          this._onPlayStart();
-        } else if (this.autoPlay) {
-          void this.resource.play();
-        }
-      }
-      /** Cleans up resources and event listeners associated with this texture. */
-      destroy() {
-        this._configureAutoUpdate();
-        const source3 = this.resource;
-        if (source3) {
-          source3.removeEventListener("play", this._onPlayStart);
-          source3.removeEventListener("pause", this._onPlayStop);
-          source3.removeEventListener("seeked", this._onSeeked);
-          source3.removeEventListener("canplay", this._onCanPlay);
-          source3.removeEventListener("canplaythrough", this._onCanPlayThrough);
-          source3.removeEventListener("loadedmetadata", this._onLoadedMetadata);
-          source3.removeEventListener("error", this._onError, true);
-          source3.pause();
-          source3.src = "";
-          source3.load();
-        }
-        super.destroy();
-      }
-      /** Should the base texture automatically update itself, set to true by default. */
-      get autoUpdate() {
-        return this._autoUpdate;
-      }
-      set autoUpdate(value) {
-        if (value !== this._autoUpdate) {
-          this._autoUpdate = value;
-          this._configureAutoUpdate();
-        }
-      }
-      /**
-       * How many times a second to update the texture from the video.
-       * Leave at 0 to update at every render.
-       * A lower fps can help performance, as updating the texture at 60fps on a 30ps video may not be efficient.
-       */
-      get updateFPS() {
-        return this._updateFPS;
-      }
-      set updateFPS(value) {
-        if (value !== this._updateFPS) {
-          this._updateFPS = value;
-          this._configureAutoUpdate();
-        }
-      }
-      /**
-       * Configures the updating mechanism based on the current state and settings.
-       *
-       * This method decides between using the browser's native video frame callback or a custom ticker
-       * for updating the video frame. It ensures optimal performance and responsiveness
-       * based on the video's state, playback status, and the desired frames-per-second setting.
-       *
-       * - If `_autoUpdate` is enabled and the video source is playing:
-       *   - It will prefer the native video frame callback if available and no specific FPS is set.
-       *   - Otherwise, it will use a custom ticker for manual updates.
-       * - If `_autoUpdate` is disabled or the video isn't playing, any active update mechanisms are halted.
-       */
-      _configureAutoUpdate() {
-        if (this._autoUpdate && this._isSourcePlaying()) {
-          if (!this._updateFPS && this.resource.requestVideoFrameCallback) {
-            if (this._isConnectedToTicker) {
-              Ticker.shared.remove(this.updateFrame, this);
-              this._isConnectedToTicker = false;
-              this._msToNextUpdate = 0;
-            }
-            if (this._videoFrameRequestCallbackHandle === null) {
-              this._videoFrameRequestCallbackHandle = this.resource.requestVideoFrameCallback(
-                this._videoFrameRequestCallback
-              );
-            }
-          } else {
-            if (this._videoFrameRequestCallbackHandle !== null) {
-              this.resource.cancelVideoFrameCallback(this._videoFrameRequestCallbackHandle);
-              this._videoFrameRequestCallbackHandle = null;
-            }
-            if (!this._isConnectedToTicker) {
-              Ticker.shared.add(this.updateFrame, this);
-              this._isConnectedToTicker = true;
-              this._msToNextUpdate = 0;
-            }
-          }
-        } else {
-          if (this._videoFrameRequestCallbackHandle !== null) {
-            this.resource.cancelVideoFrameCallback(this._videoFrameRequestCallbackHandle);
-            this._videoFrameRequestCallbackHandle = null;
-          }
-          if (this._isConnectedToTicker) {
-            Ticker.shared.remove(this.updateFrame, this);
-            this._isConnectedToTicker = false;
-            this._msToNextUpdate = 0;
-          }
-        }
-      }
-      static test(resource) {
-        return globalThis.HTMLVideoElement && resource instanceof HTMLVideoElement;
-      }
-    };
-    _VideoSource.extension = ExtensionType.TextureSource;
-    _VideoSource.defaultOptions = {
-      ...TextureSource.defaultOptions,
-      /** If true, the video will start loading immediately. */
-      autoLoad: true,
-      /** If true, the video will start playing as soon as it is loaded. */
-      autoPlay: true,
-      /** The number of times a second to update the texture from the video. Leave at 0 to update at every render. */
-      updateFPS: 0,
-      /** If true, the video will be loaded with the `crossorigin` attribute. */
-      crossorigin: true,
-      /** If true, the video will loop when it ends. */
-      loop: false,
-      /** If true, the video will be muted. */
-      muted: true,
-      /** If true, the video will play inline. */
-      playsinline: true,
-      /** If true, the video will be preloaded. */
-      preload: false
-    };
-    _VideoSource.MIME_TYPES = {
-      ogv: "video/ogg",
-      mov: "video/quicktime",
-      m4v: "video/mp4"
-    };
-    VideoSource = _VideoSource;
-  }
-});
-
-// node_modules/pixi.js/lib/assets/cache/Cache.mjs
-var CacheClass, Cache;
-var init_Cache = __esm({
-  "node_modules/pixi.js/lib/assets/cache/Cache.mjs"() {
-    init_warn();
-    init_convertToList();
-    CacheClass = class {
-      constructor() {
-        this._parsers = [];
-        this._cache = new Map();
-        this._cacheMap = new Map();
-      }
-      /** Clear all entries. */
-      reset() {
-        this._cacheMap.clear();
-        this._cache.clear();
-      }
-      /**
-       * Check if the key exists
-       * @param key - The key to check
-       */
-      has(key) {
-        return this._cache.has(key);
-      }
-      /**
-       * Fetch entry by key
-       * @param key - The key of the entry to get
-       */
-      get(key) {
-        const result = this._cache.get(key);
-        if (!result) {
-          warn(`[Assets] Asset id ${key} was not found in the Cache`);
-        }
-        return result;
-      }
-      /**
-       * Set a value by key or keys name
-       * @param key - The key or keys to set
-       * @param value - The value to store in the cache or from which cacheable assets will be derived.
-       */
-      set(key, value) {
-        const keys = convertToList(key);
-        let cacheableAssets;
-        for (let i = 0; i < this.parsers.length; i++) {
-          const parser = this.parsers[i];
-          if (parser.test(value)) {
-            cacheableAssets = parser.getCacheableAssets(keys, value);
-            break;
-          }
-        }
-        const cacheableMap = new Map(Object.entries(cacheableAssets || {}));
-        if (!cacheableAssets) {
-          keys.forEach((key2) => {
-            cacheableMap.set(key2, value);
-          });
-        }
-        const cacheKeys = [...cacheableMap.keys()];
-        const cachedAssets = {
-          cacheKeys,
-          keys
-        };
-        keys.forEach((key2) => {
-          this._cacheMap.set(key2, cachedAssets);
-        });
-        cacheKeys.forEach((key2) => {
-          const val = cacheableAssets ? cacheableAssets[key2] : value;
-          if (this._cache.has(key2) && this._cache.get(key2) !== val) {
-            warn("[Cache] already has key:", key2);
-          }
-          this._cache.set(key2, cacheableMap.get(key2));
-        });
-      }
-      /**
-       * Remove entry by key
-       *
-       * This function will also remove any associated alias from the cache also.
-       * @param key - The key of the entry to remove
-       */
-      remove(key) {
-        if (!this._cacheMap.has(key)) {
-          warn(`[Assets] Asset id ${key} was not found in the Cache`);
-          return;
-        }
-        const cacheMap2 = this._cacheMap.get(key);
-        const cacheKeys = cacheMap2.cacheKeys;
-        cacheKeys.forEach((key2) => {
-          this._cache.delete(key2);
-        });
-        cacheMap2.keys.forEach((key2) => {
-          this._cacheMap.delete(key2);
-        });
-      }
-      /**
-       * All loader parsers registered
-       * @advanced
-       */
-      get parsers() {
-        return this._parsers;
-      }
-    };
-    Cache = new CacheClass();
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/shared/texture/utils/textureFrom.mjs
-function textureSourceFrom(options = {}) {
-  const hasResource = options && options.resource;
-  const res = hasResource ? options.resource : options;
-  const opts = hasResource ? options : { resource: options };
-  for (let i = 0; i < sources.length; i++) {
-    const Source = sources[i];
-    if (Source.test(res)) {
-      return new Source(opts);
-    }
-  }
-  throw new Error(`Could not find a source type for resource: ${opts.resource}`);
-}
-function resourceToTexture(options = {}, skipCache = false) {
-  const hasResource = options && options.resource;
-  const resource = hasResource ? options.resource : options;
-  const opts = hasResource ? options : { resource: options };
-  if (!skipCache && Cache.has(resource)) {
-    return Cache.get(resource);
-  }
-  const texture = new Texture({ source: textureSourceFrom(opts) });
-  texture.on("destroy", () => {
-    if (Cache.has(resource)) {
-      Cache.remove(resource);
-    }
-  });
-  if (!skipCache) {
-    Cache.set(resource, texture);
-  }
-  return texture;
-}
-function textureFrom(id, skipCache = false) {
-  if (typeof id === "string") {
-    return Cache.get(id);
-  } else if (id instanceof TextureSource) {
-    return new Texture({ source: id });
-  }
-  return resourceToTexture(id, skipCache);
-}
-var sources;
-var init_textureFrom = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/shared/texture/utils/textureFrom.mjs"() {
-    init_Cache();
-    init_Extensions();
-    init_TextureSource();
-    init_Texture();
-    sources = [];
-    extensions.handleByList(ExtensionType.TextureSource, sources);
-    Texture.from = textureFrom;
-    TextureSource.from = textureSourceFrom;
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/init.mjs
-var init_init5 = __esm({
-  "node_modules/pixi.js/lib/rendering/init.mjs"() {
-    init_Extensions();
-    init_AlphaMask();
-    init_ColorMask();
-    init_StencilMask();
-    init_BufferImageSource();
-    init_CanvasSource();
-    init_ImageSource();
-    init_VideoSource();
-    init_textureFrom();
-    extensions.add(
-      AlphaMask,
-      ColorMask,
-      StencilMask,
-      VideoSource,
-      ImageSource,
-      CanvasSource,
-      BufferImageSource
-    );
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canUseNewCanvasBlendModes.mjs
-function createColoredCanvas(color) {
-  const canvas = DOMAdapter.get().createCanvas(6, 1);
-  const context2 = canvas.getContext("2d");
-  context2.fillStyle = color;
-  context2.fillRect(0, 0, 6, 1);
-  return canvas;
-}
-function canUseNewCanvasBlendModes() {
-  if (canUseNewCanvasBlendModesValue !== void 0) {
-    return canUseNewCanvasBlendModesValue;
-  }
-  try {
-    const magenta = createColoredCanvas("#ff00ff");
-    const yellow = createColoredCanvas("#ffff00");
-    const canvas = DOMAdapter.get().createCanvas(6, 1);
-    const context2 = canvas.getContext("2d");
-    context2.globalCompositeOperation = "multiply";
-    context2.drawImage(magenta, 0, 0);
-    context2.drawImage(yellow, 2, 0);
-    const imageData = context2.getImageData(2, 0, 1, 1);
-    if (!imageData) {
-      canUseNewCanvasBlendModesValue = false;
-    } else {
-      const data = imageData.data;
-      canUseNewCanvasBlendModesValue = data[0] === 255 && data[1] === 0 && data[2] === 0;
-    }
-  } catch (_error) {
-    canUseNewCanvasBlendModesValue = false;
-  }
-  return canUseNewCanvasBlendModesValue;
-}
-var canUseNewCanvasBlendModesValue;
-var init_canUseNewCanvasBlendModes = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canUseNewCanvasBlendModes.mjs"() {
-    init_adapter();
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canvasUtils.mjs
-var canvasUtils;
-var init_canvasUtils = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canvasUtils.mjs"() {
-    init_Color();
-    init_adapter();
-    init_groupD8();
-    init_canUseNewCanvasBlendModes();
-    canvasUtils = {
-      canvas: null,
-      convertTintToImage: false,
-      cacheStepsPerColorChannel: 8,
-      // Resolved on first use rather than at module load: the probe draws to 2D canvases and reads a pixel back,
-      // which can stall the main thread (for example on GPU-rasterized canvases) even when canvas tinting is never used.
-      _canUseMultiply: void 0,
-      get canUseMultiply() {
-        return this._canUseMultiply ?? (this._canUseMultiply = canUseNewCanvasBlendModes());
-      },
-      set canUseMultiply(value) {
-        this._canUseMultiply = value;
-      },
-      _tintMethod: null,
-      get tintMethod() {
-        return this._tintMethod ?? (this._tintMethod = this.canUseMultiply ? this.tintWithMultiply : this.tintWithPerPixel);
-      },
-      set tintMethod(value) {
-        this._tintMethod = value;
-      },
-      _canvasSourceCache: new WeakMap(),
-      _unpremultipliedCache: new WeakMap(),
-      getCanvasSource: (texture) => {
-        const source3 = texture.source;
-        const resource = source3?.resource;
-        if (!resource) {
-          return null;
-        }
-        const isPMA = source3.alphaMode === "premultiplied-alpha";
-        const resourceWidth = source3.resourceWidth ?? source3.pixelWidth;
-        const resourceHeight = source3.resourceHeight ?? source3.pixelHeight;
-        const needsResize = resourceWidth !== source3.pixelWidth || resourceHeight !== source3.pixelHeight;
-        if (isPMA) {
-          if (resource instanceof HTMLCanvasElement || typeof OffscreenCanvas !== "undefined" && resource instanceof OffscreenCanvas) {
-            if (!needsResize) {
-              return resource;
-            }
-          }
-          const cached = canvasUtils._unpremultipliedCache.get(source3);
-          if (cached?.resourceId === source3._resourceId) {
-            return cached.canvas;
-          }
-        }
-        if (resource instanceof Uint8Array || resource instanceof Uint8ClampedArray || resource instanceof Int8Array || resource instanceof Uint16Array || resource instanceof Int16Array || resource instanceof Uint32Array || resource instanceof Int32Array || resource instanceof Float32Array || resource instanceof ArrayBuffer) {
-          const cached = canvasUtils._canvasSourceCache.get(source3);
-          if (cached?.resourceId === source3._resourceId) {
-            return cached.canvas;
-          }
-          const canvas = DOMAdapter.get().createCanvas(source3.pixelWidth, source3.pixelHeight);
-          const context2 = canvas.getContext("2d");
-          const imageData = context2.createImageData(source3.pixelWidth, source3.pixelHeight);
-          const data = imageData.data;
-          const bytes = resource instanceof ArrayBuffer ? new Uint8Array(resource) : new Uint8Array(resource.buffer, resource.byteOffset, resource.byteLength);
-          if (source3.format === "bgra8unorm") {
-            for (let i = 0; i < data.length && i + 3 < bytes.length; i += 4) {
-              data[i] = bytes[i + 2];
-              data[i + 1] = bytes[i + 1];
-              data[i + 2] = bytes[i];
-              data[i + 3] = bytes[i + 3];
-            }
-          } else {
-            data.set(bytes.subarray(0, data.length));
-          }
-          context2.putImageData(imageData, 0, 0);
-          canvasUtils._canvasSourceCache.set(source3, { canvas, resourceId: source3._resourceId });
-          return canvas;
-        }
-        if (isPMA) {
-          const canvas = DOMAdapter.get().createCanvas(source3.pixelWidth, source3.pixelHeight);
-          const context2 = canvas.getContext("2d", { willReadFrequently: true });
-          canvas.width = source3.pixelWidth;
-          canvas.height = source3.pixelHeight;
-          context2.drawImage(resource, 0, 0);
-          const imageData = context2.getImageData(0, 0, canvas.width, canvas.height);
-          const data = imageData.data;
-          for (let i = 0; i < data.length; i += 4) {
-            const a = data[i + 3];
-            if (a > 0) {
-              const alphaInv = 255 / a;
-              data[i] = Math.min(255, data[i] * alphaInv + 0.5);
-              data[i + 1] = Math.min(255, data[i + 1] * alphaInv + 0.5);
-              data[i + 2] = Math.min(255, data[i + 2] * alphaInv + 0.5);
-            }
-          }
-          context2.putImageData(imageData, 0, 0);
-          canvasUtils._unpremultipliedCache.set(source3, { canvas, resourceId: source3._resourceId });
-          return canvas;
-        }
-        if (needsResize) {
-          const cached = canvasUtils._canvasSourceCache.get(source3);
-          if (cached?.resourceId === source3._resourceId) {
-            return cached.canvas;
-          }
-          const canvas = DOMAdapter.get().createCanvas(source3.pixelWidth, source3.pixelHeight);
-          const context2 = canvas.getContext("2d");
-          canvas.width = source3.pixelWidth;
-          canvas.height = source3.pixelHeight;
-          context2.drawImage(resource, 0, 0);
-          canvasUtils._canvasSourceCache.set(source3, { canvas, resourceId: source3._resourceId });
-          return canvas;
-        }
-        return resource;
-      },
-      getTintedCanvas: (sprite, color) => {
-        const texture = sprite.texture;
-        const stringColor = Color.shared.setValue(color).toHex();
-        const cache = texture.tintCache || (texture.tintCache = {});
-        const cachedCanvas = cache[stringColor];
-        const resourceId = texture.source._resourceId;
-        if (cachedCanvas?.tintId === resourceId) {
-          return cachedCanvas;
-        }
-        const canvas = cachedCanvas && "getContext" in cachedCanvas ? cachedCanvas : DOMAdapter.get().createCanvas();
-        canvasUtils.tintMethod(texture, color, canvas);
-        canvas.tintId = resourceId;
-        if (canvasUtils.convertTintToImage && canvas.toDataURL !== void 0) {
-          const tintImage = DOMAdapter.get().createImage();
-          tintImage.src = canvas.toDataURL();
-          tintImage.tintId = resourceId;
-          cache[stringColor] = tintImage;
-        } else {
-          cache[stringColor] = canvas;
-        }
-        return cache[stringColor];
-      },
-      getTintedPattern: (texture, color) => {
-        const stringColor = Color.shared.setValue(color).toHex();
-        const cache = texture.patternCache || (texture.patternCache = {});
-        const resourceId = texture.source._resourceId;
-        let pattern = cache[stringColor];
-        if (pattern?.tintId === resourceId) {
-          return pattern;
-        }
-        if (!canvasUtils.canvas) {
-          canvasUtils.canvas = DOMAdapter.get().createCanvas();
-        }
-        canvasUtils.tintMethod(texture, color, canvasUtils.canvas);
-        const context2 = canvasUtils.canvas.getContext("2d");
-        pattern = context2.createPattern(canvasUtils.canvas, "repeat");
-        pattern.tintId = resourceId;
-        cache[stringColor] = pattern;
-        return pattern;
-      },
-      /**
-       * Applies a transform to a CanvasPattern.
-       * @param pattern - The pattern to apply the transform to.
-       * @param matrix - The matrix to apply.
-       * @param matrix.a
-       * @param matrix.b
-       * @param matrix.c
-       * @param matrix.d
-       * @param matrix.tx
-       * @param matrix.ty
-       * @param invert
-       */
-      applyPatternTransform: (pattern, matrix, invert2 = true) => {
-        if (!matrix) return;
-        const patternAny = pattern;
-        if (!patternAny.setTransform) return;
-        const DOMMatrixCtor = globalThis.DOMMatrix;
-        if (!DOMMatrixCtor) return;
-        const domMatrix = new DOMMatrixCtor([matrix.a, matrix.b, matrix.c, matrix.d, matrix.tx, matrix.ty]);
-        patternAny.setTransform(invert2 ? domMatrix.inverse() : domMatrix);
-      },
-      tintWithMultiply: (texture, color, canvas) => {
-        const context2 = canvas.getContext("2d");
-        const crop = texture.frame.clone();
-        const resolution = texture.source._resolution ?? texture.source.resolution ?? 1;
-        const rotate = texture.rotate;
-        crop.x *= resolution;
-        crop.y *= resolution;
-        crop.width *= resolution;
-        crop.height *= resolution;
-        const isVertical = groupD8.isVertical(rotate);
-        const outWidth = isVertical ? crop.height : crop.width;
-        const outHeight = isVertical ? crop.width : crop.height;
-        canvas.width = Math.ceil(outWidth);
-        canvas.height = Math.ceil(outHeight);
-        context2.save();
-        if (color !== 16777215) {
-          context2.fillStyle = Color.shared.setValue(color).toHex();
-          context2.fillRect(0, 0, outWidth, outHeight);
-          context2.globalCompositeOperation = "multiply";
-        }
-        const source3 = canvasUtils.getCanvasSource(texture);
-        if (!source3) {
-          context2.restore();
-          return;
-        }
-        if (rotate) {
-          canvasUtils._applyInverseRotation(context2, rotate, crop.width, crop.height);
-        }
-        context2.drawImage(
-          source3,
-          crop.x,
-          crop.y,
-          crop.width,
-          crop.height,
-          0,
-          0,
-          crop.width,
-          crop.height
-        );
-        if (color !== 16777215) {
-          context2.globalCompositeOperation = "destination-atop";
-          context2.drawImage(
-            source3,
-            crop.x,
-            crop.y,
-            crop.width,
-            crop.height,
-            0,
-            0,
-            crop.width,
-            crop.height
-          );
-        }
-        context2.restore();
-      },
-      tintWithOverlay: (texture, color, canvas) => {
-        const context2 = canvas.getContext("2d");
-        const crop = texture.frame.clone();
-        const resolution = texture.source._resolution ?? texture.source.resolution ?? 1;
-        const rotate = texture.rotate;
-        crop.x *= resolution;
-        crop.y *= resolution;
-        crop.width *= resolution;
-        crop.height *= resolution;
-        const isVertical = groupD8.isVertical(rotate);
-        const outWidth = isVertical ? crop.height : crop.width;
-        const outHeight = isVertical ? crop.width : crop.height;
-        canvas.width = Math.ceil(outWidth);
-        canvas.height = Math.ceil(outHeight);
-        context2.save();
-        context2.globalCompositeOperation = "copy";
-        context2.fillStyle = Color.shared.setValue(color).toHex();
-        context2.fillRect(0, 0, outWidth, outHeight);
-        context2.globalCompositeOperation = "destination-atop";
-        const source3 = canvasUtils.getCanvasSource(texture);
-        if (!source3) {
-          context2.restore();
-          return;
-        }
-        if (rotate) {
-          canvasUtils._applyInverseRotation(context2, rotate, crop.width, crop.height);
-        }
-        context2.drawImage(
-          source3,
-          crop.x,
-          crop.y,
-          crop.width,
-          crop.height,
-          0,
-          0,
-          crop.width,
-          crop.height
-        );
-        context2.restore();
-      },
-      tintWithPerPixel: (texture, color, canvas) => {
-        const context2 = canvas.getContext("2d");
-        const crop = texture.frame.clone();
-        const resolution = texture.source._resolution ?? texture.source.resolution ?? 1;
-        const rotate = texture.rotate;
-        crop.x *= resolution;
-        crop.y *= resolution;
-        crop.width *= resolution;
-        crop.height *= resolution;
-        const isVertical = groupD8.isVertical(rotate);
-        const outWidth = isVertical ? crop.height : crop.width;
-        const outHeight = isVertical ? crop.width : crop.height;
-        canvas.width = Math.ceil(outWidth);
-        canvas.height = Math.ceil(outHeight);
-        context2.save();
-        context2.globalCompositeOperation = "copy";
-        const source3 = canvasUtils.getCanvasSource(texture);
-        if (!source3) {
-          context2.restore();
-          return;
-        }
-        if (rotate) {
-          canvasUtils._applyInverseRotation(context2, rotate, crop.width, crop.height);
-        }
-        context2.drawImage(
-          source3,
-          crop.x,
-          crop.y,
-          crop.width,
-          crop.height,
-          0,
-          0,
-          crop.width,
-          crop.height
-        );
-        context2.restore();
-        const r = color >> 16 & 255;
-        const g2 = color >> 8 & 255;
-        const b = color & 255;
-        const imageData = context2.getImageData(0, 0, outWidth, outHeight);
-        const data = imageData.data;
-        for (let i = 0; i < data.length; i += 4) {
-          data[i] = data[i] * r / 255;
-          data[i + 1] = data[i + 1] * g2 / 255;
-          data[i + 2] = data[i + 2] * b / 255;
-        }
-        context2.putImageData(imageData, 0, 0);
-      },
-      /**
-       * Applies inverse rotation transform to context for texture packer rotation compensation.
-       * Supports all 16 groupD8 symmetries (rotations and reflections).
-       * @param context - Canvas 2D context
-       * @param rotate - The groupD8 rotation value
-       * @param srcWidth - Source crop width (before rotation)
-       * @param srcHeight - Source crop height (before rotation)
-       */
-      _applyInverseRotation: (context2, rotate, srcWidth, srcHeight) => {
-        const inv = groupD8.inv(rotate);
-        const a = groupD8.uX(inv);
-        const b = groupD8.uY(inv);
-        const c2 = groupD8.vX(inv);
-        const d = groupD8.vY(inv);
-        const tx = -Math.min(0, a * srcWidth, c2 * srcHeight, a * srcWidth + c2 * srcHeight);
-        const ty = -Math.min(0, b * srcWidth, d * srcHeight, b * srcWidth + d * srcHeight);
-        context2.transform(a, b, c2, d, tx, ty);
-      }
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/shared/texture/CanvasPool.mjs
-function bucketKey2(width, height) {
-  return (width << 17) + (height << 2);
-}
-var maxKeyDimension2, CanvasPoolClass, CanvasPool;
-var init_CanvasPool = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/shared/texture/CanvasPool.mjs"() {
-    init_adapter();
-    init_pow2();
-    init_deprecation();
-    init_warn();
-    init_GlobalResourceRegistry();
-    init_ScreenSizeRegistry();
-    maxKeyDimension2 = 32767;
-    CanvasPoolClass = class {
-      constructor(canvasOptions) {
-        this._buckets = new Map();
-        this._screens = new ScreenSizeRegistry();
-        this._enableFullScreen = false;
-        this.canvasOptions = canvasOptions || {};
-      }
-      /**
-       * Has no effect. The pool sizes canvases to the screens registered with
-       * {@link CanvasPoolClass#setScreenSize|setScreenSize}.
-       * @deprecated since 8.21.0
-       */
-      get enableFullScreen() {
-        deprecation(v8_21_0, "CanvasPool.enableFullScreen is no longer used, the pool sizes canvases to the screens registered with setScreenSize.");
-        return this._enableFullScreen;
-      }
-      set enableFullScreen(value) {
-        deprecation(v8_21_0, "CanvasPool.enableFullScreen is no longer used, the pool sizes canvases to the screens registered with setScreenSize.");
-        this._enableFullScreen = value;
-      }
-      /**
-       * Creates texture with params that were specified in pool constructor.
-       * @param pixelWidth - Width of texture in pixels.
-       * @param pixelHeight - Height of texture in pixels.
-       */
-      _createCanvasAndContext(pixelWidth, pixelHeight) {
-        const canvas = DOMAdapter.get().createCanvas();
-        canvas.width = pixelWidth;
-        canvas.height = pixelHeight;
-        const context2 = canvas.getContext("2d");
-        return { canvas, context: context2 };
-      }
-      /**
-       * Gets a Power-of-Two canvas or screen sized canvas
-       * @param minWidth - The minimum width of the canvas.
-       * @param minHeight - The minimum height of the canvas.
-       * @param resolution - The resolution of the canvas.
-       * @returns The new canvas and its context.
-       */
-      getOptimalCanvasAndContext(minWidth, minHeight, resolution = 1) {
-        const { width: canvasWidth, height: canvasHeight } = this.getOptimalSize(minWidth, minHeight, resolution);
-        if (canvasWidth > maxKeyDimension2 || canvasHeight > maxKeyDimension2) {
-          warn(`CanvasPool: ${canvasWidth}x${canvasHeight} is larger than the ${maxKeyDimension2}px pool key limit, canvases of this size may be pooled together`);
-        }
-        const key = bucketKey2(canvasWidth, canvasHeight);
-        let bucket = this._buckets.get(key);
-        if (!bucket) {
-          bucket = [];
-          this._buckets.set(key, bucket);
-        }
-        let canvasAndContext = bucket.pop();
-        if (!canvasAndContext) {
-          canvasAndContext = this._createCanvasAndContext(canvasWidth, canvasHeight);
-        }
-        return canvasAndContext;
-      }
-      /**
-       * The backing size, in physical pixels, that
-       * {@link CanvasPoolClass#getOptimalCanvasAndContext|getOptimalCanvasAndContext} would allocate for a request,
-       * without taking a canvas from the pool.
-       *
-       * Each axis is the next power of two, or the smallest registered screen the request fits inside
-       * (see {@link CanvasPoolClass#setScreenSize|setScreenSize}).
-       * @param minWidth - The minimum width of the canvas.
-       * @param minHeight - The minimum height of the canvas.
-       * @param resolution - The resolution of the canvas.
-       * @returns The width and height the pooled canvas would have, in physical pixels.
-       */
-      getOptimalSize(minWidth, minHeight, resolution = 1) {
-        const pixelWidth = Math.ceil(minWidth * resolution - 1e-6);
-        const pixelHeight = Math.ceil(minHeight * resolution - 1e-6);
-        const po2Width = nextPow2(pixelWidth);
-        const screenWidth = this._screens.getFittingWidth(pixelWidth);
-        const po2Height = nextPow2(pixelHeight);
-        const screenHeight = this._screens.getFittingHeight(pixelHeight);
-        return {
-          width: screenWidth !== void 0 ? Math.min(screenWidth, po2Width) : po2Width,
-          height: screenHeight !== void 0 ? Math.min(screenHeight, po2Height) : po2Height
-        };
-      }
-      /**
-       * Place a canvas back into the pool.
-       * @param canvasAndContext
-       */
-      returnCanvasAndContext(canvasAndContext) {
-        const canvas = canvasAndContext.canvas;
-        const { width, height } = canvas;
-        const canvases = this._buckets.get(bucketKey2(width, height));
-        if (!canvases) return;
-        canvasAndContext.context.resetTransform();
-        canvasAndContext.context.clearRect(0, 0, width, height);
-        canvases.push(canvasAndContext);
-      }
-      /**
-       * Registers the screen size of a renderer with the pool, in physical pixels.
-       *
-       * While a screen is registered, a request that fits inside it on an axis is given that screen's size on
-       * that axis instead of the next power of two, which stops a full screen canvas from being allocated far
-       * larger than the screen. Requests larger than every registered screen on an axis keep the power of two
-       * size - the pool never rounds a request up to a screen it does not fit in.
-       * @param rendererUid - The uid of the renderer, used to update or remove this screen later.
-       * @param pixelWidth - The width of the screen in physical pixels.
-       * @param pixelHeight - The height of the screen in physical pixels.
-       */
-      setScreenSize(rendererUid, pixelWidth, pixelHeight) {
-        if (!this._screens.set(rendererUid, pixelWidth, pixelHeight)) return;
-        this._pruneScreenCanvases();
-      }
-      /**
-       * Removes a screen previously registered with
-       * {@link CanvasPoolClass#setScreenSize|setScreenSize}, dropping any idle canvases that were
-       * only being kept for it.
-       * @param rendererUid - The uid the screen was registered with.
-       */
-      removeScreen(rendererUid) {
-        if (!this._screens.remove(rendererUid)) return;
-        this._pruneScreenCanvases();
-      }
-      /** Clears the pool. */
-      clear() {
-        this._buckets.clear();
-      }
-      /**
-       * Drops the idle canvases in every bucket that has a non power of two dimension matching no live
-       * screen. Power of two buckets are always kept, as any request can fall back to them.
-       */
-      _pruneScreenCanvases() {
-        for (const [key] of this._buckets) {
-          const width = key >>> 17;
-          const height = key >>> 2 & 32767;
-          if ((isPow2(width) || this._screens.hasWidth(width)) && (isPow2(height) || this._screens.hasHeight(height))) continue;
-          this._buckets.delete(key);
-        }
-      }
-    };
-    CanvasPool = new CanvasPoolClass();
-    GlobalResourceRegistry.register(CanvasPool);
-  }
-});
-
-// node_modules/pixi.js/lib/maths/misc/getOrientationOfPoints.mjs
-function getOrientationOfPoints(points) {
-  const m2 = points.length;
-  if (m2 < 6) {
-    return 1;
-  }
-  let area2 = 0;
-  for (let i = 0, x1 = points[m2 - 2], y1 = points[m2 - 1]; i < m2; i += 2) {
-    const x2 = points[i];
-    const y2 = points[i + 1];
-    area2 += (x2 - x1) * (y2 + y1);
-    x1 = x2;
-    y1 = y2;
-  }
-  if (area2 < 0) {
-    return -1;
-  }
-  return 1;
-}
-var init_getOrientationOfPoints = __esm({
-  "node_modules/pixi.js/lib/maths/misc/getOrientationOfPoints.mjs"() {
-    "use strict";
-  }
-});
-
-// node_modules/pixi.js/lib/maths/misc/squaredDistanceToLineSegment.mjs
-function squaredDistanceToLineSegment(x2, y2, x1, y1, x22, y22) {
-  const a = x2 - x1;
-  const b = y2 - y1;
-  const c2 = x22 - x1;
-  const d = y22 - y1;
-  const dot = a * c2 + b * d;
-  const lenSq = c2 * c2 + d * d;
-  let param = -1;
-  if (lenSq !== 0) {
-    param = dot / lenSq;
-  }
-  let xx;
-  let yy;
-  if (param < 0) {
-    xx = x1;
-    yy = y1;
-  } else if (param > 1) {
-    xx = x22;
-    yy = y22;
-  } else {
-    xx = x1 + param * c2;
-    yy = y1 + param * d;
-  }
-  const dx = x2 - xx;
-  const dy = y2 - yy;
-  return dx * dx + dy * dy;
-}
-var init_squaredDistanceToLineSegment = __esm({
-  "node_modules/pixi.js/lib/maths/misc/squaredDistanceToLineSegment.mjs"() {
-    "use strict";
-  }
-});
-
-// node_modules/pixi.js/lib/maths/shapes/Circle.mjs
-var Circle;
-var init_Circle = __esm({
-  "node_modules/pixi.js/lib/maths/shapes/Circle.mjs"() {
-    init_Rectangle();
-    Circle = class _Circle {
-      /**
-       * @param x - The X coordinate of the center of this circle
-       * @param y - The Y coordinate of the center of this circle
-       * @param radius - The radius of the circle
-       */
-      constructor(x2 = 0, y2 = 0, radius = 0) {
-        this.type = "circle";
-        this.x = x2;
-        this.y = y2;
-        this.radius = radius;
-      }
-      /**
-       * Creates a clone of this Circle instance.
-       * @example
-       * ```ts
-       * // Basic circle cloning
-       * const original = new Circle(100, 100, 50);
-       * const copy = original.clone();
-       *
-       * // Clone and modify
-       * const modified = original.clone();
-       * modified.radius = 75;
-       *
-       * // Verify independence
-       * console.log(original.radius); // 50
-       * console.log(modified.radius); // 75
-       * ```
-       * @returns A copy of the Circle
-       * @see {@link Circle.copyFrom} For copying into existing circle
-       * @see {@link Circle.copyTo} For copying to another circle
-       */
-      clone() {
-        return new _Circle(this.x, this.y, this.radius);
-      }
-      /**
-       * Checks whether the x and y coordinates given are contained within this circle.
-       *
-       * Uses the distance formula to determine if a point is inside the circle's radius.
-       *
-       * Commonly used for hit testing in PixiJS events and graphics.
-       * @example
-       * ```ts
-       * // Basic containment check
-       * const circle = new Circle(100, 100, 50);
-       * const isInside = circle.contains(120, 120);
-       *
-       * // Check mouse position
-       * const circle = new Circle(0, 0, 100);
-       * container.hitArea = circle;
-       * container.on('pointermove', (e) => {
-       *     // only called if pointer is within circle
-       * });
-       * ```
-       * @param x - The X coordinate of the point to test
-       * @param y - The Y coordinate of the point to test
-       * @returns Whether the x/y coordinates are within this Circle
-       * @see {@link Circle.strokeContains} For checking stroke intersection
-       * @see {@link Circle.getBounds} For getting bounding box
-       */
-      contains(x2, y2) {
-        if (this.radius <= 0) return false;
-        const r2 = this.radius * this.radius;
-        let dx = this.x - x2;
-        let dy = this.y - y2;
-        dx *= dx;
-        dy *= dy;
-        return dx + dy <= r2;
-      }
-      /**
-       * Checks whether the x and y coordinates given are contained within this circle including the stroke.
-       * @example
-       * ```ts
-       * // Basic stroke check
-       * const circle = new Circle(100, 100, 50);
-       * const isOnStroke = circle.strokeContains(150, 100, 4); // 4px line width
-       *
-       * // Check with different alignments
-       * const innerStroke = circle.strokeContains(150, 100, 4, 1);   // Inside
-       * const centerStroke = circle.strokeContains(150, 100, 4, 0.5); // Centered
-       * const outerStroke = circle.strokeContains(150, 100, 4, 0);   // Outside
-       * ```
-       * @param x - The X coordinate of the point to test
-       * @param y - The Y coordinate of the point to test
-       * @param width - The width of the line to check
-       * @param alignment - The alignment of the stroke, 0.5 by default
-       * @returns Whether the x/y coordinates are within this Circle's stroke
-       * @see {@link Circle.contains} For checking fill containment
-       * @see {@link Circle.getBounds} For getting stroke bounds
-       */
-      strokeContains(x2, y2, width, alignment = 0.5) {
-        if (this.radius === 0) return false;
-        const dx = this.x - x2;
-        const dy = this.y - y2;
-        const radius = this.radius;
-        const outerWidth = (1 - alignment) * width;
-        const distance = Math.sqrt(dx * dx + dy * dy);
-        return distance <= radius + outerWidth && distance > radius - (width - outerWidth);
-      }
-      /**
-       * Returns the framing rectangle of the circle as a Rectangle object.
-       * @example
-       * ```ts
-       * // Basic bounds calculation
-       * const circle = new Circle(100, 100, 50);
-       * const bounds = circle.getBounds();
-       * // bounds: x=50, y=50, width=100, height=100
-       *
-       * // Reuse existing rectangle
-       * const rect = new Rectangle();
-       * circle.getBounds(rect);
-       * ```
-       * @param out - Optional Rectangle object to store the result
-       * @returns The framing rectangle
-       * @see {@link Rectangle} For rectangle properties
-       * @see {@link Circle.contains} For point containment
-       */
-      getBounds(out2) {
-        out2 || (out2 = new Rectangle());
-        out2.x = this.x - this.radius;
-        out2.y = this.y - this.radius;
-        out2.width = this.radius * 2;
-        out2.height = this.radius * 2;
-        return out2;
-      }
-      /**
-       * Copies another circle to this one.
-       * @example
-       * ```ts
-       * // Basic copying
-       * const source = new Circle(100, 100, 50);
-       * const target = new Circle();
-       * target.copyFrom(source);
-       * ```
-       * @param circle - The circle to copy from
-       * @returns Returns itself
-       * @see {@link Circle.copyTo} For copying to another circle
-       * @see {@link Circle.clone} For creating new circle copy
-       */
-      copyFrom(circle) {
-        this.x = circle.x;
-        this.y = circle.y;
-        this.radius = circle.radius;
-        return this;
-      }
-      /**
-       * Copies this circle to another one.
-       * @example
-       * ```ts
-       * // Basic copying
-       * const source = new Circle(100, 100, 50);
-       * const target = new Circle();
-       * source.copyTo(target);
-       * ```
-       * @param circle - The circle to copy to
-       * @returns Returns given parameter
-       * @see {@link Circle.copyFrom} For copying from another circle
-       * @see {@link Circle.clone} For creating new circle copy
-       */
-      copyTo(circle) {
-        circle.copyFrom(this);
-        return circle;
-      }
-      toString() {
-        return `[pixi.js/math:Circle x=${this.x} y=${this.y} radius=${this.radius}]`;
-      }
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/maths/shapes/Ellipse.mjs
-var Ellipse;
-var init_Ellipse = __esm({
-  "node_modules/pixi.js/lib/maths/shapes/Ellipse.mjs"() {
-    init_Rectangle();
-    Ellipse = class _Ellipse {
-      /**
-       * @param x - The X coordinate of the center of this ellipse
-       * @param y - The Y coordinate of the center of this ellipse
-       * @param halfWidth - The half width of this ellipse
-       * @param halfHeight - The half height of this ellipse
-       */
-      constructor(x2 = 0, y2 = 0, halfWidth = 0, halfHeight = 0) {
-        this.type = "ellipse";
-        this.x = x2;
-        this.y = y2;
-        this.halfWidth = halfWidth;
-        this.halfHeight = halfHeight;
-      }
-      /**
-       * Creates a clone of this Ellipse instance.
-       * @example
-       * ```ts
-       * // Basic cloning
-       * const original = new Ellipse(100, 100, 50, 25);
-       * const copy = original.clone();
-       *
-       * // Clone and modify
-       * const modified = original.clone();
-       * modified.halfWidth *= 2;
-       * modified.halfHeight *= 2;
-       *
-       * // Verify independence
-       * console.log(original.halfWidth);  // 50
-       * console.log(modified.halfWidth);  // 100
-       * ```
-       * @returns A copy of the ellipse
-       * @see {@link Ellipse.copyFrom} For copying into existing ellipse
-       * @see {@link Ellipse.copyTo} For copying to another ellipse
-       */
-      clone() {
-        return new _Ellipse(this.x, this.y, this.halfWidth, this.halfHeight);
-      }
-      /**
-       * Checks whether the x and y coordinates given are contained within this ellipse.
-       * Uses normalized coordinates and the ellipse equation to determine containment.
-       * @example
-       * ```ts
-       * // Basic containment check
-       * const ellipse = new Ellipse(100, 100, 50, 25);
-       * const isInside = ellipse.contains(120, 110);
-       * ```
-       * @remarks
-       * - Uses ellipse equation (x²/a² + y²/b² ≤ 1)
-       * - Returns false if dimensions are 0 or negative
-       * - Normalized to center (0,0) for calculation
-       * @param x - The X coordinate of the point to test
-       * @param y - The Y coordinate of the point to test
-       * @returns Whether the x/y coords are within this ellipse
-       * @see {@link Ellipse.strokeContains} For checking stroke intersection
-       * @see {@link Ellipse.getBounds} For getting containing rectangle
-       */
-      contains(x2, y2) {
-        if (this.halfWidth <= 0 || this.halfHeight <= 0) {
-          return false;
-        }
-        let normx = (x2 - this.x) / this.halfWidth;
-        let normy = (y2 - this.y) / this.halfHeight;
-        normx *= normx;
-        normy *= normy;
-        return normx + normy <= 1;
-      }
-      /**
-       * Checks whether the x and y coordinates given are contained within this ellipse including stroke.
-       * @example
-       * ```ts
-       * // Basic stroke check
-       * const ellipse = new Ellipse(100, 100, 50, 25);
-       * const isOnStroke = ellipse.strokeContains(150, 100, 4); // 4px line width
-       *
-       * // Check with different alignments
-       * const innerStroke = ellipse.strokeContains(150, 100, 4, 1);   // Inside
-       * const centerStroke = ellipse.strokeContains(150, 100, 4, 0.5); // Centered
-       * const outerStroke = ellipse.strokeContains(150, 100, 4, 0);   // Outside
-       * ```
-       * @remarks
-       * - Uses normalized ellipse equations
-       * - Considers stroke alignment
-       * - Returns false if dimensions are 0
-       * - A stroke wider than the shape covers it entirely, leaving no unstroked interior
-       * @param x - The X coordinate of the point to test
-       * @param y - The Y coordinate of the point to test
-       * @param strokeWidth - The width of the line to check
-       * @param alignment - The alignment of the stroke (1 = inner, 0.5 = centered, 0 = outer)
-       * @returns Whether the x/y coords are within this ellipse's stroke
-       * @see {@link Ellipse.contains} For checking fill containment
-       * @see {@link Ellipse.getBounds} For getting stroke bounds
-       */
-      strokeContains(x2, y2, strokeWidth, alignment = 0.5) {
-        const { halfWidth, halfHeight } = this;
-        if (halfWidth <= 0 || halfHeight <= 0) {
-          return false;
-        }
-        const strokeOuterWidth = strokeWidth * (1 - alignment);
-        const strokeInnerWidth = strokeWidth - strokeOuterWidth;
-        const innerHorizontal = halfWidth - strokeInnerWidth;
-        const innerVertical = halfHeight - strokeInnerWidth;
-        const outerHorizontal = halfWidth + strokeOuterWidth;
-        const outerVertical = halfHeight + strokeOuterWidth;
-        const normalizedX = x2 - this.x;
-        const normalizedY = y2 - this.y;
-        const outerEllipse = normalizedX * normalizedX / (outerHorizontal * outerHorizontal) + normalizedY * normalizedY / (outerVertical * outerVertical);
-        if (outerEllipse > 1) return false;
-        if (innerHorizontal <= 0 || innerVertical <= 0) return true;
-        const innerEllipse = normalizedX * normalizedX / (innerHorizontal * innerHorizontal) + normalizedY * normalizedY / (innerVertical * innerVertical);
-        return innerEllipse > 1;
-      }
-      /**
-       * Returns the framing rectangle of the ellipse as a Rectangle object.
-       * @example
-       * ```ts
-       * // Basic bounds calculation
-       * const ellipse = new Ellipse(100, 100, 50, 25);
-       * const bounds = ellipse.getBounds();
-       * // bounds: x=50, y=75, width=100, height=50
-       *
-       * // Reuse existing rectangle
-       * const rect = new Rectangle();
-       * ellipse.getBounds(rect);
-       * ```
-       * @remarks
-       * - Creates Rectangle if none provided
-       * - Top-left is (x-halfWidth, y-halfHeight)
-       * - Width is halfWidth * 2
-       * - Height is halfHeight * 2
-       * @param out - Optional Rectangle object to store the result
-       * @returns The framing rectangle
-       * @see {@link Rectangle} For rectangle properties
-       * @see {@link Ellipse.contains} For checking if a point is inside
-       */
-      getBounds(out2) {
-        out2 || (out2 = new Rectangle());
-        out2.x = this.x - this.halfWidth;
-        out2.y = this.y - this.halfHeight;
-        out2.width = this.halfWidth * 2;
-        out2.height = this.halfHeight * 2;
-        return out2;
-      }
-      /**
-       * Copies another ellipse to this one.
-       * @example
-       * ```ts
-       * // Basic copying
-       * const source = new Ellipse(100, 100, 50, 25);
-       * const target = new Ellipse();
-       * target.copyFrom(source);
-       * ```
-       * @param ellipse - The ellipse to copy from
-       * @returns Returns itself
-       * @see {@link Ellipse.copyTo} For copying to another ellipse
-       * @see {@link Ellipse.clone} For creating new ellipse copy
-       */
-      copyFrom(ellipse) {
-        this.x = ellipse.x;
-        this.y = ellipse.y;
-        this.halfWidth = ellipse.halfWidth;
-        this.halfHeight = ellipse.halfHeight;
-        return this;
-      }
-      /**
-       * Copies this ellipse to another one.
-       * @example
-       * ```ts
-       * // Basic copying
-       * const source = new Ellipse(100, 100, 50, 25);
-       * const target = new Ellipse();
-       * source.copyTo(target);
-       * ```
-       * @param ellipse - The ellipse to copy to
-       * @returns Returns given parameter
-       * @see {@link Ellipse.copyFrom} For copying from another ellipse
-       * @see {@link Ellipse.clone} For creating new ellipse copy
-       */
-      copyTo(ellipse) {
-        ellipse.copyFrom(this);
-        return ellipse;
-      }
-      toString() {
-        return `[pixi.js/math:Ellipse x=${this.x} y=${this.y} halfWidth=${this.halfWidth} halfHeight=${this.halfHeight}]`;
-      }
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/maths/shapes/Polygon.mjs
-var tempRect, tempRect2, Polygon;
-var init_Polygon = __esm({
-  "node_modules/pixi.js/lib/maths/shapes/Polygon.mjs"() {
-    init_deprecation();
-    init_getOrientationOfPoints();
-    init_squaredDistanceToLineSegment();
-    init_Rectangle();
-    Polygon = class _Polygon {
-      /**
-       * @param points - This can be an array of Points
-       *  that form the polygon, a flat array of numbers that will be interpreted as [x,y, x,y, ...], or
-       *  the arguments passed can be all the points of the polygon e.g.
-       *  `new Polygon(new Point(), new Point(), ...)`, or the arguments passed can be flat
-       *  x,y values e.g. `new Polygon(x,y, x,y, x,y, ...)` where `x` and `y` are Numbers.
-       */
-      constructor(...points) {
-        this.type = "polygon";
-        let flat = Array.isArray(points[0]) ? points[0] : points;
-        if (typeof flat[0] !== "number") {
-          const p2 = [];
-          for (let i = 0, il = flat.length; i < il; i++) {
-            p2.push(flat[i].x, flat[i].y);
-          }
-          flat = p2;
-        }
-        this.points = flat;
-        this.closePath = true;
-      }
-      /**
-       * Determines whether the polygon's points are arranged in a clockwise direction.
-       * Uses the shoelace formula (surveyor's formula) to calculate the signed area.
-       *
-       * A positive area indicates clockwise winding, while negative indicates counter-clockwise.
-       *
-       * The formula sums up the cross products of adjacent vertices:
-       * For each pair of adjacent points (x1,y1) and (x2,y2), we calculate (x1*y2 - x2*y1)
-       * The final sum divided by 2 gives the signed area - positive for clockwise.
-       * @example
-       * ```ts
-       * // Check polygon winding
-       * const polygon = new Polygon([0, 0, 100, 0, 50, 100]);
-       * console.log(polygon.isClockwise()); // Check direction
-       *
-       * // Use in path construction
-       * const hole = new Polygon([25, 25, 75, 25, 75, 75, 25, 75]);
-       * if (hole.isClockwise() === shape.isClockwise()) {
-       *     hole.points.reverse(); // Reverse for proper hole winding
-       * }
-       * ```
-       * @returns `true` if the polygon's points are arranged clockwise, `false` if counter-clockwise
-       */
-      isClockwise() {
-        let area2 = 0;
-        const points = this.points;
-        const length2 = points.length;
-        for (let i = 0; i < length2; i += 2) {
-          const x1 = points[i];
-          const y1 = points[i + 1];
-          const x2 = points[(i + 2) % length2];
-          const y2 = points[(i + 3) % length2];
-          area2 += (x2 - x1) * (y2 + y1);
-        }
-        return area2 < 0;
-      }
-      /**
-       * Checks if this polygon completely contains another polygon.
-       * Used for detecting holes in shapes, like when parsing SVG paths.
-       * @example
-       * ```ts
-       * // Basic containment check
-       * const outerSquare = new Polygon([0,0, 100,0, 100,100, 0,100]); // A square
-       * const innerSquare = new Polygon([25,25, 75,25, 75,75, 25,75]); // A smaller square inside
-       *
-       * outerSquare.containsPolygon(innerSquare); // Returns true
-       * innerSquare.containsPolygon(outerSquare); // Returns false
-       * ```
-       * @remarks
-       * - Uses bounds check for quick rejection
-       * - Tests all points for containment
-       * @param polygon - The polygon to test for containment
-       * @returns True if this polygon completely contains the other polygon
-       * @see {@link Polygon.contains} For single point testing
-       * @see {@link Polygon.getBounds} For bounds calculation
-       */
-      containsPolygon(polygon) {
-        const thisBounds = this.getBounds(tempRect);
-        const otherBounds = polygon.getBounds(tempRect2);
-        if (!thisBounds.containsRect(otherBounds)) {
-          return false;
-        }
-        const points = polygon.points;
-        for (let i = 0; i < points.length; i += 2) {
-          const x2 = points[i];
-          const y2 = points[i + 1];
-          if (!this.contains(x2, y2)) {
-            return false;
-          }
-        }
-        return true;
-      }
-      /**
-       * Creates a clone of this polygon.
-       * @example
-       * ```ts
-       * // Basic cloning
-       * const original = new Polygon([0, 0, 100, 0, 50, 100]);
-       * const copy = original.clone();
-       *
-       * // Clone and modify
-       * const modified = original.clone();
-       * modified.points[0] = 10; // Modify first x coordinate
-       * ```
-       * @returns A copy of the polygon
-       * @see {@link Polygon.copyFrom} For copying into existing polygon
-       * @see {@link Polygon.copyTo} For copying to another polygon
-       */
-      clone() {
-        const points = this.points.slice();
-        const polygon = new _Polygon(points);
-        polygon.closePath = this.closePath;
-        return polygon;
-      }
-      /**
-       * Checks whether the x and y coordinates passed to this function are contained within this polygon.
-       * Uses raycasting algorithm for point-in-polygon testing.
-       * @example
-       * ```ts
-       * // Basic containment check
-       * const polygon = new Polygon([0, 0, 100, 0, 50, 100]);
-       * const isInside = polygon.contains(25, 25); // true
-       * ```
-       * @param x - The X coordinate of the point to test
-       * @param y - The Y coordinate of the point to test
-       * @returns Whether the x/y coordinates are within this polygon
-       * @see {@link Polygon.strokeContains} For checking stroke intersection
-       * @see {@link Polygon.containsPolygon} For polygon-in-polygon testing
-       */
-      contains(x2, y2) {
-        let inside = false;
-        const length2 = this.points.length / 2;
-        for (let i = 0, j2 = length2 - 1; i < length2; j2 = i++) {
-          const xi = this.points[i * 2];
-          const yi = this.points[i * 2 + 1];
-          const xj = this.points[j2 * 2];
-          const yj = this.points[j2 * 2 + 1];
-          const intersect = yi > y2 !== yj > y2 && x2 < (xj - xi) * ((y2 - yi) / (yj - yi)) + xi;
-          if (intersect) {
-            inside = !inside;
-          }
-        }
-        return inside;
-      }
-      /**
-       * Checks whether the x and y coordinates given are contained within this polygon including the stroke.
-       * @example
-       * ```ts
-       * // Basic stroke check
-       * const polygon = new Polygon([0, 0, 100, 0, 50, 100]);
-       * const isOnStroke = polygon.strokeContains(25, 25, 4); // 4px line width
-       *
-       * // Check with different alignments
-       * const innerStroke = polygon.strokeContains(25, 25, 4, 1);   // Inside
-       * const centerStroke = polygon.strokeContains(25, 25, 4, 0.5); // Centered
-       * const outerStroke = polygon.strokeContains(25, 25, 4, 0);   // Outside
-       * ```
-       * @param x - The X coordinate of the point to test
-       * @param y - The Y coordinate of the point to test
-       * @param strokeWidth - The width of the line to check
-       * @param alignment - The alignment of the stroke (1 = inner, 0.5 = centered, 0 = outer)
-       * @returns Whether the x/y coordinates are within this polygon's stroke
-       * @see {@link Polygon.contains} For checking fill containment
-       * @see {@link Polygon.getBounds} For getting stroke bounds
-       */
-      strokeContains(x2, y2, strokeWidth, alignment = 0.5) {
-        const { points } = this;
-        const alignedByWinding = alignment === 0.5 ? alignment : (alignment - 0.5) * getOrientationOfPoints(points) + 0.5;
-        const outerWidth = strokeWidth * alignedByWinding;
-        const innerWidth = strokeWidth - outerWidth;
-        const outerWidthSquared = outerWidth * outerWidth;
-        const innerWidthSquared = innerWidth * innerWidth;
-        const iterationLength = points.length - (this.closePath ? 0 : 2);
-        for (let i = 0; i < iterationLength; i += 2) {
-          const x1 = points[i];
-          const y1 = points[i + 1];
-          const x22 = points[(i + 2) % points.length];
-          const y22 = points[(i + 3) % points.length];
-          const distanceSquared = squaredDistanceToLineSegment(x2, y2, x1, y1, x22, y22);
-          const sign = Math.sign((x22 - x1) * (y2 - y1) - (y22 - y1) * (x2 - x1));
-          if (distanceSquared <= (sign < 0 ? outerWidthSquared : innerWidthSquared)) {
-            return true;
-          }
-        }
-        return false;
-      }
-      /**
-       * Returns the framing rectangle of the polygon as a Rectangle object.
-       * @example
-       * ```ts
-       * // Basic bounds calculation
-       * const polygon = new Polygon([0, 0, 100, 0, 50, 100]);
-       * const bounds = polygon.getBounds();
-       * // bounds: x=0, y=0, width=100, height=100
-       *
-       * // Reuse existing rectangle
-       * const rect = new Rectangle();
-       * polygon.getBounds(rect);
-       * ```
-       * @param out - Optional rectangle to store the result
-       * @returns The framing rectangle
-       * @see {@link Rectangle} For rectangle properties
-       * @see {@link Polygon.contains} For checking if a point is inside
-       */
-      getBounds(out2) {
-        out2 || (out2 = new Rectangle());
-        const points = this.points;
-        let minX = Infinity;
-        let maxX = -Infinity;
-        let minY = Infinity;
-        let maxY = -Infinity;
-        for (let i = 0, n = points.length; i < n; i += 2) {
-          const x2 = points[i];
-          const y2 = points[i + 1];
-          minX = x2 < minX ? x2 : minX;
-          maxX = x2 > maxX ? x2 : maxX;
-          minY = y2 < minY ? y2 : minY;
-          maxY = y2 > maxY ? y2 : maxY;
-        }
-        out2.x = minX;
-        out2.width = maxX - minX;
-        out2.y = minY;
-        out2.height = maxY - minY;
-        return out2;
-      }
-      /**
-       * Copies another polygon to this one.
-       * @example
-       * ```ts
-       * // Basic copying
-       * const source = new Polygon([0, 0, 100, 0, 50, 100]);
-       * const target = new Polygon();
-       * target.copyFrom(source);
-       * ```
-       * @param polygon - The polygon to copy from
-       * @returns Returns itself
-       * @see {@link Polygon.copyTo} For copying to another polygon
-       * @see {@link Polygon.clone} For creating new polygon copy
-       */
-      copyFrom(polygon) {
-        this.points = polygon.points.slice();
-        this.closePath = polygon.closePath;
-        return this;
-      }
-      /**
-       * Copies this polygon to another one.
-       * @example
-       * ```ts
-       * // Basic copying
-       * const source = new Polygon([0, 0, 100, 0, 50, 100]);
-       * const target = new Polygon();
-       * source.copyTo(target);
-       * ```
-       * @param polygon - The polygon to copy to
-       * @returns Returns given parameter
-       * @see {@link Polygon.copyFrom} For copying from another polygon
-       * @see {@link Polygon.clone} For creating new polygon copy
-       */
-      copyTo(polygon) {
-        polygon.copyFrom(this);
-        return polygon;
-      }
-      toString() {
-        return `[pixi.js/math:PolygoncloseStroke=${this.closePath}points=${this.points.reduce((pointsDesc, currentPoint) => `${pointsDesc}, ${currentPoint}`, "")}]`;
-      }
-      /**
-       * Get the last X coordinate of the polygon.
-       * @example
-       * ```ts
-       * // Basic coordinate access
-       * const polygon = new Polygon([0, 0, 100, 200, 300, 400]);
-       * console.log(polygon.lastX); // 300
-       * ```
-       * @readonly
-       * @returns The x-coordinate of the last vertex
-       * @see {@link Polygon.lastY} For last Y coordinate
-       * @see {@link Polygon.points} For raw points array
-       */
-      get lastX() {
-        return this.points[this.points.length - 2];
-      }
-      /**
-       * Get the last Y coordinate of the polygon.
-       * @example
-       * ```ts
-       * // Basic coordinate access
-       * const polygon = new Polygon([0, 0, 100, 200, 300, 400]);
-       * console.log(polygon.lastY); // 400
-       * ```
-       * @readonly
-       * @returns The y-coordinate of the last vertex
-       * @see {@link Polygon.lastX} For last X coordinate
-       * @see {@link Polygon.points} For raw points array
-       */
-      get lastY() {
-        return this.points[this.points.length - 1];
-      }
-      /**
-       * Get the last X coordinate of the polygon.
-       * @readonly
-       * @deprecated since 8.11.0, use {@link Polygon.lastX} instead.
-       */
-      get x() {
-        deprecation("8.11.0", "Polygon.lastX is deprecated, please use Polygon.lastX instead.");
-        return this.points[this.points.length - 2];
-      }
-      /**
-       * Get the last Y coordinate of the polygon.
-       * @readonly
-       * @deprecated since 8.11.0, use {@link Polygon.lastY} instead.
-       */
-      get y() {
-        deprecation("8.11.0", "Polygon.y is deprecated, please use Polygon.lastY instead.");
-        return this.points[this.points.length - 1];
-      }
-      /**
-       * Get the first X coordinate of the polygon.
-       * @example
-       * ```ts
-       * // Basic coordinate access
-       * const polygon = new Polygon([0, 0, 100, 200, 300, 400]);
-       * console.log(polygon.x); // 0
-       * ```
-       * @readonly
-       * @returns The x-coordinate of the first vertex
-       * @see {@link Polygon.startY} For first Y coordinate
-       * @see {@link Polygon.points} For raw points array
-       */
-      get startX() {
-        return this.points[0];
-      }
-      /**
-       * Get the first Y coordinate of the polygon.
-       * @example
-       * ```ts
-       * // Basic coordinate access
-       * const polygon = new Polygon([0, 0, 100, 200, 300, 400]);
-       * console.log(polygon.y); // 0
-       * ```
-       * @readonly
-       * @returns The y-coordinate of the first vertex
-       * @see {@link Polygon.startX} For first X coordinate
-       * @see {@link Polygon.points} For raw points array
-       */
-      get startY() {
-        return this.points[1];
-      }
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/maths/shapes/RoundedRectangle.mjs
-var isCornerWithinStroke, RoundedRectangle;
-var init_RoundedRectangle = __esm({
-  "node_modules/pixi.js/lib/maths/shapes/RoundedRectangle.mjs"() {
-    init_Rectangle();
-    isCornerWithinStroke = (pX, pY, cornerX, cornerY, radius, strokeWidthInner, strokeWidthOuter) => {
-      const dx = pX - cornerX;
-      const dy = pY - cornerY;
-      const distance = Math.sqrt(dx * dx + dy * dy);
-      return distance >= radius - strokeWidthInner && distance <= radius + strokeWidthOuter;
-    };
-    RoundedRectangle = class _RoundedRectangle {
-      /**
-       * @param x - The X coordinate of the upper-left corner of the rounded rectangle
-       * @param y - The Y coordinate of the upper-left corner of the rounded rectangle
-       * @param width - The overall width of this rounded rectangle
-       * @param height - The overall height of this rounded rectangle
-       * @param radius - Controls the radius of the rounded corners
-       */
-      constructor(x2 = 0, y2 = 0, width = 0, height = 0, radius = 20) {
-        this.type = "roundedRectangle";
-        this.x = x2;
-        this.y = y2;
-        this.width = width;
-        this.height = height;
-        this.radius = radius;
-      }
-      /**
-       * Returns the framing rectangle of the rounded rectangle as a Rectangle object
-       * @example
-       * ```ts
-       * // Basic bounds calculation
-       * const rect = new RoundedRectangle(100, 100, 200, 150, 20);
-       * const bounds = rect.getBounds();
-       * // bounds: x=100, y=100, width=200, height=150
-       *
-       * // Reuse existing rectangle
-       * const out = new Rectangle();
-       * rect.getBounds(out);
-       * ```
-       * @remarks
-       * - Rectangle matches outer dimensions
-       * - Ignores corner radius
-       * @param out - Optional rectangle to store the result
-       * @returns The framing rectangle
-       * @see {@link Rectangle} For rectangle properties
-       * @see {@link RoundedRectangle.contains} For checking if a point is inside
-       */
-      getBounds(out2) {
-        out2 || (out2 = new Rectangle());
-        out2.x = this.x;
-        out2.y = this.y;
-        out2.width = this.width;
-        out2.height = this.height;
-        return out2;
-      }
-      /**
-       * Creates a clone of this Rounded Rectangle.
-       * @example
-       * ```ts
-       * // Basic cloning
-       * const original = new RoundedRectangle(100, 100, 200, 150, 20);
-       * const copy = original.clone();
-       *
-       * // Clone and modify
-       * const modified = original.clone();
-       * modified.radius = 30;
-       * modified.width *= 2;
-       *
-       * // Verify independence
-       * console.log(original.radius);  // 20
-       * console.log(modified.radius);  // 30
-       * ```
-       * @returns A copy of the rounded rectangle
-       * @see {@link RoundedRectangle.copyFrom} For copying into existing rectangle
-       * @see {@link RoundedRectangle.copyTo} For copying to another rectangle
-       */
-      clone() {
-        return new _RoundedRectangle(this.x, this.y, this.width, this.height, this.radius);
-      }
-      /**
-       * Copies another rectangle to this one.
-       * @example
-       * ```ts
-       * // Basic copying
-       * const source = new RoundedRectangle(100, 100, 200, 150, 20);
-       * const target = new RoundedRectangle();
-       * target.copyFrom(source);
-       *
-       * // Chain with other operations
-       * const rect = new RoundedRectangle()
-       *     .copyFrom(source)
-       *     .getBounds(rect);
-       * ```
-       * @param rectangle - The rectangle to copy from
-       * @returns Returns itself
-       * @see {@link RoundedRectangle.copyTo} For copying to another rectangle
-       * @see {@link RoundedRectangle.clone} For creating new rectangle copy
-       */
-      copyFrom(rectangle) {
-        this.x = rectangle.x;
-        this.y = rectangle.y;
-        this.width = rectangle.width;
-        this.height = rectangle.height;
-        this.radius = rectangle.radius;
-        return this;
-      }
-      /**
-       * Copies this rectangle to another one.
-       * @example
-       * ```ts
-       * // Basic copying
-       * const source = new RoundedRectangle(100, 100, 200, 150, 20);
-       * const target = new RoundedRectangle();
-       * source.copyTo(target);
-       *
-       * // Chain with other operations
-       * const result = source
-       *     .copyTo(new RoundedRectangle())
-       *     .getBounds();
-       * ```
-       * @param rectangle - The rectangle to copy to
-       * @returns Returns given parameter
-       * @see {@link RoundedRectangle.copyFrom} For copying from another rectangle
-       * @see {@link RoundedRectangle.clone} For creating new rectangle copy
-       */
-      copyTo(rectangle) {
-        rectangle.copyFrom(this);
-        return rectangle;
-      }
-      /**
-       * Checks whether the x and y coordinates given are contained within this Rounded Rectangle
-       * @example
-       * ```ts
-       * // Basic containment check
-       * const rect = new RoundedRectangle(100, 100, 200, 150, 20);
-       * const isInside = rect.contains(150, 125); // true
-       * // Check corner radius
-       * const corner = rect.contains(100, 100); // false if within corner curve
-       * ```
-       * @remarks
-       * - Returns false if width/height is 0 or negative
-       * - Handles rounded corners with radius check
-       * @param x - The X coordinate of the point to test
-       * @param y - The Y coordinate of the point to test
-       * @returns Whether the x/y coordinates are within this Rounded Rectangle
-       * @see {@link RoundedRectangle.strokeContains} For checking stroke intersection
-       * @see {@link RoundedRectangle.getBounds} For getting containing rectangle
-       */
-      contains(x2, y2) {
-        if (this.width <= 0 || this.height <= 0) {
-          return false;
-        }
-        if (x2 >= this.x && x2 <= this.x + this.width) {
-          if (y2 >= this.y && y2 <= this.y + this.height) {
-            const radius = Math.max(0, Math.min(this.radius, Math.min(this.width, this.height) / 2));
-            if (y2 >= this.y + radius && y2 <= this.y + this.height - radius || x2 >= this.x + radius && x2 <= this.x + this.width - radius) {
-              return true;
-            }
-            let dx = x2 - (this.x + radius);
-            let dy = y2 - (this.y + radius);
-            const radius2 = radius * radius;
-            if (dx * dx + dy * dy <= radius2) {
-              return true;
-            }
-            dx = x2 - (this.x + this.width - radius);
-            if (dx * dx + dy * dy <= radius2) {
-              return true;
-            }
-            dy = y2 - (this.y + this.height - radius);
-            if (dx * dx + dy * dy <= radius2) {
-              return true;
-            }
-            dx = x2 - (this.x + radius);
-            if (dx * dx + dy * dy <= radius2) {
-              return true;
-            }
-          }
-        }
-        return false;
-      }
-      /**
-       * Checks whether the x and y coordinates given are contained within this rectangle including the stroke.
-       * @example
-       * ```ts
-       * // Basic stroke check
-       * const rect = new RoundedRectangle(100, 100, 200, 150, 20);
-       * const isOnStroke = rect.strokeContains(150, 100, 4); // 4px line width
-       *
-       * // Check with different alignments
-       * const innerStroke = rect.strokeContains(150, 100, 4, 1);   // Inside
-       * const centerStroke = rect.strokeContains(150, 100, 4, 0.5); // Centered
-       * const outerStroke = rect.strokeContains(150, 100, 4, 0);   // Outside
-       * ```
-       * @param pX - The X coordinate of the point to test
-       * @param pY - The Y coordinate of the point to test
-       * @param strokeWidth - The width of the line to check
-       * @param alignment - The alignment of the stroke (1 = inner, 0.5 = centered, 0 = outer)
-       * @returns Whether the x/y coordinates are within this rectangle's stroke
-       * @see {@link RoundedRectangle.contains} For checking fill containment
-       * @see {@link RoundedRectangle.getBounds} For getting stroke bounds
-       */
-      strokeContains(pX, pY, strokeWidth, alignment = 0.5) {
-        const { x: x2, y: y2, width, height } = this;
-        const radius = Math.max(0, Math.min(this.radius, Math.min(width, height) / 2));
-        const strokeWidthOuter = strokeWidth * (1 - alignment);
-        const strokeWidthInner = strokeWidth - strokeWidthOuter;
-        const innerX = x2 + radius;
-        const innerY = y2 + radius;
-        const innerWidth = width - radius * 2;
-        const innerHeight = height - radius * 2;
-        const rightBound = x2 + width;
-        const bottomBound = y2 + height;
-        if ((pX >= x2 - strokeWidthOuter && pX <= x2 + strokeWidthInner || pX >= rightBound - strokeWidthInner && pX <= rightBound + strokeWidthOuter) && pY >= innerY && pY <= innerY + innerHeight) {
-          return true;
-        }
-        if ((pY >= y2 - strokeWidthOuter && pY <= y2 + strokeWidthInner || pY >= bottomBound - strokeWidthInner && pY <= bottomBound + strokeWidthOuter) && pX >= innerX && pX <= innerX + innerWidth) {
-          return true;
-        }
-        return (
-          // Top-left
-          pX < innerX && pY < innerY && isCornerWithinStroke(
-            pX,
-            pY,
-            innerX,
-            innerY,
-            radius,
-            strokeWidthInner,
-            strokeWidthOuter
-          ) || pX > rightBound - radius && pY < innerY && isCornerWithinStroke(
-            pX,
-            pY,
-            rightBound - radius,
-            innerY,
-            radius,
-            strokeWidthInner,
-            strokeWidthOuter
-          ) || pX > rightBound - radius && pY > bottomBound - radius && isCornerWithinStroke(
-            pX,
-            pY,
-            rightBound - radius,
-            bottomBound - radius,
-            radius,
-            strokeWidthInner,
-            strokeWidthOuter
-          ) || pX < innerX && pY > bottomBound - radius && isCornerWithinStroke(
-            pX,
-            pY,
-            innerX,
-            bottomBound - radius,
-            radius,
-            strokeWidthInner,
-            strokeWidthOuter
-          )
-        );
-      }
-      toString() {
-        return `[pixi.js/math:RoundedRectangle x=${this.x} y=${this.y}width=${this.width} height=${this.height} radius=${this.radius}]`;
-      }
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/scene/container/bounds/getRenderableBounds.mjs
-function getGlobalRenderableBounds(renderables, bounds) {
-  bounds.clear();
-  const actualMatrix = bounds.matrix;
-  for (let i = 0; i < renderables.length; i++) {
-    const renderable = renderables[i];
-    if (renderable.globalDisplayStatus < 7) {
-      continue;
-    }
-    const renderGroup = renderable.renderGroup ?? renderable.parentRenderGroup;
-    if (renderGroup?.isCachedAsTexture) {
-      bounds.matrix = tempProjectionMatrix.copyFrom(renderGroup.textureOffsetInverseTransform).append(renderable.worldTransform);
-    } else if (renderGroup?._parentCacheAsTextureRenderGroup) {
-      bounds.matrix = tempProjectionMatrix.copyFrom(renderGroup._parentCacheAsTextureRenderGroup.inverseWorldTransform).append(renderable.groupTransform);
-    } else {
-      bounds.matrix = renderable.worldTransform;
-    }
-    bounds.addBounds(renderable.bounds);
-  }
-  bounds.matrix = actualMatrix;
-  return bounds;
-}
-var tempProjectionMatrix;
-var init_getRenderableBounds = __esm({
-  "node_modules/pixi.js/lib/scene/container/bounds/getRenderableBounds.mjs"() {
-    init_Matrix();
-    tempProjectionMatrix = new Matrix();
-  }
-});
-
-// node_modules/pixi.js/lib/scene/text/utils/getPo2TextureFromSource.mjs
-function getPo2TextureFromSource(image, width, height, resolution, autoGenerateMipmaps = false, scaleMode) {
-  const bounds = tempBounds2;
-  bounds.minX = 0;
-  bounds.minY = 0;
-  bounds.maxX = image.width / resolution | 0;
-  bounds.maxY = image.height / resolution | 0;
-  const texture = TexturePool.getOptimalTexture({
-    width: bounds.width,
-    height: bounds.height,
-    resolution,
-    autoGenerateMipmaps,
-    scaleMode
-  });
-  texture.source.uploadMethodId = "image";
-  texture.source.resource = image;
-  texture.source.alphaMode = "premultiply-alpha-on-upload";
-  texture.frame.width = width / resolution;
-  texture.frame.height = height / resolution;
-  texture.source.emit("update", texture.source);
-  texture.updateUvs();
-  return texture;
-}
-var tempBounds2;
-var init_getPo2TextureFromSource = __esm({
-  "node_modules/pixi.js/lib/scene/text/utils/getPo2TextureFromSource.mjs"() {
-    init_TexturePool();
-    init_Bounds();
-    tempBounds2 = new Bounds();
-  }
-});
-
-// node_modules/pixi.js/lib/filters/CanvasFilterSystem.mjs
-function isCanvasFilterCapable(filter) {
-  return typeof filter.getCanvasFilterString === "function";
-}
-var CanvasFilterFrame, CanvasFilterSystem;
-var init_CanvasFilterSystem = __esm({
-  "node_modules/pixi.js/lib/filters/CanvasFilterSystem.mjs"() {
-    init_Extensions();
-    init_canvasUtils();
-    init_CanvasPool();
-    init_Bounds();
-    init_getRenderableBounds();
-    init_getPo2TextureFromSource();
-    CanvasFilterFrame = class {
-      constructor() {
-        this.skip = false;
-        this.useClip = false;
-        this.filters = null;
-        this.container = null;
-        this.bounds = new Bounds();
-        this.cssFilterString = "";
-      }
-    };
-    CanvasFilterSystem = class {
-      /**
-       * @param renderer - The Canvas renderer
-       * @param renderer.canvasContext
-       * @param renderer.canvasContext.activeContext
-       * @param renderer.canvasContext.activeResolution
-       */
-      constructor(renderer) {
-        this._filterStack = [];
-        this._filterStackIndex = 0;
-        this._savedStates = [];
-        this._alphaMultiplier = 1;
-        this._warnedFilterTypes = new Set();
-        this.renderer = renderer;
-      }
-      /**
-       * Push a filter instruction onto the stack.
-       * Called when entering a filtered container.
-       * @param instruction - The filter instruction from FilterPipe
-       */
-      push(instruction) {
-        const filterFrame = this._pushFilterFrame();
-        const filters = instruction.filterEffect.filters;
-        filterFrame.skip = false;
-        filterFrame.useClip = false;
-        filterFrame.filters = filters;
-        filterFrame.container = instruction.container;
-        filterFrame.cssFilterString = "";
-        if (filters.every((filter) => !filter.enabled)) {
-          filterFrame.skip = true;
-          return;
-        }
-        const cssFilters = [];
-        const alphaMultiplier = 1;
-        for (const filter of filters) {
-          if (!filter.enabled) continue;
-          if (!isCanvasFilterCapable(filter)) {
-            this._warnUnsupportedFilter(filter);
-            continue;
-          }
-          const cssString = filter.getCanvasFilterString();
-          if (cssString === null) {
-            this._warnUnsupportedFilter(filter);
-            continue;
-          }
-          if (cssString) {
-            cssFilters.push(cssString);
-          }
-        }
-        if (cssFilters.length === 0 && alphaMultiplier === 1) {
-          filterFrame.skip = true;
-          return;
-        }
-        filterFrame.cssFilterString = cssFilters.join(" ");
-        this._calculateFilterArea(instruction, filterFrame.bounds);
-        filterFrame.useClip = !!instruction.filterEffect.filterArea;
-        const context2 = this.renderer.canvasContext.activeContext;
-        const previousFilter = context2.filter || "none";
-        this._savedStates.push({ filter: previousFilter, alphaMultiplier: this._alphaMultiplier });
-        if (filterFrame.useClip && Number.isFinite(filterFrame.bounds.width) && Number.isFinite(filterFrame.bounds.height) && filterFrame.bounds.width > 0 && filterFrame.bounds.height > 0) {
-          const resolution = this.renderer.canvasContext.activeResolution || 1;
-          context2.save();
-          context2.setTransform(1, 0, 0, 1, 0, 0);
-          context2.beginPath();
-          context2.rect(
-            filterFrame.bounds.x * resolution,
-            filterFrame.bounds.y * resolution,
-            filterFrame.bounds.width * resolution,
-            filterFrame.bounds.height * resolution
-          );
-          context2.clip();
-        } else {
-          filterFrame.useClip = false;
-        }
-        if (alphaMultiplier !== 1) {
-          this._alphaMultiplier *= alphaMultiplier;
-        }
-        if (filterFrame.cssFilterString) {
-          context2.filter = previousFilter !== "none" ? `${previousFilter} ${filterFrame.cssFilterString}` : filterFrame.cssFilterString;
-        }
-      }
-      /** Pop a filter from the stack. Called when exiting a filtered container. */
-      pop() {
-        const filterFrame = this._popFilterFrame();
-        if (filterFrame.skip) {
-          return;
-        }
-        const savedState = this._savedStates.pop();
-        if (!savedState) {
-          return;
-        }
-        const context2 = this.renderer.canvasContext.activeContext;
-        if (filterFrame.useClip) {
-          context2.restore();
-        } else {
-          context2.filter = savedState.filter;
-        }
-        this._alphaMultiplier = savedState.alphaMultiplier;
-      }
-      /**
-       * Applies supported filters to a texture and returns a new texture.
-       * Unsupported filters are skipped with a warn-once message.
-       * @param params - The parameters for applying filters.
-       * @param params.texture
-       * @param params.filters
-       * @returns The resulting texture after filters are applied.
-       */
-      generateFilteredTexture({ texture, filters }) {
-        if (!filters?.length || filters.every((filter) => !filter.enabled)) {
-          return texture;
-        }
-        const cssFilters = [];
-        const alphaMultiplier = 1;
-        for (const filter of filters) {
-          if (!filter.enabled) continue;
-          if (!isCanvasFilterCapable(filter)) {
-            this._warnUnsupportedFilter(filter);
-            continue;
-          }
-          const cssString = filter.getCanvasFilterString();
-          if (cssString === null) {
-            this._warnUnsupportedFilter(filter);
-            continue;
-          }
-          if (cssString) {
-            cssFilters.push(cssString);
-          }
-        }
-        if (cssFilters.length === 0 && alphaMultiplier === 1) {
-          return texture;
-        }
-        const source3 = canvasUtils.getCanvasSource(texture);
-        if (!source3) {
-          return texture;
-        }
-        const frame = texture.frame;
-        const resolution = texture.source._resolution ?? texture.source.resolution ?? 1;
-        const width = frame.width;
-        const height = frame.height;
-        const canvasAndContext = CanvasPool.getOptimalCanvasAndContext(width, height, resolution);
-        const { canvas, context: context2 } = canvasAndContext;
-        context2.setTransform(1, 0, 0, 1, 0, 0);
-        context2.clearRect(0, 0, canvas.width, canvas.height);
-        if (cssFilters.length) {
-          context2.filter = cssFilters.join(" ");
-        }
-        if (alphaMultiplier !== 1) {
-          context2.globalAlpha = alphaMultiplier;
-        }
-        const sx = frame.x * resolution;
-        const sy = frame.y * resolution;
-        const sw = width * resolution;
-        const sh = height * resolution;
-        context2.drawImage(
-          source3,
-          sx,
-          sy,
-          sw,
-          sh,
-          0,
-          0,
-          sw,
-          sh
-        );
-        context2.filter = "none";
-        context2.globalAlpha = 1;
-        return getPo2TextureFromSource(canvas, width, height, resolution);
-      }
-      /**
-       * Calculate the filter area bounds.
-       * @param instruction - Filter instruction
-       * @param bounds - Bounds object to populate
-       */
-      _calculateFilterArea(instruction, bounds) {
-        if (instruction.renderables) {
-          getGlobalRenderableBounds(instruction.renderables, bounds);
-        } else if (instruction.filterEffect.filterArea) {
-          bounds.clear();
-          bounds.addRect(instruction.filterEffect.filterArea);
-          bounds.applyMatrix(instruction.container.worldTransform);
-        } else {
-          instruction.container.getFastGlobalBounds(true, bounds);
-        }
-        if (instruction.container) {
-          const renderGroup = instruction.container.renderGroup || instruction.container.parentRenderGroup;
-          const filterFrameTransform = renderGroup?.cacheToLocalTransform;
-          if (filterFrameTransform) {
-            bounds.applyMatrix(filterFrameTransform);
-          }
-        }
-      }
-      _warnUnsupportedFilter(filter) {
-        const filterName = filter?.constructor?.name || "Filter";
-        if (this._warnedFilterTypes.has(filterName)) {
-          return;
-        }
-        this._warnedFilterTypes.add(filterName);
-        console.warn(
-          `CanvasRenderer: filter "${filterName}" is not supported in Canvas2D and will be skipped.`
-        );
-      }
-      get alphaMultiplier() {
-        return this._alphaMultiplier;
-      }
-      _pushFilterFrame() {
-        let filterFrame = this._filterStack[this._filterStackIndex];
-        if (!filterFrame) {
-          filterFrame = this._filterStack[this._filterStackIndex] = new CanvasFilterFrame();
-        }
-        this._filterStackIndex++;
-        return filterFrame;
-      }
-      _popFilterFrame() {
-        if (this._filterStackIndex <= 0) {
-          return this._filterStack[0];
-        }
-        this._filterStackIndex--;
-        return this._filterStack[this._filterStackIndex];
-      }
-      /** Destroys the system */
-      destroy() {
-        this._filterStack = null;
-        this._savedStates = null;
-        this._warnedFilterTypes = null;
-        this._alphaMultiplier = 1;
-      }
-    };
-    CanvasFilterSystem.extension = {
-      type: [ExtensionType.CanvasSystem],
-      name: "filter"
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/filters/FilterPipe.mjs
-var FilterPipe;
-var init_FilterPipe = __esm({
-  "node_modules/pixi.js/lib/filters/FilterPipe.mjs"() {
-    init_Extensions();
-    FilterPipe = class {
-      constructor(renderer) {
-        this._renderer = renderer;
-      }
-      push(filterEffect, container, instructionSet) {
-        const renderPipes3 = this._renderer.renderPipes;
-        renderPipes3.batch.break(instructionSet);
-        instructionSet.add({
-          renderPipeId: "filter",
-          canBundle: false,
-          action: "pushFilter",
-          container,
-          filterEffect
-        });
-      }
-      pop(_filterEffect, _container, instructionSet) {
-        this._renderer.renderPipes.batch.break(instructionSet);
-        instructionSet.add({
-          renderPipeId: "filter",
-          action: "popFilter",
-          canBundle: false
-        });
-      }
-      execute(instruction) {
-        if (instruction.action === "pushFilter") {
-          this._renderer.filter.push(instruction);
-        } else if (instruction.action === "popFilter") {
-          this._renderer.filter.pop();
-        }
-      }
-      destroy() {
-        this._renderer = null;
-      }
-    };
-    FilterPipe.extension = {
-      type: [
-        ExtensionType.WebGLPipes,
-        ExtensionType.WebGPUPipes,
-        ExtensionType.CanvasPipes
-      ],
-      name: "filter"
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/shared/utils/createIdFromString.mjs
-function createIdFromString(value, groupId) {
-  let id = idHash2[value];
-  if (id === void 0) {
-    if (idCounts[groupId] === void 0) {
-      idCounts[groupId] = 1;
-    }
-    idHash2[value] = id = idCounts[groupId]++;
-  }
-  return id;
-}
-var idCounts, idHash2;
-var init_createIdFromString = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/shared/utils/createIdFromString.mjs"() {
-    "use strict";
-    idCounts = Object.create(null);
-    idHash2 = Object.create(null);
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/shared/shader/utils/stripShaderComments.mjs
-function stripShaderComments(source3) {
-  return source3.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
-}
-var init_stripShaderComments = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/shared/shader/utils/stripShaderComments.mjs"() {
-    "use strict";
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/extractFragmentOutputMaskFromGlProgram.mjs
-function extractFragmentOutputMaskFromGlProgram(fragment3) {
-  if (!fragment3.includes("#version 300 es")) return fragment3.includes("gl_FragData") ? null : 1;
-  const clean = stripShaderComments(fragment3);
-  let mask = 0;
-  let match;
-  while ((match = OUTPUT_REGEX.exec(clean)) !== null) {
-    const location = match[1] === void 0 ? 0 : parseInt(match[1], 10);
-    const length2 = match[2] === void 0 ? 1 : parseInt(match[2], 10);
-    mask |= (1 << length2) - 1 << location;
-  }
-  OUTPUT_REGEX.lastIndex = 0;
-  if (mask) return mask;
-  return /\bout\b/.test(clean) ? null : 0;
-}
-var OUTPUT_REGEX;
-var init_extractFragmentOutputMaskFromGlProgram = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/extractFragmentOutputMaskFromGlProgram.mjs"() {
-    init_stripShaderComments();
-    OUTPUT_REGEX = new RegExp(
-      "(?:layout\\s*\\(\\s*location\\s*=\\s*(\\d+)\\s*\\)\\s*)?\\bout\\s+(?:(?:highp|mediump|lowp)\\s+)?\\w+\\s+\\w+\\s*(?:\\[\\s*(\\d+)\\s*\\])?\\s*;",
-      // optional [length], then ;
-      "g"
-    );
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/getTestContext.mjs
-function getTestContext() {
-  if (!context || context?.isContextLost()) {
-    const canvas = DOMAdapter.get().createCanvas();
-    context = canvas.getContext("webgl", {});
-  }
-  return context;
-}
-var context;
-var init_getTestContext = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/getTestContext.mjs"() {
-    init_adapter();
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/getMaxFragmentPrecision.mjs
-function getMaxFragmentPrecision() {
-  if (!maxFragmentPrecision) {
-    maxFragmentPrecision = "mediump";
-    const gl = getTestContext();
-    if (gl) {
-      if (gl.getShaderPrecisionFormat) {
-        const shaderFragment = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT);
-        maxFragmentPrecision = shaderFragment.precision ? "highp" : "mediump";
-      }
-    }
-  }
-  return maxFragmentPrecision;
-}
-var maxFragmentPrecision;
-var init_getMaxFragmentPrecision = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/getMaxFragmentPrecision.mjs"() {
-    init_getTestContext();
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/preprocessors/addProgramDefines.mjs
-function addProgramDefines(src, isES300, isFragment) {
-  if (isES300) return src;
-  if (isFragment) {
-    src = src.replace("out vec4 finalColor;", "");
-    return `
-
-        #ifdef GL_ES // This checks if it is WebGL1
-        #define in varying
-        #define finalColor gl_FragColor
-        #define texture texture2D
-        #endif
-        ${src}
-        `;
-  }
-  return `
-
-        #ifdef GL_ES // This checks if it is WebGL1
-        #define in attribute
-        #define out varying
-        #endif
-        ${src}
-        `;
-}
-var init_addProgramDefines = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/preprocessors/addProgramDefines.mjs"() {
-    "use strict";
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/preprocessors/ensurePrecision.mjs
-function ensurePrecision(src, options, isFragment) {
-  const maxSupportedPrecision = isFragment ? options.maxSupportedFragmentPrecision : options.maxSupportedVertexPrecision;
-  if (src.substring(0, 9) !== "precision") {
-    let precision = isFragment ? options.requestedFragmentPrecision : options.requestedVertexPrecision;
-    if (precision === "highp" && maxSupportedPrecision !== "highp") {
-      precision = "mediump";
-    }
-    src = `precision ${precision} float;
-${src}`;
-  } else if (maxSupportedPrecision !== "highp" && src.substring(0, 15) === "precision highp") {
-    src = src.replace("precision highp", "precision mediump");
-  }
-  const samplerPrecision = options.maxSupportedFragmentPrecision === "highp" ? "highp" : "mediump";
-  return ensureSamplerPrecision(src, samplerPrecision);
-}
-function ensureSamplerPrecision(src, dataPrecision) {
-  const done = new Set();
-  let header = "";
-  for (const [, type] of src.matchAll(declaredSamplerPattern)) done.add(type);
-  for (const [, type] of src.matchAll(unqualifiedSamplerPattern)) {
-    if (done.has(type)) continue;
-    done.add(type);
-    header += `precision ${defaultSamplerPrecisions[type] ?? dataPrecision} ${type};
-`;
-  }
-  return header + src;
-}
-var unqualifiedSamplerPattern, declaredSamplerPattern, defaultSamplerPrecisions;
-var init_ensurePrecision = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/preprocessors/ensurePrecision.mjs"() {
-    "use strict";
-    unqualifiedSamplerPattern = /\buniform\s+([iu]?sampler\w+)/g;
-    declaredSamplerPattern = /\bprecision\s+\w+\s+([iu]?sampler\w+)\s*;/g;
-    defaultSamplerPrecisions = {
-      sampler2D: "lowp",
-      samplerCube: "lowp"
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/preprocessors/insertVersion.mjs
-function insertVersion(src, isES300) {
-  if (!isES300) return src;
-  return `#version 300 es
-${src}`;
-}
-var init_insertVersion = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/preprocessors/insertVersion.mjs"() {
-    "use strict";
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/preprocessors/setProgramName.mjs
-function setProgramName(src, { name = `pixi-program` }, isFragment = true) {
-  name = name.replace(/\s+/g, "-");
-  name += isFragment ? "-fragment" : "-vertex";
-  const nameCache = isFragment ? fragmentNameCache : VertexNameCache;
-  if (nameCache[name]) {
-    nameCache[name]++;
-    name += `-${nameCache[name]}`;
-  } else {
-    nameCache[name] = 1;
-  }
-  if (src.indexOf("#define SHADER_NAME") !== -1) return src;
-  const shaderName = `#define SHADER_NAME ${name}`;
-  return `${shaderName}
-${src}`;
-}
-var fragmentNameCache, VertexNameCache;
-var init_setProgramName = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/preprocessors/setProgramName.mjs"() {
-    "use strict";
-    fragmentNameCache = {};
-    VertexNameCache = {};
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/preprocessors/stripVersion.mjs
-function stripVersion(src, isES300) {
-  if (!isES300) return src;
-  return src.replace("#version 300 es", "");
-}
-var init_stripVersion = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/preprocessors/stripVersion.mjs"() {
-    "use strict";
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/gl/shader/GlProgram.mjs
-var processes, programCache, _GlProgram, GlProgram;
-var init_GlProgram = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/gl/shader/GlProgram.mjs"() {
-    init_createIdFromString();
-    init_extractFragmentOutputMaskFromGlProgram();
-    init_getMaxFragmentPrecision();
-    init_addProgramDefines();
-    init_ensurePrecision();
-    init_insertVersion();
-    init_setProgramName();
-    init_stripVersion();
-    processes = {
-      // strips any version headers..
-      stripVersion,
-      // adds precision string if not already present
-      ensurePrecision,
-      // add some defines if WebGL1 to make it more compatible with WebGL2 shaders
-      addProgramDefines,
-      // add the program name to the shader
-      setProgramName,
-      // add the version string to the shader header
-      insertVersion
-    };
-    programCache = Object.create(null);
-    _GlProgram = class _GlProgram2 {
-      /**
-       * Creates a shiny new GlProgram. Used by WebGL renderer.
-       * @param options - The options for the program.
-       */
-      constructor(options) {
-        options = { ..._GlProgram2.defaultOptions, ...options };
-        const isES300 = options.fragment.indexOf("#version 300 es") !== -1;
-        const preprocessorOptions = {
-          stripVersion: isES300,
-          ensurePrecision: {
-            requestedFragmentPrecision: options.preferredFragmentPrecision,
-            requestedVertexPrecision: options.preferredVertexPrecision,
-            maxSupportedVertexPrecision: "highp",
-            maxSupportedFragmentPrecision: getMaxFragmentPrecision()
-          },
-          setProgramName: {
-            name: options.name
-          },
-          addProgramDefines: isES300,
-          insertVersion: isES300
-        };
-        let fragment3 = options.fragment;
-        let vertex3 = options.vertex;
-        Object.keys(processes).forEach((processKey) => {
-          const processOptions = preprocessorOptions[processKey];
-          fragment3 = processes[processKey](fragment3, processOptions, true);
-          vertex3 = processes[processKey](vertex3, processOptions, false);
-        });
-        this.fragment = fragment3;
-        this.vertex = vertex3;
-        this.transformFeedbackVaryings = options.transformFeedbackVaryings;
-        this._key = createIdFromString(`${this.vertex}:${this.fragment}`, "gl-program");
-      }
-      /**
-       * Which color locations the fragment shader writes: bit `n` is set when it writes location `n`.
-       * A render target's color attachments that the shader doesn't write are left alone.
-       * `null` if the outputs couldn't be read, in which case every attachment is written.
-       * @advanced
-       */
-      get fragmentOutputMask() {
-        if (this._fragmentOutputMask === void 0) {
-          this._fragmentOutputMask = extractFragmentOutputMaskFromGlProgram(this.fragment);
-        }
-        return this._fragmentOutputMask;
-      }
-      /** destroys the program */
-      destroy() {
-        this.fragment = null;
-        this.vertex = null;
-        this._attributeData = null;
-        this._uniformData = null;
-        this._uniformBlockData = null;
-        this.transformFeedbackVaryings = null;
-        programCache[this._cacheKey] = null;
-      }
-      /**
-       * Helper function that creates a program for a given source.
-       * It will check the program cache if the program has already been created.
-       * If it has that one will be returned, if not a new one will be created and cached.
-       * @param options - The options for the program.
-       * @returns A program using the same source
-       */
-      static from(options) {
-        const key = `${options.vertex}:${options.fragment}`;
-        if (!programCache[key]) {
-          programCache[key] = new _GlProgram2(options);
-          programCache[key]._cacheKey = key;
-        }
-        return programCache[key];
-      }
-    };
-    _GlProgram.defaultOptions = {
-      preferredVertexPrecision: "highp",
-      preferredFragmentPrecision: "mediump"
-    };
-    GlProgram = _GlProgram;
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/shared/geometry/utils/getAttributeInfoFromFormat.mjs
-function getAttributeInfoFromFormat(format) {
-  return attributeFormatData[format] ?? attributeFormatData.float32;
-}
-var attributeFormatData;
-var init_getAttributeInfoFromFormat = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/shared/geometry/utils/getAttributeInfoFromFormat.mjs"() {
-    "use strict";
-    attributeFormatData = {
-      uint8x2: { size: 2, stride: 2, normalised: false },
-      uint8x4: { size: 4, stride: 4, normalised: false },
-      sint8x2: { size: 2, stride: 2, normalised: false },
-      sint8x4: { size: 4, stride: 4, normalised: false },
-      unorm8x2: { size: 2, stride: 2, normalised: true },
-      unorm8x4: { size: 4, stride: 4, normalised: true },
-      snorm8x2: { size: 2, stride: 2, normalised: true },
-      snorm8x4: { size: 4, stride: 4, normalised: true },
-      uint16x2: { size: 2, stride: 4, normalised: false },
-      uint16x4: { size: 4, stride: 8, normalised: false },
-      sint16x2: { size: 2, stride: 4, normalised: false },
-      sint16x4: { size: 4, stride: 8, normalised: false },
-      unorm16x2: { size: 2, stride: 4, normalised: true },
-      unorm16x4: { size: 4, stride: 8, normalised: true },
-      snorm16x2: { size: 2, stride: 4, normalised: true },
-      snorm16x4: { size: 4, stride: 8, normalised: true },
-      float16x2: { size: 2, stride: 4, normalised: false },
-      float16x4: { size: 4, stride: 8, normalised: false },
-      float32: { size: 1, stride: 4, normalised: false },
-      float32x2: { size: 2, stride: 8, normalised: false },
-      float32x3: { size: 3, stride: 12, normalised: false },
-      float32x4: { size: 4, stride: 16, normalised: false },
-      uint32: { size: 1, stride: 4, normalised: false },
-      uint32x2: { size: 2, stride: 8, normalised: false },
-      uint32x3: { size: 3, stride: 12, normalised: false },
-      uint32x4: { size: 4, stride: 16, normalised: false },
-      sint32: { size: 1, stride: 4, normalised: false },
-      sint32x2: { size: 2, stride: 8, normalised: false },
-      sint32x3: { size: 3, stride: 12, normalised: false },
-      sint32x4: { size: 4, stride: 16, normalised: false }
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/gpu/shader/utils/extractAttributesFromGpuProgram.mjs
-function parseLocations(str, results) {
-  let match;
-  while ((match = LOCATION_REGEX.exec(str)) !== null) {
-    const format = WGSL_TO_VERTEX_TYPES[match[3]] ?? "float32";
-    results[match[2]] = {
-      location: parseInt(match[1], 10),
-      format,
-      stride: getAttributeInfoFromFormat(format).stride,
-      offset: 0,
-      instance: false,
-      start: 0
-    };
-  }
-  LOCATION_REGEX.lastIndex = 0;
-}
-function extractAttributesFromGpuProgram({ source: source3, entryPoint }) {
-  const results = {};
-  const cleanSource = stripShaderComments(source3);
-  const mainVertStart = cleanSource.indexOf(`fn ${entryPoint}(`);
-  if (mainVertStart === -1) {
-    return results;
-  }
-  const arrowFunctionStart = cleanSource.indexOf("->", mainVertStart);
-  if (arrowFunctionStart === -1) {
-    return results;
-  }
-  const functionArgsSubstring = cleanSource.substring(mainVertStart, arrowFunctionStart);
-  parseLocations(functionArgsSubstring, results);
-  if (Object.keys(results).length === 0) {
-    const structMatch = functionArgsSubstring.match(/\(\s*\w+\s*:\s*(\w+)/);
-    if (structMatch) {
-      const structName = structMatch[1];
-      const structRegex = new RegExp(`struct\\s+${structName}\\s*\\{([^}]+)\\}`, "s");
-      const structBody = cleanSource.match(structRegex);
-      if (structBody) {
-        parseLocations(structBody[1], results);
-      }
-    }
-  }
-  return results;
-}
-var WGSL_TO_VERTEX_TYPES, LOCATION_REGEX;
-var init_extractAttributesFromGpuProgram = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/gpu/shader/utils/extractAttributesFromGpuProgram.mjs"() {
-    init_getAttributeInfoFromFormat();
-    init_stripShaderComments();
-    WGSL_TO_VERTEX_TYPES = {
-      f32: "float32",
-      "vec2<f32>": "float32x2",
-      "vec3<f32>": "float32x3",
-      "vec4<f32>": "float32x4",
-      vec2f: "float32x2",
-      vec3f: "float32x3",
-      vec4f: "float32x4",
-      i32: "sint32",
-      "vec2<i32>": "sint32x2",
-      "vec3<i32>": "sint32x3",
-      "vec4<i32>": "sint32x4",
-      vec2i: "sint32x2",
-      vec3i: "sint32x3",
-      vec4i: "sint32x4",
-      u32: "uint32",
-      "vec2<u32>": "uint32x2",
-      "vec3<u32>": "uint32x3",
-      "vec4<u32>": "uint32x4",
-      vec2u: "uint32x2",
-      vec3u: "uint32x3",
-      vec4u: "uint32x4",
-      bool: "uint32",
-      "vec2<bool>": "uint32x2",
-      "vec3<bool>": "uint32x3",
-      "vec4<bool>": "uint32x4"
-    };
-    LOCATION_REGEX = /@location\((\d+)\)\s+([a-zA-Z0-9_]+)\s*:\s*([a-zA-Z0-9_<>]+)(?:,|\s|\)|$)/g;
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/gpu/shader/utils/extractFragmentOutputMaskFromGpuProgram.mjs
-function locationMask(declarations) {
-  let mask = 0;
-  let match;
-  while ((match = LOCATION_REGEX2.exec(declarations)) !== null) {
-    mask |= 1 << parseInt(match[1], 10);
-  }
-  LOCATION_REGEX2.lastIndex = 0;
-  return mask;
-}
-function extractFragmentOutputMaskFromGpuProgram({ source: source3, entryPoint }) {
-  if (!entryPoint) return null;
-  const clean = stripShaderComments(source3);
-  const fnMatch = new RegExp(`fn\\s+${entryPoint}\\s*\\(`).exec(clean);
-  if (!fnMatch) return null;
-  let depth = 1;
-  let i = fnMatch.index + fnMatch[0].length;
-  while (i < clean.length && depth > 0) {
-    const char = clean[i++];
-    if (char === "(") depth++;
-    else if (char === ")") depth--;
-  }
-  const bodyStart = clean.indexOf("{", i);
-  if (bodyStart === -1) return null;
-  const signatureTail = clean.substring(i, bodyStart).trim();
-  if (!signatureTail.startsWith("->")) return 0;
-  const returnType = signatureTail.substring(2).trim();
-  if (returnType.startsWith("@builtin")) return 0;
-  if (returnType.startsWith("@location")) return locationMask(returnType);
-  if (!/^\w+$/.test(returnType)) return null;
-  const structBody = new RegExp(`struct\\s+${returnType}\\s*\\{([^}]*)\\}`).exec(clean);
-  return structBody ? locationMask(structBody[1]) : null;
-}
-var LOCATION_REGEX2;
-var init_extractFragmentOutputMaskFromGpuProgram = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/gpu/shader/utils/extractFragmentOutputMaskFromGpuProgram.mjs"() {
-    init_stripShaderComments();
-    LOCATION_REGEX2 = /@location\(\s*(\d+)\s*\)/g;
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/gpu/shader/utils/extractStructAndGroups.mjs
-function extractStructAndGroups(wgsl) {
-  const linePattern = /(^|[^/])@(group|binding)\(\d+\)[^;]+;/g;
-  const groupPattern = /@group\((\d+)\)/;
-  const bindingPattern = /@binding\((\d+)\)/;
-  const namePattern = /var(<[^>]+>)? (\w+)/;
-  const typePattern = /:\s*([\w<>]+)/;
-  const structPattern = /struct\s+(\w+)\s*{([^}]+)}/g;
-  const structMemberPattern = /(\w+)\s*:\s*([\w\<\>]+)/g;
-  const structName = /struct\s+(\w+)/;
-  const groups = wgsl.match(linePattern)?.map((item) => {
-    const varMatch = item.match(namePattern);
-    const varQualifier = varMatch?.[1] ?? "";
-    let accessMode;
-    if (varQualifier === "<uniform>") {
-      accessMode = "uniform";
-    } else if (varQualifier.startsWith("<storage")) {
-      accessMode = "storage";
-    }
-    return {
-      group: parseInt(item.match(groupPattern)[1], 10),
-      binding: parseInt(item.match(bindingPattern)[1], 10),
-      name: varMatch[2],
-      accessMode,
-      type: item.match(typePattern)[1]
-    };
-  });
-  if (!groups) {
-    return {
-      groups: [],
-      structs: []
-    };
-  }
-  const structs = wgsl.match(structPattern)?.map((struct) => {
-    const name = struct.match(structName)[1];
-    const members = struct.match(structMemberPattern).reduce((acc, member) => {
-      const [name2, type] = member.split(":");
-      acc[name2.trim()] = type.trim();
-      return acc;
-    }, {});
-    if (!members) {
-      return null;
-    }
-    return { name, members };
-  }).filter(({ name }) => groups.some(
-    (group) => (
-      // Handle both direct type matches and generic types like array<StructName>
-      group.type === name || group.type.includes(`<${name}>`)
-    )
-  )) ?? [];
-  return {
-    groups,
-    structs
-  };
-}
-var init_extractStructAndGroups = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/gpu/shader/utils/extractStructAndGroups.mjs"() {
-    "use strict";
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/shared/shader/const.mjs
-var ShaderStage;
-var init_const3 = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/shared/shader/const.mjs"() {
-    "use strict";
-    ShaderStage = ((ShaderStage2) => {
-      ShaderStage2[ShaderStage2["VERTEX"] = 1] = "VERTEX";
-      ShaderStage2[ShaderStage2["FRAGMENT"] = 2] = "FRAGMENT";
-      ShaderStage2[ShaderStage2["COMPUTE"] = 4] = "COMPUTE";
-      return ShaderStage2;
-    })(ShaderStage || {});
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/gpu/shader/utils/generateGpuLayoutGroups.mjs
-function getTextureSampleType(type) {
-  if (type.endsWith("<u32>")) {
-    return "uint";
-  }
-  if (type.endsWith("<i32>")) {
-    return "sint";
-  }
-  return "float";
-}
-function generateGpuLayoutGroups({ groups }) {
-  const layout = [];
-  for (let i = 0; i < groups.length; i++) {
-    const group = groups[i];
-    if (!layout[group.group]) {
-      layout[group.group] = [];
-    }
-    if (group.accessMode === "uniform") {
-      layout[group.group].push({
-        binding: group.binding,
-        visibility: ShaderStage.VERTEX | ShaderStage.FRAGMENT,
-        buffer: {
-          type: "uniform"
-        }
-      });
-    } else if (group.accessMode === "storage") {
-      layout[group.group].push({
-        binding: group.binding,
-        visibility: ShaderStage.VERTEX | ShaderStage.FRAGMENT,
-        buffer: {
-          type: "read-only-storage"
-        }
-      });
-    } else if (group.type === "sampler") {
-      layout[group.group].push({
-        binding: group.binding,
-        visibility: ShaderStage.VERTEX | ShaderStage.FRAGMENT,
-        sampler: {
-          type: "filtering"
-        }
-      });
-    } else if (group.type === "sampler_comparison") {
-      layout[group.group].push({
-        binding: group.binding,
-        visibility: ShaderStage.VERTEX | ShaderStage.FRAGMENT,
-        sampler: {
-          type: "comparison"
-        }
-      });
-    } else if (group.type === "texture_2d" || group.type.startsWith("texture_2d<")) {
-      layout[group.group].push({
-        binding: group.binding,
-        visibility: ShaderStage.VERTEX | ShaderStage.FRAGMENT,
-        texture: {
-          sampleType: getTextureSampleType(group.type),
-          viewDimension: "2d",
-          multisampled: false
-        }
-      });
-    } else if (group.type === "texture_depth_2d") {
-      layout[group.group].push({
-        binding: group.binding,
-        visibility: ShaderStage.VERTEX | ShaderStage.FRAGMENT,
-        texture: {
-          sampleType: "depth",
-          viewDimension: "2d",
-          multisampled: false
-        }
-      });
-    } else if (group.type === "texture_depth_2d_array") {
-      layout[group.group].push({
-        binding: group.binding,
-        visibility: ShaderStage.VERTEX | ShaderStage.FRAGMENT,
-        texture: {
-          sampleType: "depth",
-          viewDimension: "2d-array",
-          multisampled: false
-        }
-      });
-    } else if (group.type === "texture_2d_array" || group.type.startsWith("texture_2d_array<")) {
-      layout[group.group].push({
-        binding: group.binding,
-        visibility: ShaderStage.VERTEX | ShaderStage.FRAGMENT,
-        texture: {
-          sampleType: getTextureSampleType(group.type),
-          viewDimension: "2d-array",
-          multisampled: false
-        }
-      });
-    } else if (group.type === "texture_3d" || group.type.startsWith("texture_3d<")) {
-      layout[group.group].push({
-        binding: group.binding,
-        visibility: ShaderStage.VERTEX | ShaderStage.FRAGMENT,
-        texture: {
-          sampleType: getTextureSampleType(group.type),
-          viewDimension: "3d",
-          multisampled: false
-        }
-      });
-    } else if (group.type === "texture_cube" || group.type.startsWith("texture_cube<")) {
-      layout[group.group].push({
-        binding: group.binding,
-        visibility: ShaderStage.VERTEX | ShaderStage.FRAGMENT,
-        texture: {
-          sampleType: getTextureSampleType(group.type),
-          viewDimension: "cube",
-          multisampled: false
-        }
-      });
-    }
-  }
-  for (let i = 0; i < layout.length; i++) {
-    layout[i] || (layout[i] = []);
-  }
-  return layout;
-}
-var init_generateGpuLayoutGroups = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/gpu/shader/utils/generateGpuLayoutGroups.mjs"() {
-    init_const3();
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/gpu/shader/utils/generateLayoutHash.mjs
-function generateLayoutHash({ groups }) {
-  const layout = [];
-  for (let i = 0; i < groups.length; i++) {
-    const group = groups[i];
-    if (!layout[group.group]) {
-      layout[group.group] = {};
-    }
-    layout[group.group][group.name] = group.binding;
-  }
-  return layout;
-}
-var init_generateLayoutHash = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/gpu/shader/utils/generateLayoutHash.mjs"() {
-    "use strict";
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/gpu/shader/utils/removeStructAndGroupDuplicates.mjs
-function removeStructAndGroupDuplicates(vertexStructsAndGroups, fragmentStructsAndGroups) {
-  const structNameSet = new Set();
-  const dupeGroupKeySet = new Set();
-  const structs = [...vertexStructsAndGroups.structs, ...fragmentStructsAndGroups.structs].filter((struct) => {
-    if (structNameSet.has(struct.name)) {
-      return false;
-    }
-    structNameSet.add(struct.name);
-    return true;
-  });
-  const groups = [...vertexStructsAndGroups.groups, ...fragmentStructsAndGroups.groups].filter((group) => {
-    const key = `${group.name}-${group.binding}`;
-    if (dupeGroupKeySet.has(key)) {
-      return false;
-    }
-    dupeGroupKeySet.add(key);
-    return true;
-  });
-  return { structs, groups };
-}
-var init_removeStructAndGroupDuplicates = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/gpu/shader/utils/removeStructAndGroupDuplicates.mjs"() {
-    "use strict";
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/gpu/shader/GpuProgram.mjs
-var programCache2, GpuProgram;
-var init_GpuProgram = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/gpu/shader/GpuProgram.mjs"() {
-    init_createIdFromString();
-    init_extractAttributesFromGpuProgram();
-    init_extractFragmentOutputMaskFromGpuProgram();
-    init_extractStructAndGroups();
-    init_generateGpuLayoutGroups();
-    init_generateLayoutHash();
-    init_removeStructAndGroupDuplicates();
-    programCache2 = Object.create(null);
-    GpuProgram = class _GpuProgram {
-      /**
-       * Create a new GpuProgram
-       * @param options - The options for the gpu program
-       */
-      constructor(options) {
-        this._layoutKey = 0;
-        this._attributeLocationsKey = 0;
-        const { fragment: fragment3, vertex: vertex3, layout, gpuLayout, name } = options;
+        renderer.gc.addResourceHash(this, "items", type, priority ?? 0);
+        this._onUnload = onUnload;
         this.name = name;
-        this.fragment = fragment3;
-        this.vertex = vertex3;
-        if (fragment3.source === vertex3.source) {
-          const structsAndGroups = extractStructAndGroups(fragment3.source);
-          this.structsAndGroups = structsAndGroups;
-        } else {
-          const vertexStructsAndGroups = extractStructAndGroups(vertex3.source);
-          const fragmentStructsAndGroups = extractStructAndGroups(fragment3.source);
-          this.structsAndGroups = removeStructAndGroupDuplicates(vertexStructsAndGroups, fragmentStructsAndGroups);
-        }
-        this.layout = layout ?? generateLayoutHash(this.structsAndGroups);
-        this.gpuLayout = gpuLayout ?? generateGpuLayoutGroups(this.structsAndGroups);
-        this.autoAssignGlobalUniforms = !!(this.layout[0]?.globalUniforms !== void 0);
-        this.autoAssignLocalUniforms = !!(this.layout[1]?.localUniforms !== void 0);
-        this._generateProgramKey();
-      }
-      _generateProgramKey() {
-        const { vertex: vertex3, fragment: fragment3 } = this;
-        const bigKey = vertex3.source + fragment3.source + vertex3.entryPoint + fragment3.entryPoint;
-        this._layoutKey = createIdFromString(bigKey, "program");
-      }
-      get attributeData() {
-        this._attributeData ?? (this._attributeData = extractAttributesFromGpuProgram(this.vertex));
-        return this._attributeData;
       }
       /**
-       * Which color locations the fragment entry point writes: bit `n` is set when it writes
-       * `@location(n)`. A render target's color attachments that the shader doesn't write are left alone.
-       * `null` if the entry point couldn't be read, in which case every attachment is written.
+       * Add an item to the hash. No-op if already added.
+       * @param item
+       * @returns true if the item was added, false if it was already in the hash
+       */
+      add(item) {
+        if (this.items[item.uid]) return false;
+        this.items[item.uid] = item;
+        item.once("unload", this.remove, this);
+        item._gcLastUsed = this._renderer.gc.now;
+        return true;
+      }
+      remove(item, ...args) {
+        if (!this.items[item.uid]) return;
+        const gpuData = item._gpuData[this._renderer.uid];
+        if (!gpuData) return;
+        this._onUnload?.(item, ...args);
+        item.off("unload", this.remove, this);
+        gpuData.destroy();
+        item._gpuData[this._renderer.uid] = null;
+        this.items[item.uid] = null;
+      }
+      removeAll(...args) {
+        Object.values(this.items).forEach((item) => item && this.remove(item, ...args));
+      }
+      destroy(...args) {
+        this.removeAll(...args);
+        this.items = Object.create(null);
+        this._renderer = null;
+        this._onUnload = null;
+      }
+    };
+  }
+});
+
+// node_modules/pixi.js/lib/scene/graphics/canvas/CanvasGraphicsContextSystem.mjs
+var CanvasGraphicsContext, CanvasGraphicsContextRenderData, _CanvasGraphicsContextSystem, CanvasGraphicsContextSystem;
+var init_CanvasGraphicsContextSystem = __esm({
+  "node_modules/pixi.js/lib/scene/graphics/canvas/CanvasGraphicsContextSystem.mjs"() {
+    init_Extensions();
+    init_InstructionSet();
+    init_GCManagedHash();
+    CanvasGraphicsContext = class {
+      constructor() {
+        this.isBatchable = false;
+      }
+      /**
+       * Reset cached canvas data.
        * @advanced
        */
-      get fragmentOutputMask() {
-        if (this._fragmentOutputMask === void 0) {
-          this._fragmentOutputMask = extractFragmentOutputMaskFromGpuProgram(this.fragment);
+      reset() {
+        this.isBatchable = false;
+        this.context = null;
+        if (this.graphicsData) {
+          this.graphicsData.destroy();
+          this.graphicsData = null;
         }
-        return this._fragmentOutputMask;
       }
-      /** destroys the program */
+      /**
+       * Destroy the cached data.
+       * @advanced
+       */
       destroy() {
-        this.gpuLayout = null;
-        this.layout = null;
-        this.structsAndGroups = null;
-        this.fragment = null;
-        this.vertex = null;
-        programCache2[this._cacheKey] = null;
-      }
-      /**
-       * Helper function that creates a program for a given source.
-       * It will check the program cache if the program has already been created.
-       * If it has that one will be returned, if not a new one will be created and cached.
-       * @param options - The options for the program.
-       * @returns A program using the same source
-       */
-      static from(options) {
-        const key = `${options.vertex.source}:${options.fragment.source}:${options.fragment.entryPoint}:${options.vertex.entryPoint}`;
-        if (!programCache2[key]) {
-          programCache2[key] = new _GpuProgram(options);
-          programCache2[key]._cacheKey = key;
-        }
-        return programCache2[key];
+        this.reset();
       }
     };
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/gpu/shader/BindGroup.mjs
-function mixLow(binding, id) {
-  let h = Math.imul(id + 2654435769, 2246822507) ^ Math.imul(binding + 1, 3266489909);
-  h ^= h >>> 16;
-  h = Math.imul(h, 2146121005);
-  h ^= h >>> 15;
-  h = Math.imul(h, 2221713035);
-  return h ^ h >>> 16;
-}
-function mixHigh(binding, id) {
-  let h = Math.imul(id + 2135587861, 668265263) ^ Math.imul(binding + 374761393, 2654435761);
-  h ^= h >>> 15;
-  h = Math.imul(h, 739982445);
-  h ^= h >>> 12;
-  h = Math.imul(h, 695872825);
-  return h ^ h >>> 15;
-}
-var BindGroup;
-var init_BindGroup = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/gpu/shader/BindGroup.mjs"() {
-    init_warn();
-    BindGroup = class {
-      /**
-       * Create a new instance of the Bind Group.
-       * @param resources - The resources that are bound together for use by a shader, keyed by binding
-       * name or by binding number. Don't mix the two: the first key decides which the group is. Either
-       * way they take binding numbers `0, 1, 2...` in order. By name, the keys are the shader's binding
-       * names, and a `null` declares a binding to be set later with {@link BindGroup#setResource}.
-       */
-      constructor(resources) {
-        this.resources = Object.create(null);
-        this._resourceKeysValue = null;
-        this._touchKeysValue = null;
-        this._keyLow = 0;
-        this._keyHigh = 0;
-        this._gpuEntry = null;
-        this._gpuEntryLayoutKey = -1;
-        this._keyedIds = [];
-        this.layout = null;
-        let index = 0;
-        for (const i in resources) {
-          if (index === 0 && !/^\d/.test(i)) this.layout = {};
-          if (this.layout) this.layout[i] = index;
-          const resource = resources[i];
-          if (resource) this.setResource(resource, index);
-          index++;
-        }
+    CanvasGraphicsContextRenderData = class {
+      constructor() {
+        this.instructions = new InstructionSet();
       }
       /**
-       * The binding numbers in use in {@link BindGroup#resources}, ascending. Binding numbers can
-       * have gaps, so per-draw loops index this list instead of running `for...in` over
-       * `resources`, which builds a fresh key list on every call for integer keys.
-       * @internal
+       * Initialize render data.
+       * @advanced
        */
-      get _resourceKeys() {
-        this._resourceKeysValue ?? (this._resourceKeysValue = Object.keys(this.resources).map(Number));
-        return this._resourceKeysValue;
+      init() {
+        this.instructions.reset();
       }
       /**
-       * Set a resource at a given index. This function will
-       * ensure that listeners will be removed from the current resource
-       * and added to the new resource.
-       * @param resource - The resource to set.
-       * @param index - The binding number to set the resource at, or its name in a group keyed by name.
+       * Destroy render data.
+       * @advanced
        */
-      setResource(resource, index) {
-        if (typeof index === "string") index = this._bindingOf(index);
-        const currentResource = this.resources[index];
-        if (resource === currentResource) return;
-        if (currentResource) {
-          currentResource.off?.("change", this.onResourceChange, this);
-        }
-        resource.on?.("change", this.onResourceChange, this);
-        this.setResourceUnwatched(resource, index);
-      }
-      /**
-       * Sets a resource at a given index without listening for its changes.
-       *
-       * {@link BindGroup#setResource} adds a `change` listener to every resource it holds, so the group
-       * re-keys when the resource changes or is destroyed. That listener costs more than the bind for a
-       * slot that is re-pointed on every draw, such as a pass that binds this frame's pooled texture,
-       * draws, and puts a placeholder back. Use this form for such a slot, and re-point it before the
-       * resource changes or is destroyed. A subclass that watches its own resources can instead pass
-       * every change of a resource it holds to `onResourceChange`.
-       * @param resource - The resource to set.
-       * @param index - The index to set the resource at.
-       */
-      setResourceUnwatched(resource, index) {
-        const currentResource = this.resources[index];
-        if (resource === currentResource) return;
-        const id = resource._resourceId;
-        if (currentResource?._resourceType !== resource._resourceType) this._touchKeysValue = null;
-        if (currentResource === void 0) {
-          this._resourceKeysValue = null;
-          this._keyLow ^= mixLow(index, id);
-          this._keyHigh ^= mixHigh(index, id);
-          this._keyedIds[index] = id;
-          this._gpuEntry = null;
-        } else if (this._keyedIds[index] !== id) {
-          this._rekey(index, id);
-        }
-        this.resources[index] = resource;
-      }
-      /**
-       * Swaps the id a binding is in the key with.
-       * @param index - The binding number.
-       * @param id - The id of the resource now bound there, -1 for a destroyed resource's null slot.
-       */
-      _rekey(index, id) {
-        const keyedId = this._keyedIds[index];
-        this._keyLow ^= mixLow(index, keyedId) ^ mixLow(index, id);
-        this._keyHigh ^= mixHigh(index, keyedId) ^ mixHigh(index, id);
-        this._keyedIds[index] = id;
-        this._gpuEntry = null;
-      }
-      /**
-       * Returns the resource at the current specified index.
-       * @param index - The binding number of the resource to get, or its name in a group keyed by name.
-       * @returns - The resource at the specified index.
-       */
-      getResource(index) {
-        return this.resources[typeof index === "string" ? this._bindingOf(index) : index];
-      }
-      /**
-       * The binding number a name has in this group's layout. A name the group doesn't have is a
-       * mistake, and this is the only moment it is visible: by number nothing checks.
-       * @param name - The binding name.
-       */
-      _bindingOf(name) {
-        const index = this.layout?.[name];
-        if (index === void 0) {
-          throw new Error(`[BindGroup] no binding named '${name}' in this group`);
-        }
-        return index;
-      }
-      /**
-       * Used internally to 'touch' each resource but the samplers, so the GC knows this bind group still
-       * uses them. See {@link BindGroup#_touchKeysValue}.
-       * @param now - The current time in milliseconds.
-       * @internal
-       */
-      _touch(now) {
-        const resources = this.resources;
-        const keys = this._touchKeys;
-        for (let i = 0; i < keys.length; i++) {
-          const resource = resources[keys[i]];
-          if (!resource) continue;
-          resource._gcLastUsed = now;
-        }
-      }
-      /** The binding numbers {@link BindGroup#_touch} stamps, see {@link BindGroup#_touchKeysValue}. */
-      get _touchKeys() {
-        this._touchKeysValue ?? (this._touchKeysValue = this._resourceKeys.filter((index) => this.resources[index]?._resourceType !== "textureSampler"));
-        return this._touchKeysValue;
-      }
-      /** Destroys this bind group and removes all listeners. */
       destroy() {
-        const resources = this.resources;
-        for (const i in resources) {
-          const resource = resources[i];
-          resource?.off?.("change", this.onResourceChange, this);
-        }
-        this.resources = null;
-        this._resourceKeysValue = null;
-        this._touchKeysValue = null;
-        this._gpuEntry = null;
-      }
-      onResourceChange(resource) {
-        const resources = this.resources;
-        if (!resources) return;
-        const keys = this._resourceKeys;
-        const destroyed = resource.destroyed;
-        for (let i = 0; i < keys.length; i++) {
-          const index = keys[i];
-          if (resources[index] !== resource) continue;
-          if (destroyed) resources[index] = null;
-          this._rekey(index, destroyed ? -1 : resource._resourceId);
-        }
-        if (destroyed) {
-          warn(`[BindGroup] a '${resource._resourceType}' was destroyed while still bound to a shader. Remove it from the shader before destroying it.`);
-        }
+        this.instructions.destroy();
+        this.instructions = null;
       }
     };
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/types.mjs
-var RendererType;
-var init_types = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/types.mjs"() {
-    "use strict";
-    RendererType = ((RendererType2) => {
-      RendererType2[RendererType2["WEBGL"] = 1] = "WEBGL";
-      RendererType2[RendererType2["WEBGPU"] = 2] = "WEBGPU";
-      RendererType2[RendererType2["CANVAS"] = 4] = "CANVAS";
-      RendererType2[RendererType2["BOTH"] = 3] = "BOTH";
-      return RendererType2;
-    })(RendererType || {});
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/shared/shader/ShaderOverrides.mjs
-var ShaderOverrides;
-var init_ShaderOverrides = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/shared/shader/ShaderOverrides.mjs"() {
-    init_createIdFromString();
-    ShaderOverrides = class _ShaderOverrides {
+    _CanvasGraphicsContextSystem = class _CanvasGraphicsContextSystem2 {
+      constructor(renderer) {
+        this._renderer = renderer;
+        this._managedContexts = new GCManagedHash({ renderer, type: "resource", name: "graphicsContext" });
+      }
       /**
-       * @param data - A dictionary of constants to set on the shader.
-       * Keys should match the constant names in the WGSL shader.
+       * Runner init called, update the default options
+       * @ignore
        */
-      constructor(data) {
-        this.data = { ...data };
-        const key = Object.keys(data).sort().map((k) => `${k}:${data[k]}`).join("|");
-        this.id = createIdFromString(key, "shader-overrides");
+      init(options) {
+        _CanvasGraphicsContextSystem2.defaultOptions.bezierSmoothness = options?.bezierSmoothness ?? _CanvasGraphicsContextSystem2.defaultOptions.bezierSmoothness;
       }
       /**
-       * Creates a ShaderOverrides instance from a plain object or existing instance.
-       * @param overrides - The overrides to convert.
-       * @returns A ShaderOverrides instance.
-       */
-      static from(overrides) {
-        if (overrides instanceof _ShaderOverrides) {
-          return overrides;
-        }
-        return new _ShaderOverrides(overrides);
-      }
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/shared/shader/types.mjs
-var UNIFORM_TYPES_VALUES, UNIFORM_TYPES_MAP;
-var init_types2 = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/shared/shader/types.mjs"() {
-    "use strict";
-    UNIFORM_TYPES_VALUES = [
-      "f32",
-      "i32",
-      "u32",
-      "vec2<f32>",
-      "vec3<f32>",
-      "vec4<f32>",
-      "mat2x2<f32>",
-      "mat3x3<f32>",
-      "mat4x4<f32>",
-      "mat3x2<f32>",
-      "mat4x2<f32>",
-      "mat2x3<f32>",
-      "mat4x3<f32>",
-      "mat2x4<f32>",
-      "mat3x4<f32>",
-      "vec2<i32>",
-      "vec3<i32>",
-      "vec4<i32>",
-      "vec2<u32>",
-      "vec3<u32>",
-      "vec4<u32>"
-    ];
-    UNIFORM_TYPES_MAP = UNIFORM_TYPES_VALUES.reduce((acc, type) => {
-      acc[type] = true;
-      return acc;
-    }, {});
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/shared/shader/utils/getDefaultUniformValue.mjs
-function getDefaultUniformValue(type, size) {
-  switch (type) {
-    case "f32":
-      return 0;
-    case "vec2<f32>":
-      return new Float32Array(2 * size);
-    case "vec3<f32>":
-      return new Float32Array(3 * size);
-    case "vec4<f32>":
-      return new Float32Array(4 * size);
-    case "mat2x2<f32>":
-      return new Float32Array([
-        1,
-        0,
-        0,
-        1
-      ]);
-    case "mat3x3<f32>":
-      return new Float32Array([
-        1,
-        0,
-        0,
-        0,
-        1,
-        0,
-        0,
-        0,
-        1
-      ]);
-    case "mat4x4<f32>":
-      return new Float32Array([
-        1,
-        0,
-        0,
-        0,
-        0,
-        1,
-        0,
-        0,
-        0,
-        0,
-        1,
-        0,
-        0,
-        0,
-        0,
-        1
-      ]);
-  }
-  return null;
-}
-var init_getDefaultUniformValue = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/shared/shader/utils/getDefaultUniformValue.mjs"() {
-    "use strict";
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/shared/shader/UniformGroup.mjs
-var _UniformGroup, UniformGroup;
-var init_UniformGroup = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/shared/shader/UniformGroup.mjs"() {
-    init_eventemitter3();
-    init_uid();
-    init_createIdFromString();
-    init_types2();
-    init_getDefaultUniformValue();
-    _UniformGroup = class _UniformGroup2 extends eventemitter3_default {
-      /**
-       * Create a new Uniform group
-       * @param uniformStructures - The structures of the uniform group
-       * @param options - The optional parameters of this uniform group
-       */
-      constructor(uniformStructures, options) {
-        super();
-        this.uid = uid("uniform");
-        this._resourceType = "uniformGroup";
-        this._resourceId = uid("resource");
-        this.isUniformGroup = true;
-        this._dirtyId = 0;
-        this.destroyed = false;
-        options = { ..._UniformGroup2.defaultOptions, ...options };
-        this.uniformStructures = uniformStructures;
-        const uniforms = {};
-        for (const i in uniformStructures) {
-          const uniformData = uniformStructures[i];
-          uniformData.name = i;
-          uniformData.size = uniformData.size ?? 1;
-          if (!UNIFORM_TYPES_MAP[uniformData.type]) {
-            const arrayMatch = uniformData.type.match(/^array<(\w+(?:<\w+>)?),\s*(\d+)>$/);
-            if (arrayMatch) {
-              const [, innerType, size] = arrayMatch;
-              throw new Error(
-                `Uniform type ${uniformData.type} is not supported. Use type: '${innerType}', size: ${size} instead.`
-              );
-            }
-            throw new Error(`Uniform type ${uniformData.type} is not supported. Supported uniform types are: ${UNIFORM_TYPES_VALUES.join(", ")}`);
-          }
-          uniformData.value ?? (uniformData.value = getDefaultUniformValue(uniformData.type, uniformData.size));
-          uniforms[i] = uniformData.value;
-        }
-        this.uniforms = uniforms;
-        this._dirtyId = 1;
-        this.ubo = options.ubo;
-        this.isStatic = options.isStatic;
-        this._signature = createIdFromString(Object.keys(uniforms).map(
-          (i) => `${i}-${uniformStructures[i].type}`
-        ).join("-"), "uniform-group");
-      }
-      /**
-       * an underlying buffer that will be uploaded to the GPU when using this UniformGroup.
-       * It is created lazily by the renderer's ubo system on first use.
-       */
-      get buffer() {
-        return this._buffer;
-      }
-      set buffer(value) {
-        if (this._buffer === value) return;
-        this._buffer?.off("change", this.onBufferChange, this);
-        this._buffer = value;
-        value?.on("change", this.onBufferChange, this);
-      }
-      /**
-       * The GC tracks this group's underlying buffer, not the group itself — a GC stamp on the
-       * group (see BindGroup._touch) must land on the buffer, or the GC collects it while
-       * cached bind groups still reference it.
+       * Returns the render data for a given GraphicsContext.
+       * @param context - The GraphicsContext to get the render data for.
        * @internal
        */
-      get _gcLastUsed() {
-        return this._buffer?._gcLastUsed ?? -1;
-      }
-      set _gcLastUsed(value) {
-        if (this._buffer) this._buffer._gcLastUsed = value;
+      getContextRenderData(context2) {
+        const gpuContext = this.getGpuContext(context2);
+        return gpuContext.graphicsData || this._initContextRenderData(context2);
       }
       /**
-       * Bind group keys are built from this group's _resourceId, not the buffer's — so when the
-       * buffer re-keys (it resized, or the GC unloaded its GPU copy), this group must re-key too,
-       * or cached GPUBindGroups keep referencing the destroyed GPU buffer.
+       * Updates the GPU context for a given GraphicsContext.
+       * @param context - The GraphicsContext to update.
+       * @returns The updated CanvasGraphicsContext.
+       * @internal
        */
-      onBufferChange() {
-        this._resourceId = uid("resource");
-        this.emit("change", this);
-      }
-      /** Call this if you want the uniform groups data to be uploaded to the GPU only useful if `isStatic` is true. */
-      update() {
-        this._dirtyId++;
-      }
-    };
-    _UniformGroup.defaultOptions = {
-      /** if true the UniformGroup is handled as an Uniform buffer object. */
-      ubo: false,
-      /** if true, then you are responsible for when the data is uploaded to the GPU by calling `update()` */
-      isStatic: false
-    };
-    UniformGroup = _UniformGroup;
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/shared/shader/Shader.mjs
-var Shader;
-var init_Shader = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/shared/shader/Shader.mjs"() {
-    init_eventemitter3();
-    init_uid();
-    init_warn();
-    init_GlProgram();
-    init_BindGroup();
-    init_GpuProgram();
-    init_types();
-    init_ShaderOverrides();
-    init_UniformGroup();
-    Shader = class _Shader extends eventemitter3_default {
-      constructor(options) {
-        super();
-        this.uid = uid("shader");
-        this._uniformBindMap = Object.create(null);
-        this._ownedBindGroups = [];
-        this._destroyed = false;
-        let {
-          gpuProgram: gpuProgram2,
-          glProgram: glProgram2,
-          groups,
-          resources,
-          compatibleRenderers,
-          groupMap,
-          overrides
-        } = options;
-        this._overrides = overrides ? ShaderOverrides.from(overrides) : null;
-        this.gpuProgram = gpuProgram2;
-        this.glProgram = glProgram2;
-        if (compatibleRenderers === void 0) {
-          compatibleRenderers = 0;
-          if (gpuProgram2) compatibleRenderers |= RendererType.WEBGPU;
-          if (glProgram2) compatibleRenderers |= RendererType.WEBGL;
-        }
-        this.compatibleRenderers = compatibleRenderers;
-        const nameHash = {};
-        if (groupMap) {
-          for (const i in groupMap) {
-            for (const j2 in groupMap[i]) {
-              const uniformName = groupMap[i][j2];
-              nameHash[uniformName] = {
-                group: Number(i),
-                binding: Number(j2),
-                name: uniformName
-              };
-            }
+      updateGpuContext(context2) {
+        const gpuData = context2._gpuData;
+        const hasContext = !!gpuData[this._renderer.uid];
+        const gpuContext = gpuData[this._renderer.uid] || this._initContext(context2);
+        if (context2.dirty || !hasContext) {
+          if (hasContext) {
+            gpuContext.reset();
           }
+          gpuContext.isBatchable = false;
+          context2.dirty = false;
         }
-        if (!resources && !groups) {
-          resources = {};
-        }
-        if (resources && groups) {
-          throw new Error("[Shader] Cannot have both resources and groups");
-        } else if (!gpuProgram2 && groups && !groupMap) {
-          throw new Error("[Shader] No group map or WebGPU shader provided - consider using resources instead.");
-        } else if (gpuProgram2 && groups && !groupMap) {
-          const groupData = gpuProgram2.structsAndGroups.groups;
-          groupMap = {};
-          groupData.forEach((data) => {
-            groupMap[data.group] = groupMap[data.group] || {};
-            groupMap[data.group][data.binding] = data.name;
-            nameHash[data.name] = data;
-          });
-        } else if (resources) {
-          groups = {};
-          groupMap || (groupMap = {});
-          if (gpuProgram2) {
-            const groupData = gpuProgram2.structsAndGroups.groups;
-            groupData.forEach((data) => {
-              groupMap[data.group] = groupMap[data.group] || {};
-              groupMap[data.group][data.binding] = data.name;
-              nameHash[data.name] = data;
-            });
-          }
-          let bindTick = 0;
-          for (const i in resources) {
-            if (nameHash[i]) continue;
-            if (gpuProgram2 && !glProgram2) {
-              warn(`[Shader] the resource '${i}' matches no binding in the WGSL source \u2014 is the name correct?`);
-            }
-            if (!groups[99]) {
-              groups[99] = new BindGroup();
-              this._ownedBindGroups.push(groups[99]);
-            }
-            nameHash[i] = { group: 99, binding: bindTick, name: i };
-            groupMap[99] = groupMap[99] || {};
-            groupMap[99][bindTick] = i;
-            bindTick++;
-          }
-          for (const i in resources) {
-            const name = i;
-            let value = resources[i];
-            if (!value.source && !value._resourceType) {
-              value = new UniformGroup(value);
-            }
-            const data = nameHash[name];
-            if (data) {
-              if (!groups[data.group]) {
-                groups[data.group] = new BindGroup();
-                this._ownedBindGroups.push(groups[data.group]);
-              }
-              groups[data.group].setResource(value, data.binding);
-            }
-          }
-        }
-        this.groups = groups;
-        this._uniformBindMap = groupMap;
-        this.resources = this._buildResourceAccessor(groups, nameHash);
+        return gpuContext;
       }
       /**
-       * Sometimes a resource group will be provided later (for example global uniforms)
-       * In such cases, this method can be used to let the shader know about the group.
-       * @param name - the name of the resource group
-       * @param groupIndex - the index of the group (should match the webGPU shader group location)
-       * @param bindIndex - the index of the bind point (should match the webGPU shader bind point)
+       * Returns the CanvasGraphicsContext for a given GraphicsContext.
+       * If it does not exist, it will initialize a new one.
+       * @param context - The GraphicsContext to get the CanvasGraphicsContext for.
+       * @returns The CanvasGraphicsContext for the given GraphicsContext.
+       * @internal
        */
-      addResource(name, groupIndex, bindIndex) {
-        var _a, _b;
-        (_a = this._uniformBindMap)[groupIndex] || (_a[groupIndex] = {});
-        (_b = this._uniformBindMap[groupIndex])[bindIndex] || (_b[bindIndex] = name);
-        if (!this.groups[groupIndex]) {
-          this.groups[groupIndex] = new BindGroup();
-          this._ownedBindGroups.push(this.groups[groupIndex]);
-        }
+      getGpuContext(context2) {
+        const gpuData = context2._gpuData;
+        return gpuData[this._renderer.uid] || this._initContext(context2);
       }
-      _buildResourceAccessor(groups, nameHash) {
-        const uniformsOut = {};
-        for (const i in nameHash) {
-          const data = nameHash[i];
-          Object.defineProperty(uniformsOut, data.name, {
-            get() {
-              const group = groups[data.group];
-              return group.getResource(group.layout ? group.layout[data.name] : data.binding);
-            },
-            set(value) {
-              const group = groups[data.group];
-              group.setResource(value, group.layout ? group.layout[data.name] : data.binding);
-            }
-          });
-        }
-        return uniformsOut;
+      _initContextRenderData(context2) {
+        const renderData = new CanvasGraphicsContextRenderData();
+        const gpuContext = this.getGpuContext(context2);
+        gpuContext.graphicsData = renderData;
+        renderData.init();
+        return renderData;
       }
-      /**
-       * Use to destroy the shader when its not longer needed.
-       * It will destroy the resources and remove listeners.
-       * @param destroyPrograms - if the programs should be destroyed as well.
-       * Make sure its not being used by other shaders!
-       */
-      destroy(destroyPrograms = false) {
-        if (this._destroyed) return;
-        this._destroyed = true;
-        this.emit("destroy", this);
-        if (destroyPrograms) {
-          this.gpuProgram?.destroy();
-          this.glProgram?.destroy();
-        }
-        this.gpuProgram = null;
-        this.glProgram = null;
-        this.removeAllListeners();
-        this._uniformBindMap = null;
-        this._ownedBindGroups.forEach((bindGroup) => {
-          bindGroup.destroy();
-        });
-        this._ownedBindGroups = null;
-        this.resources = null;
-        this.groups = null;
-        this._overrides = null;
+      _initContext(context2) {
+        const gpuContext = new CanvasGraphicsContext();
+        gpuContext.context = context2;
+        context2._gpuData[this._renderer.uid] = gpuContext;
+        this._managedContexts.add(context2);
+        return gpuContext;
       }
-      static from(options) {
-        const { gpu, gl, ...rest } = options;
-        let gpuProgram2;
-        let glProgram2;
-        if (gpu) {
-          gpuProgram2 = GpuProgram.from(gpu);
-        }
-        if (gl) {
-          glProgram2 = GlProgram.from(gl);
-        }
-        return new _Shader({
-          gpuProgram: gpuProgram2,
-          glProgram: glProgram2,
-          ...rest
-        });
+      destroy() {
+        this._managedContexts.destroy();
+        this._renderer = null;
       }
     };
+    _CanvasGraphicsContextSystem.extension = {
+      type: [
+        ExtensionType.CanvasSystem
+      ],
+      name: "graphicsContext"
+    };
+    _CanvasGraphicsContextSystem.defaultOptions = {
+      /**
+       * A value from 0 to 1 that controls the smoothness of bezier curves (the higher the smoother)
+       * @default 0.5
+       */
+      bezierSmoothness: 0.5
+    };
+    CanvasGraphicsContextSystem = _CanvasGraphicsContextSystem;
   }
 });
 
@@ -18383,145 +9901,694 @@ var init_State = __esm({
   }
 });
 
-// node_modules/pixi.js/lib/filters/Filter.mjs
-var _Filter, Filter;
-var init_Filter = __esm({
-  "node_modules/pixi.js/lib/filters/Filter.mjs"() {
-    init_GlProgram();
-    init_GpuProgram();
-    init_Shader();
+// node_modules/pixi.js/lib/scene/graphics/canvas/CanvasGraphicsPipe.mjs
+var CanvasGraphicsPipe;
+var init_CanvasGraphicsPipe = __esm({
+  "node_modules/pixi.js/lib/scene/graphics/canvas/CanvasGraphicsPipe.mjs"() {
+    init_Extensions();
     init_State();
-    _Filter = class _Filter2 extends Shader {
-      /**
-       * @param options - The optional parameters of this filter.
-       */
-      constructor(options) {
-        options = { ..._Filter2.defaultOptions, ...options };
-        super(options);
-        this.enabled = true;
-        this._state = State.for2d();
-        this.blendMode = options.blendMode;
-        this.padding = options.padding;
-        if (typeof options.antialias === "boolean") {
-          this.antialias = options.antialias ? "on" : "off";
+    init_GCManagedHash();
+    CanvasGraphicsPipe = class {
+      constructor(renderer, adaptor) {
+        this.state = State.for2d();
+        this.renderer = renderer;
+        this._adaptor = adaptor;
+        this.renderer.runners.contextChange.add(this);
+        this._managedGraphics = new GCManagedHash({ renderer, type: "renderable", priority: -1, name: "graphics" });
+      }
+      contextChange() {
+        this._adaptor.contextChange(this.renderer);
+      }
+      validateRenderable(_graphics) {
+        return false;
+      }
+      addRenderable(graphics, instructionSet) {
+        this._managedGraphics.add(graphics);
+        this.renderer.renderPipes.batch.break(instructionSet);
+        instructionSet.add(graphics);
+      }
+      updateRenderable(_graphics) {
+      }
+      execute(graphics) {
+        if (!graphics.isRenderable) return;
+        this._adaptor.execute(this, graphics);
+      }
+      destroy() {
+        this._managedGraphics.destroy();
+        this.renderer = null;
+        this._adaptor.destroy();
+        this._adaptor = null;
+      }
+    };
+    CanvasGraphicsPipe.extension = {
+      type: [
+        ExtensionType.CanvasPipes
+      ],
+      name: "graphics"
+    };
+  }
+});
+
+// node_modules/pixi.js/lib/utils/data/ViewableBuffer.mjs
+var ViewableBuffer;
+var init_ViewableBuffer = __esm({
+  "node_modules/pixi.js/lib/utils/data/ViewableBuffer.mjs"() {
+    "use strict";
+    ViewableBuffer = class {
+      constructor(sizeOrBuffer) {
+        if (typeof sizeOrBuffer === "number") {
+          this.rawBinaryData = new ArrayBuffer(sizeOrBuffer);
+        } else if (sizeOrBuffer instanceof Uint8Array) {
+          this.rawBinaryData = sizeOrBuffer.buffer;
         } else {
-          this.antialias = options.antialias;
+          this.rawBinaryData = sizeOrBuffer;
         }
-        this.resolution = options.resolution;
-        this.blendRequired = options.blendRequired;
-        this.clipToViewport = options.clipToViewport;
-        this.addResource("uTexture", 0, 1);
-        if (options.blendRequired) {
-          this.addResource("uBackTexture", 0, 3);
+        this.uint32View = new Uint32Array(this.rawBinaryData);
+        this.float32View = new Float32Array(this.rawBinaryData);
+        this.size = this.rawBinaryData.byteLength;
+      }
+      /** View on the raw binary data as a `Int8Array`. */
+      get int8View() {
+        if (!this._int8View) {
+          this._int8View = new Int8Array(this.rawBinaryData);
         }
+        return this._int8View;
+      }
+      /** View on the raw binary data as a `Uint8Array`. */
+      get uint8View() {
+        if (!this._uint8View) {
+          this._uint8View = new Uint8Array(this.rawBinaryData);
+        }
+        return this._uint8View;
+      }
+      /**  View on the raw binary data as a `Int16Array`. */
+      get int16View() {
+        if (!this._int16View) {
+          this._int16View = new Int16Array(this.rawBinaryData);
+        }
+        return this._int16View;
+      }
+      /** View on the raw binary data as a `Int32Array`. */
+      get int32View() {
+        if (!this._int32View) {
+          this._int32View = new Int32Array(this.rawBinaryData);
+        }
+        return this._int32View;
+      }
+      /** View on the raw binary data as a `Float64Array`. */
+      get float64View() {
+        if (!this._float64Array) {
+          this._float64Array = new Float64Array(this.rawBinaryData);
+        }
+        return this._float64Array;
+      }
+      /** View on the raw binary data as a `BigUint64Array`. */
+      get bigUint64View() {
+        if (!this._bigUint64Array) {
+          this._bigUint64Array = new BigUint64Array(this.rawBinaryData);
+        }
+        return this._bigUint64Array;
       }
       /**
-       * Applies the filter
-       * @param filterManager - The renderer to retrieve the filter from
-       * @param input - The input render target.
-       * @param output - The target to output to.
-       * @param clearMode - Should the output be cleared before rendering to it
+       * Returns the view of the given type.
+       * @param type - One of `int8`, `uint8`, `int16`,
+       *    `uint16`, `int32`, `uint32`, and `float32`.
+       * @returns - typed array of given type
        */
-      apply(filterManager, input, output, clearMode) {
-        filterManager.applyFilter(this, input, output, clearMode);
+      view(type) {
+        return this[`${type}View`];
+      }
+      /** Destroys all buffer references. Do not use after calling this. */
+      destroy() {
+        this.rawBinaryData = null;
+        this.uint32View = null;
+        this.float32View = null;
+        this.uint16View = null;
+        this._int8View = null;
+        this._uint8View = null;
+        this._int16View = null;
+        this._int32View = null;
+        this._float64Array = null;
+        this._bigUint64Array = null;
       }
       /**
-       * Get the blend mode of the filter.
-       * @default "normal"
+       * Returns the size of the given type in bytes.
+       * @param type - One of `int8`, `uint8`, `int16`,
+       *   `uint16`, `int32`, `uint32`, and `float32`.
+       * @returns - size of the type in bytes
        */
-      get blendMode() {
-        return this._state.blendMode;
-      }
-      /** Sets the blend mode of the filter. */
-      set blendMode(value) {
-        this._state.blendMode = value;
-      }
-      /**
-       * A short hand function to create a filter based of a vertex and fragment shader src.
-       * @param options
-       * @returns A shiny new PixiJS filter!
-       */
-      static from(options) {
-        const { gpu, gl, ...rest } = options;
-        let gpuProgram2;
-        let glProgram2;
-        if (gpu) {
-          gpuProgram2 = GpuProgram.from(gpu);
+      static sizeOf(type) {
+        switch (type) {
+          case "int8":
+          case "uint8":
+            return 1;
+          case "int16":
+          case "uint16":
+            return 2;
+          case "int32":
+          case "uint32":
+          case "float32":
+            return 4;
+          default:
+            throw new Error(`${type} isn't a valid view type`);
         }
-        if (gl) {
-          glProgram2 = GlProgram.from(gl);
-        }
-        return new _Filter2({
-          gpuProgram: gpuProgram2,
-          glProgram: glProgram2,
-          ...rest
-        });
       }
     };
-    _Filter.defaultOptions = {
-      blendMode: "normal",
-      resolution: 1,
-      padding: 0,
-      antialias: "off",
-      blendRequired: false,
-      clipToViewport: true
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/shared/buffer/utils/fastCopy.mjs
+function fastCopy(sourceBuffer, destinationBuffer, sourceOffset, byteLength) {
+  sourceOffset ?? (sourceOffset = 0);
+  byteLength ?? (byteLength = Math.min(sourceBuffer.byteLength - sourceOffset, destinationBuffer.byteLength));
+  if (!(sourceOffset & 7) && !(byteLength & 7)) {
+    const len = byteLength / 8;
+    new Float64Array(destinationBuffer, 0, len).set(new Float64Array(sourceBuffer, sourceOffset, len));
+  } else if (!(sourceOffset & 3) && !(byteLength & 3)) {
+    const len = byteLength / 4;
+    new Float32Array(destinationBuffer, 0, len).set(new Float32Array(sourceBuffer, sourceOffset, len));
+  } else {
+    new Uint8Array(destinationBuffer).set(new Uint8Array(sourceBuffer, sourceOffset, byteLength));
+  }
+}
+var init_fastCopy = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/shared/buffer/utils/fastCopy.mjs"() {
+    "use strict";
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/shared/state/const.mjs
+var BLEND_TO_NPM, STENCIL_MODES;
+var init_const3 = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/shared/state/const.mjs"() {
+    "use strict";
+    BLEND_TO_NPM = {
+      normal: "normal-npm",
+      add: "add-npm",
+      screen: "screen-npm"
     };
-    Filter = _Filter;
+    STENCIL_MODES = ((STENCIL_MODES2) => {
+      STENCIL_MODES2[STENCIL_MODES2["DISABLED"] = 0] = "DISABLED";
+      STENCIL_MODES2[STENCIL_MODES2["RENDERING_MASK_ADD"] = 1] = "RENDERING_MASK_ADD";
+      STENCIL_MODES2[STENCIL_MODES2["MASK_ACTIVE"] = 2] = "MASK_ACTIVE";
+      STENCIL_MODES2[STENCIL_MODES2["INVERSE_MASK_ACTIVE"] = 3] = "INVERSE_MASK_ACTIVE";
+      STENCIL_MODES2[STENCIL_MODES2["RENDERING_MASK_REMOVE"] = 4] = "RENDERING_MASK_REMOVE";
+      STENCIL_MODES2[STENCIL_MODES2["NONE"] = 5] = "NONE";
+      return STENCIL_MODES2;
+    })(STENCIL_MODES || {});
   }
 });
 
-// node_modules/pixi.js/lib/filters/defaults/defaultFilter.vert.mjs
-var vertex;
-var init_defaultFilter_vert = __esm({
-  "node_modules/pixi.js/lib/filters/defaults/defaultFilter.vert.mjs"() {
-    vertex = "in vec2 aPosition;\nout vec2 vTextureCoord;\n\nuniform vec4 uInputSize;\nuniform vec4 uOutputFrame;\nuniform vec4 uOutputTexture;\n\nvec4 filterVertexPosition( void )\n{\n    vec2 position = aPosition * uOutputFrame.zw + uOutputFrame.xy;\n    \n    position.x = position.x * (2.0 / uOutputTexture.x) - 1.0;\n    position.y = position.y * (2.0*uOutputTexture.z / uOutputTexture.y) - uOutputTexture.z;\n\n    return vec4(position, 0.0, 1.0);\n}\n\nvec2 filterTextureCoord( void )\n{\n    return aPosition * (uOutputFrame.zw * uInputSize.zw);\n}\n\nvoid main(void)\n{\n    gl_Position = filterVertexPosition();\n    vTextureCoord = filterTextureCoord();\n}\n";
+// node_modules/pixi.js/lib/rendering/renderers/shared/state/getAdjustedBlendModeBlend.mjs
+function getAdjustedBlendModeBlend(blendMode, textureSource) {
+  if (textureSource.alphaMode === "no-premultiply-alpha") {
+    return BLEND_TO_NPM[blendMode] || blendMode;
+  }
+  return blendMode;
+}
+var init_getAdjustedBlendModeBlend = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/shared/state/getAdjustedBlendModeBlend.mjs"() {
+    init_const3();
   }
 });
 
-// node_modules/pixi.js/lib/filters/defaults/passthrough/passthrough.frag.mjs
-var fragment;
-var init_passthrough_frag = __esm({
-  "node_modules/pixi.js/lib/filters/defaults/passthrough/passthrough.frag.mjs"() {
-    fragment = "in vec2 vTextureCoord;\nout vec4 finalColor;\nuniform sampler2D uTexture;\nvoid main() {\n    finalColor = texture(uTexture, vTextureCoord);\n}\n";
+// node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/getTestContext.mjs
+function getTestContext() {
+  if (!context || context?.isContextLost()) {
+    const canvas = DOMAdapter.get().createCanvas();
+    context = canvas.getContext("webgl", {});
+  }
+  return context;
+}
+var context;
+var init_getTestContext = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/getTestContext.mjs"() {
+    init_adapter();
   }
 });
 
-// node_modules/pixi.js/lib/filters/defaults/passthrough/passthrough.wgsl.mjs
-var source;
-var init_passthrough_wgsl = __esm({
-  "node_modules/pixi.js/lib/filters/defaults/passthrough/passthrough.wgsl.mjs"() {
-    source = "struct GlobalFilterUniforms {\n  uInputSize: vec4<f32>,\n  uInputPixel: vec4<f32>,\n  uInputClamp: vec4<f32>,\n  uOutputFrame: vec4<f32>,\n  uGlobalFrame: vec4<f32>,\n  uOutputTexture: vec4<f32>,\n};\n\n@group(0) @binding(0) var <uniform> gfu: GlobalFilterUniforms;\n@group(0) @binding(1) var uTexture: texture_2d<f32>;\n@group(0) @binding(2) var uSampler: sampler;\n\nstruct VSOutput {\n  @builtin(position) position: vec4<f32>,\n  @location(0) uv: vec2<f32>\n};\n\nfn filterVertexPosition(aPosition: vec2<f32>) -> vec4<f32>\n{\n    var position = aPosition * gfu.uOutputFrame.zw + gfu.uOutputFrame.xy;\n\n    position.x = position.x * (2.0 / gfu.uOutputTexture.x) - 1.0;\n    position.y = position.y * (2.0 * gfu.uOutputTexture.z / gfu.uOutputTexture.y) - gfu.uOutputTexture.z;\n\n    return vec4(position, 0.0, 1.0);\n}\n\nfn filterTextureCoord(aPosition: vec2<f32>) -> vec2<f32>\n{\n    return aPosition * (gfu.uOutputFrame.zw * gfu.uInputSize.zw);\n}\n\n@vertex\nfn mainVertex(\n  @location(0) aPosition: vec2<f32>,\n) -> VSOutput {\n  return VSOutput(\n   filterVertexPosition(aPosition),\n   filterTextureCoord(aPosition)\n  );\n}\n\n@fragment\nfn mainFragment(\n  @location(0) uv: vec2<f32>,\n) -> @location(0) vec4<f32> {\n    return textureSample(uTexture, uSampler, uv);\n}\n";
+// node_modules/pixi.js/lib/rendering/batcher/gl/utils/checkMaxIfStatementsInShader.mjs
+function generateIfTestSrc(maxIfs) {
+  let src = "";
+  for (let i = 0; i < maxIfs; ++i) {
+    if (i > 0) {
+      src += "\nelse ";
+    }
+    if (i < maxIfs - 1) {
+      src += `if(test == ${i}.0){}`;
+    }
+  }
+  return src;
+}
+function checkMaxIfStatementsInShader(maxIfs, gl) {
+  if (maxIfs === 0) {
+    throw new Error("Invalid value of `0` passed to `checkMaxIfStatementsInShader`");
+  }
+  const shader = gl.createShader(gl.FRAGMENT_SHADER);
+  try {
+    while (true) {
+      const fragmentSrc = fragTemplate.replace(/%forloop%/gi, generateIfTestSrc(maxIfs));
+      gl.shaderSource(shader, fragmentSrc);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        maxIfs = maxIfs / 2 | 0;
+      } else {
+        break;
+      }
+    }
+  } finally {
+    gl.deleteShader(shader);
+  }
+  return maxIfs;
+}
+var fragTemplate;
+var init_checkMaxIfStatementsInShader = __esm({
+  "node_modules/pixi.js/lib/rendering/batcher/gl/utils/checkMaxIfStatementsInShader.mjs"() {
+    "use strict";
+    fragTemplate = [
+      "precision mediump float;",
+      "void main(void){",
+      "float test = 0.1;",
+      "%forloop%",
+      "gl_FragColor = vec4(0.0);",
+      "}"
+    ].join("\n");
   }
 });
 
-// node_modules/pixi.js/lib/filters/defaults/passthrough/PassthroughFilter.mjs
-var PassthroughFilter;
-var init_PassthroughFilter = __esm({
-  "node_modules/pixi.js/lib/filters/defaults/passthrough/PassthroughFilter.mjs"() {
-    init_GlProgram();
-    init_GpuProgram();
-    init_Filter();
-    init_defaultFilter_vert();
-    init_passthrough_frag();
-    init_passthrough_wgsl();
-    PassthroughFilter = class extends Filter {
+// node_modules/pixi.js/lib/rendering/batcher/gl/utils/maxRecommendedTextures.mjs
+function getMaxTexturesPerBatch() {
+  if (maxTexturesPerBatchCache) return maxTexturesPerBatchCache;
+  const gl = getTestContext();
+  maxTexturesPerBatchCache = gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS);
+  maxTexturesPerBatchCache = checkMaxIfStatementsInShader(
+    maxTexturesPerBatchCache,
+    gl
+  );
+  gl.getExtension("WEBGL_lose_context")?.loseContext();
+  return maxTexturesPerBatchCache;
+}
+var maxTexturesPerBatchCache;
+var init_maxRecommendedTextures = __esm({
+  "node_modules/pixi.js/lib/rendering/batcher/gl/utils/maxRecommendedTextures.mjs"() {
+    init_getTestContext();
+    init_checkMaxIfStatementsInShader();
+    maxTexturesPerBatchCache = null;
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/batcher/shared/BatchTextureArray.mjs
+var BatchTextureArray;
+var init_BatchTextureArray = __esm({
+  "node_modules/pixi.js/lib/rendering/batcher/shared/BatchTextureArray.mjs"() {
+    "use strict";
+    BatchTextureArray = class {
       constructor() {
-        const gpuProgram2 = GpuProgram.from({
-          vertex: { source, entryPoint: "mainVertex" },
-          fragment: { source, entryPoint: "mainFragment" },
-          name: "passthrough-filter"
-        });
-        const glProgram2 = GlProgram.from({
-          vertex,
-          fragment,
-          name: "passthrough-filter"
-        });
-        super({
-          gpuProgram: gpuProgram2,
-          glProgram: glProgram2
-        });
+        this.ids = Object.create(null);
+        this.textures = [];
+        this.count = 0;
+      }
+      /** Clear the textures and their locations. */
+      clear() {
+        for (let i = 0; i < this.count; i++) {
+          const t = this.textures[i];
+          this.textures[i] = null;
+          this.ids[t.uid] = null;
+        }
+        this.count = 0;
       }
     };
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/batcher/shared/Batcher.mjs
+function getBatchFromPool() {
+  return batchPoolIndex > 0 ? batchPool[--batchPoolIndex] : new Batch();
+}
+function returnBatchToPool(batch) {
+  batch.elements = null;
+  batchPool[batchPoolIndex++] = batch;
+}
+var Batch, batchPool, batchPoolIndex, BATCH_TICK, _Batcher, Batcher;
+var init_Batcher = __esm({
+  "node_modules/pixi.js/lib/rendering/batcher/shared/Batcher.mjs"() {
+    init_uid();
+    init_ViewableBuffer();
+    init_deprecation();
+    init_GlobalResourceRegistry();
+    init_fastCopy();
+    init_getAdjustedBlendModeBlend();
+    init_maxRecommendedTextures();
+    init_BatchTextureArray();
+    Batch = class {
+      constructor() {
+        this.renderPipeId = "batch";
+        this.action = "startBatch";
+        this.start = 0;
+        this.size = 0;
+        this.textures = new BatchTextureArray();
+        this.blendMode = "normal";
+        this.topology = "triangle-strip";
+        this.canBundle = true;
+      }
+      destroy() {
+        this.textures = null;
+        this.gpuBindGroup = null;
+        this.bindGroup = null;
+        this.batcher = null;
+        this.elements = null;
+      }
+    };
+    batchPool = [];
+    batchPoolIndex = 0;
+    GlobalResourceRegistry.register({
+      clear: () => {
+        if (batchPool.length > 0) {
+          for (const item of batchPool) {
+            if (item) item.destroy();
+          }
+        }
+        batchPool.length = 0;
+        batchPoolIndex = 0;
+      }
+    });
+    BATCH_TICK = 0;
+    _Batcher = class _Batcher2 {
+      constructor(options) {
+        this.uid = uid("batcher");
+        this.dirty = true;
+        this.batchIndex = 0;
+        this.batches = [];
+        this._elements = [];
+        options = { ..._Batcher2.defaultOptions, ...options };
+        if (!options.maxTextures) {
+          deprecation("v8.8.0", "maxTextures is a required option for Batcher now, please pass it in the options");
+          options.maxTextures = getMaxTexturesPerBatch();
+        }
+        const { maxTextures, attributesInitialSize, indicesInitialSize } = options;
+        this.attributeBuffer = new ViewableBuffer(attributesInitialSize * 4);
+        this.indexBuffer = new Uint16Array(indicesInitialSize);
+        this.maxTextures = maxTextures;
+      }
+      begin() {
+        this.elementSize = 0;
+        this.elementStart = 0;
+        this.indexSize = 0;
+        this.attributeSize = 0;
+        for (let i = 0; i < this.batchIndex; i++) {
+          returnBatchToPool(this.batches[i]);
+        }
+        this.batchIndex = 0;
+        this._batchIndexStart = 0;
+        this._batchIndexSize = 0;
+        this.dirty = true;
+      }
+      add(batchableObject) {
+        this._elements[this.elementSize++] = batchableObject;
+        batchableObject._indexStart = this.indexSize;
+        batchableObject._attributeStart = this.attributeSize;
+        batchableObject._batcher = this;
+        this.indexSize += batchableObject.indexSize;
+        this.attributeSize += batchableObject.attributeSize * this.vertexSize;
+      }
+      checkAndUpdateTexture(batchableObject, texture) {
+        const textureId = batchableObject._batch.textures.ids[texture._source.uid];
+        if (!textureId && textureId !== 0) return false;
+        batchableObject._textureId = textureId;
+        batchableObject.texture = texture;
+        return true;
+      }
+      updateElement(batchableObject) {
+        this.dirty = true;
+        const attributeBuffer = this.attributeBuffer;
+        if (batchableObject.packAsQuad) {
+          this.packQuadAttributes(
+            batchableObject,
+            attributeBuffer.float32View,
+            attributeBuffer.uint32View,
+            batchableObject._attributeStart,
+            batchableObject._textureId
+          );
+        } else {
+          this.packAttributes(
+            batchableObject,
+            attributeBuffer.float32View,
+            attributeBuffer.uint32View,
+            batchableObject._attributeStart,
+            batchableObject._textureId
+          );
+        }
+      }
+      /**
+       * breaks the batcher. This happens when a batch gets too big,
+       * or we need to switch to a different type of rendering (a filter for example)
+       * @param instructionSet
+       */
+      break(instructionSet) {
+        const elements = this._elements;
+        if (!elements[this.elementStart]) return;
+        let batch = getBatchFromPool();
+        let textureBatch = batch.textures;
+        textureBatch.clear();
+        const firstElement = elements[this.elementStart];
+        let blendMode = getAdjustedBlendModeBlend(firstElement.blendMode, firstElement.texture._source);
+        let topology = firstElement.topology;
+        if (this.attributeSize * 4 > this.attributeBuffer.size) {
+          this._resizeAttributeBuffer(this.attributeSize * 4);
+        }
+        if (this.indexSize > this.indexBuffer.length) {
+          this._resizeIndexBuffer(this.indexSize);
+        }
+        const f32 = this.attributeBuffer.float32View;
+        const u32 = this.attributeBuffer.uint32View;
+        const indexBuffer = this.indexBuffer;
+        let size = this._batchIndexSize;
+        let start = this._batchIndexStart;
+        let action = "startBatch";
+        let batchElements = [];
+        const maxTextures = this.maxTextures;
+        for (let i = this.elementStart; i < this.elementSize; ++i) {
+          const element = elements[i];
+          elements[i] = null;
+          const texture = element.texture;
+          const source2 = texture._source;
+          const adjustedBlendMode = getAdjustedBlendModeBlend(element.blendMode, source2);
+          const breakRequired = blendMode !== adjustedBlendMode || topology !== element.topology;
+          if (source2._batchTick === BATCH_TICK && !breakRequired) {
+            element._textureId = source2._textureBindLocation;
+            size += element.indexSize;
+            if (element.packAsQuad) {
+              this.packQuadAttributes(
+                element,
+                f32,
+                u32,
+                element._attributeStart,
+                element._textureId
+              );
+              this.packQuadIndex(
+                indexBuffer,
+                element._indexStart,
+                element._attributeStart / this.vertexSize
+              );
+            } else {
+              this.packAttributes(
+                element,
+                f32,
+                u32,
+                element._attributeStart,
+                element._textureId
+              );
+              this.packIndex(
+                element,
+                indexBuffer,
+                element._indexStart,
+                element._attributeStart / this.vertexSize
+              );
+            }
+            element._batch = batch;
+            batchElements.push(element);
+            continue;
+          }
+          if (textureBatch.count >= maxTextures || breakRequired) {
+            this._finishBatch(
+              batch,
+              start,
+              size - start,
+              textureBatch,
+              blendMode,
+              topology,
+              instructionSet,
+              action,
+              batchElements
+            );
+            action = "renderBatch";
+            start = size;
+            blendMode = adjustedBlendMode;
+            topology = element.topology;
+            batch = getBatchFromPool();
+            textureBatch = batch.textures;
+            textureBatch.clear();
+            batchElements = [];
+            ++BATCH_TICK;
+          }
+          source2._batchTick = BATCH_TICK;
+          element._textureId = source2._textureBindLocation = textureBatch.count;
+          textureBatch.ids[source2.uid] = textureBatch.count;
+          textureBatch.textures[textureBatch.count++] = source2;
+          element._batch = batch;
+          batchElements.push(element);
+          size += element.indexSize;
+          if (element.packAsQuad) {
+            this.packQuadAttributes(
+              element,
+              f32,
+              u32,
+              element._attributeStart,
+              element._textureId
+            );
+            this.packQuadIndex(
+              indexBuffer,
+              element._indexStart,
+              element._attributeStart / this.vertexSize
+            );
+          } else {
+            this.packAttributes(
+              element,
+              f32,
+              u32,
+              element._attributeStart,
+              element._textureId
+            );
+            this.packIndex(
+              element,
+              indexBuffer,
+              element._indexStart,
+              element._attributeStart / this.vertexSize
+            );
+          }
+        }
+        if (textureBatch.count > 0) {
+          this._finishBatch(
+            batch,
+            start,
+            size - start,
+            textureBatch,
+            blendMode,
+            topology,
+            instructionSet,
+            action,
+            batchElements
+          );
+          start = size;
+          ++BATCH_TICK;
+        }
+        this.elementStart = this.elementSize;
+        this._batchIndexStart = start;
+        this._batchIndexSize = size;
+      }
+      _finishBatch(batch, indexStart, indexSize, textureBatch, blendMode, topology, instructionSet, action, elements) {
+        batch.gpuBindGroup = null;
+        batch.bindGroup = null;
+        batch.action = action;
+        batch.batcher = this;
+        batch.textures = textureBatch;
+        batch.blendMode = blendMode;
+        batch.topology = topology;
+        batch.start = indexStart;
+        batch.size = indexSize;
+        batch.elements = elements;
+        ++BATCH_TICK;
+        this.batches[this.batchIndex++] = batch;
+        instructionSet.add(batch);
+      }
+      finish(instructionSet) {
+        this.break(instructionSet);
+      }
+      /**
+       * Resizes the attribute buffer to the given size (1 = 1 float32)
+       * @param size - the size in vertices to ensure (not bytes!)
+       */
+      ensureAttributeBuffer(size) {
+        if (size * 4 <= this.attributeBuffer.size) return;
+        this._resizeAttributeBuffer(size * 4);
+      }
+      /**
+       * Resizes the index buffer to the given size (1 = 1 float32)
+       * @param size - the size in vertices to ensure (not bytes!)
+       */
+      ensureIndexBuffer(size) {
+        if (size <= this.indexBuffer.length) return;
+        this._resizeIndexBuffer(size);
+      }
+      _resizeAttributeBuffer(size) {
+        const newSize = Math.max(size, this.attributeBuffer.size * 2);
+        const newArrayBuffer = new ViewableBuffer(newSize);
+        fastCopy(this.attributeBuffer.rawBinaryData, newArrayBuffer.rawBinaryData);
+        this.attributeBuffer = newArrayBuffer;
+      }
+      _resizeIndexBuffer(size) {
+        const indexBuffer = this.indexBuffer;
+        let newSize = Math.max(size, indexBuffer.length * 1.5);
+        newSize += newSize % 2;
+        const newIndexBuffer = newSize > 65535 ? new Uint32Array(newSize) : new Uint16Array(newSize);
+        if (newIndexBuffer.BYTES_PER_ELEMENT !== indexBuffer.BYTES_PER_ELEMENT) {
+          for (let i = 0; i < indexBuffer.length; i++) {
+            newIndexBuffer[i] = indexBuffer[i];
+          }
+        } else {
+          fastCopy(indexBuffer.buffer, newIndexBuffer.buffer);
+        }
+        this.indexBuffer = newIndexBuffer;
+      }
+      packQuadIndex(indexBuffer, index, indicesOffset) {
+        indexBuffer[index] = indicesOffset + 0;
+        indexBuffer[index + 1] = indicesOffset + 1;
+        indexBuffer[index + 2] = indicesOffset + 2;
+        indexBuffer[index + 3] = indicesOffset + 0;
+        indexBuffer[index + 4] = indicesOffset + 2;
+        indexBuffer[index + 5] = indicesOffset + 3;
+      }
+      packIndex(element, indexBuffer, index, indicesOffset) {
+        const indices = element.indices;
+        const size = element.indexSize;
+        const indexOffset = element.indexOffset;
+        const attributeOffset = element.attributeOffset;
+        for (let i = 0; i < size; i++) {
+          indexBuffer[index++] = indicesOffset + indices[i + indexOffset] - attributeOffset;
+        }
+      }
+      /**
+       * Destroys the batch and its resources.
+       * @param options - destruction options
+       * @param options.shader - whether to destroy the associated shader
+       */
+      destroy(options = {}) {
+        if (this.batches === null) return;
+        for (let i = 0; i < this.batchIndex; i++) {
+          returnBatchToPool(this.batches[i]);
+        }
+        this.batches = null;
+        this.geometry.destroy(true);
+        this.geometry = null;
+        if (options.shader) {
+          this.shader?.destroy();
+          this.shader = null;
+        }
+        for (let i = 0; i < this._elements.length; i++) {
+          if (this._elements[i]) this._elements[i]._batch = null;
+        }
+        this._elements = null;
+        this.indexBuffer = null;
+        this.attributeBuffer.destroy();
+        this.attributeBuffer = null;
+      }
+    };
+    _Batcher.defaultOptions = {
+      maxTextures: null,
+      attributesInitialSize: 4,
+      indicesInitialSize: 6
+    };
+    Batcher = _Batcher;
   }
 });
 
@@ -18915,1469 +10982,6 @@ var init_Geometry = __esm({
   }
 });
 
-// node_modules/pixi.js/lib/filters/FilterSystem.mjs
-var quadGeometry, FilterData, FilterSystem;
-var init_FilterSystem = __esm({
-  "node_modules/pixi.js/lib/filters/FilterSystem.mjs"() {
-    init_Extensions();
-    init_PassthroughFilter();
-    init_Matrix();
-    init_BindGroup();
-    init_Geometry();
-    init_UniformGroup();
-    init_Texture();
-    init_TexturePool();
-    init_types();
-    init_Bounds();
-    init_getRenderableBounds();
-    init_warn();
-    quadGeometry = new Geometry({
-      attributes: {
-        aPosition: {
-          buffer: new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]),
-          format: "float32x2",
-          stride: 2 * 4,
-          offset: 0
-        }
-      },
-      indexBuffer: new Uint32Array([0, 1, 2, 0, 2, 3])
-    });
-    FilterData = class {
-      constructor() {
-        this.skip = false;
-        this.inputTexture = null;
-        this.backTexture = null;
-        this.filters = null;
-        this.bounds = new Bounds();
-        this.container = null;
-        this.blendRequired = false;
-        this.outputRenderSurface = null;
-        this.firstEnabledIndex = -1;
-        this.lastEnabledIndex = -1;
-      }
-    };
-    FilterSystem = class {
-      constructor(renderer) {
-        this._filterStackIndex = 0;
-        this._filterStack = [];
-        this._filterGlobalUniforms = new UniformGroup({
-          uInputSize: { value: new Float32Array(4), type: "vec4<f32>" },
-          uInputPixel: { value: new Float32Array(4), type: "vec4<f32>" },
-          uInputClamp: { value: new Float32Array(4), type: "vec4<f32>" },
-          uOutputFrame: { value: new Float32Array(4), type: "vec4<f32>" },
-          uGlobalFrame: { value: new Float32Array(4), type: "vec4<f32>" },
-          uOutputTexture: { value: new Float32Array(4), type: "vec4<f32>" }
-        });
-        this._globalFilterBindGroup = new BindGroup({});
-        this.renderer = renderer;
-      }
-      /** @internal */
-      init() {
-        TexturePool.on("evict", this._unbindPassTextures, this);
-      }
-      /**
-       * The back texture of the currently active filter. Requires the filter to have `blendRequired` set to true.
-       * @readonly
-       */
-      get activeBackTexture() {
-        return this._activeFilterData?.backTexture;
-      }
-      /**
-       * Pushes a filter instruction onto the filter stack.
-       * @param instruction - The instruction containing the filter effect and container.
-       * @internal
-       */
-      push(instruction) {
-        const renderer = this.renderer;
-        const filters = instruction.filterEffect.filters;
-        const filterData = this._pushFilterData();
-        filterData.skip = false;
-        filterData.filters = filters;
-        filterData.container = instruction.container;
-        filterData.outputRenderSurface = renderer.renderTarget.renderSurface;
-        const colorTextureSource = renderer.renderTarget.renderTarget.colorTexture.source;
-        const rootResolution = colorTextureSource.resolution;
-        const rootAntialias = colorTextureSource.antialias;
-        if (filters.every((filter) => !filter.enabled)) {
-          filterData.skip = true;
-          return;
-        }
-        const bounds = filterData.bounds;
-        this._calculateFilterArea(instruction, bounds);
-        this._calculateFilterBounds(filterData, renderer.renderTarget.rootViewPort, rootAntialias, rootResolution, 1);
-        if (filterData.skip) {
-          return;
-        }
-        const previousFilterData = this._getPreviousFilterData();
-        this._setupFilterTextures(filterData, bounds, renderer, previousFilterData);
-      }
-      /**
-       * Applies filters to a texture.
-       *
-       * This method takes a texture and a list of filters, applies the filters to the texture,
-       * and returns the resulting texture.
-       * @param {object} params - The parameters for applying filters.
-       * @param {Texture} params.texture - The texture to apply filters to.
-       * @param {Filter[]} params.filters - The filters to apply.
-       * @returns {Texture} The resulting texture after all filters have been applied.
-       * @example
-       *
-       * ```ts
-       * // Create a texture and a list of filters
-       * const texture = new Texture(...);
-       * const filters = [new BlurFilter(), new ColorMatrixFilter()];
-       *
-       * // Apply the filters to the texture
-       * const resultTexture = renderer.filter.generateFilteredTexture({ texture, filters });
-       *
-       * // Use the resulting texture
-       * sprite.texture = resultTexture;
-       * ```
-       *
-       * Key Points:
-       * 1. padding is not currently supported here - so clipping may occur with filters that use padding.
-       * 2. If all filters are disabled or skipped, the original texture is returned.
-       */
-      generateFilteredTexture({ texture, filters }) {
-        if (filters.every((filter) => !filter.enabled)) {
-          return texture;
-        }
-        const filterData = this._pushFilterData();
-        this._activeFilterData = filterData;
-        filterData.skip = false;
-        filterData.filters = filters;
-        const colorTextureSource = texture.source;
-        const rootResolution = colorTextureSource.resolution;
-        const rootAntialias = colorTextureSource.antialias;
-        const bounds = filterData.bounds;
-        bounds.clear();
-        bounds.addRect(texture.frame);
-        this._calculateFilterBounds(filterData, bounds.rectangle, rootAntialias, rootResolution, 0);
-        if (filterData.skip) {
-          this._popFilterData();
-          return texture;
-        }
-        filterData.outputRenderSurface = TexturePool.getOptimalTexture({
-          width: bounds.width,
-          height: bounds.height,
-          resolution: filterData.resolution,
-          antialias: filterData.antialias
-        });
-        filterData.backTexture = Texture.EMPTY;
-        filterData.inputTexture = texture;
-        const renderer = this.renderer;
-        renderer.renderTarget.finishRenderPass();
-        this._applyFiltersToTexture(filterData, true);
-        const outputTexture = filterData.outputRenderSurface;
-        outputTexture.source.alphaMode = "premultiplied-alpha";
-        this._popFilterData();
-        return outputTexture;
-      }
-      /** @internal */
-      pop() {
-        const renderer = this.renderer;
-        const filterData = this._popFilterData();
-        if (filterData.skip) {
-          return;
-        }
-        renderer.globalUniforms.pop();
-        renderer.renderTarget.finishRenderPass();
-        this._activeFilterData = filterData;
-        this._applyFiltersToTexture(filterData, false);
-        if (filterData.blendRequired) {
-          TexturePool.returnTexture(filterData.backTexture);
-        }
-        TexturePool.returnTexture(filterData.inputTexture);
-      }
-      /**
-       * Copies the last render surface to a texture.
-       * @param lastRenderSurface - The last render surface to copy from.
-       * @param bounds - The bounds of the area to copy.
-       * @param previousBounds - The previous bounds to use for offsetting the copy.
-       */
-      getBackTexture(lastRenderSurface, bounds, previousBounds) {
-        const { _resolution: resolution, format } = lastRenderSurface.colorTexture.source;
-        const backTexture = TexturePool.getOptimalTexture({
-          width: bounds.width,
-          height: bounds.height,
-          resolution,
-          format
-        });
-        return this._copyBackTexture(lastRenderSurface, backTexture, bounds, previousBounds);
-      }
-      /**
-       * Copies an area of a render surface into a texture at the resolution of the surface.
-       * @param lastRenderSurface - The render surface to copy from.
-       * @param backTexture - The texture to copy to.
-       * @param bounds - The bounds of the area to copy.
-       * @param previousBounds - The previous bounds to use for offsetting the copy.
-       */
-      _copyBackTexture(lastRenderSurface, backTexture, bounds, previousBounds) {
-        const backgroundResolution = backTexture.source._resolution;
-        let x2 = bounds.minX;
-        let y2 = bounds.minY;
-        if (previousBounds) {
-          x2 -= previousBounds.minX;
-          y2 -= previousBounds.minY;
-        }
-        x2 = Math.floor(x2 * backgroundResolution + 1e-6);
-        y2 = Math.floor(y2 * backgroundResolution + 1e-6);
-        const width = Math.min(Math.ceil(bounds.width * backgroundResolution), backTexture.source.pixelWidth);
-        const height = Math.min(Math.ceil(bounds.height * backgroundResolution), backTexture.source.pixelHeight);
-        this.renderer.renderTarget.copyToTexture(
-          lastRenderSurface,
-          backTexture,
-          { x: x2, y: y2 },
-          { width, height },
-          { x: 0, y: 0 }
-        );
-        return backTexture;
-      }
-      /**
-       * Applies a filter to a texture.
-       * @param filter - The filter to apply.
-       * @param input - The input texture.
-       * @param output - The output render surface.
-       * @param clear - Whether to clear the output surface before applying the filter.
-       */
-      applyFilter(filter, input, output, clear) {
-        const renderer = this.renderer;
-        const filterData = this._activeFilterData;
-        const outputRenderSurface = filterData.outputRenderSurface;
-        const isFinalTarget = outputRenderSurface === output;
-        const closestFilterData = this._findClosestFilterData();
-        const resolution = closestFilterData ? closestFilterData.inputTexture.source._resolution : renderer.renderTarget.rootRenderTarget.colorTexture.source._resolution;
-        let offsetX = 0;
-        let offsetY = 0;
-        if (isFinalTarget && closestFilterData) {
-          offsetX = closestFilterData.bounds.minX;
-          offsetY = closestFilterData.bounds.minY;
-        }
-        this._updateFilterUniforms(input, output, filterData, offsetX, offsetY, resolution, isFinalTarget, clear);
-        const filterToApply = filter.enabled ? filter : this._getPassthroughFilter();
-        this._setupBindGroupsAndRender(filterToApply, input, renderer);
-      }
-      /**
-       * Multiply _input normalized coordinates_ to this matrix to get _sprite texture normalized coordinates_.
-       *
-       * Use `outputMatrix * vTextureCoord` in the shader.
-       * @param outputMatrix - The matrix to output to.
-       * @param {Sprite} sprite - The sprite to map to.
-       * @returns The mapped matrix.
-       */
-      calculateSpriteMatrix(outputMatrix, sprite) {
-        const data = this._activeFilterData;
-        const mappedMatrix = outputMatrix.set(
-          data.inputTexture._source.width,
-          0,
-          0,
-          data.inputTexture._source.height,
-          data.bounds.minX,
-          data.bounds.minY
-        );
-        const worldTransform = sprite.worldTransform.copyTo(Matrix.shared);
-        const renderGroup = sprite.renderGroup || sprite.parentRenderGroup;
-        if (renderGroup && renderGroup.cacheToLocalTransform) {
-          worldTransform.prepend(renderGroup.cacheToLocalTransform);
-        }
-        worldTransform.invert();
-        mappedMatrix.prepend(worldTransform);
-        mappedMatrix.scale(
-          1 / sprite.texture.orig.width,
-          1 / sprite.texture.orig.height
-        );
-        mappedMatrix.translate(sprite.anchor.x, sprite.anchor.y);
-        return mappedMatrix;
-      }
-      destroy() {
-        this._passthroughFilter?.destroy(true);
-        this._passthroughFilter = null;
-        TexturePool.off("evict", this._unbindPassTextures, this);
-        this._globalFilterBindGroup.destroy();
-      }
-      /**
-       * Swaps the last pass's textures in the filter bind group for the empty texture before the texture pool
-       * destroys idle textures, as a bind group warns when a texture bound to it is destroyed.
-       */
-      _unbindPassTextures() {
-        const bindGroup = this._globalFilterBindGroup;
-        bindGroup.setResource(Texture.EMPTY.source, 1);
-        bindGroup.setResource(Texture.EMPTY.source.style, 2);
-        bindGroup.setResource(Texture.EMPTY.source, 3);
-      }
-      _getPassthroughFilter() {
-        this._passthroughFilter ?? (this._passthroughFilter = new PassthroughFilter());
-        return this._passthroughFilter;
-      }
-      /**
-       * Sets up the bind groups and renders the filter.
-       * @param filter - The filter to apply
-       * @param input - The input texture
-       * @param renderer - The renderer instance
-       */
-      _setupBindGroupsAndRender(filter, input, renderer) {
-        if (renderer.renderPipes.uniformBatch) {
-          const batchUniforms = renderer.renderPipes.uniformBatch.getUboResource(this._filterGlobalUniforms);
-          this._globalFilterBindGroup.setResource(batchUniforms, 0);
-        } else {
-          this._globalFilterBindGroup.setResource(this._filterGlobalUniforms, 0);
-        }
-        this._globalFilterBindGroup.setResource(input.source, 1);
-        this._globalFilterBindGroup.setResource(input.source.style, 2);
-        filter.groups[0] = this._globalFilterBindGroup;
-        renderer.encoder.draw({
-          geometry: quadGeometry,
-          shader: filter,
-          state: filter._state,
-          topology: "triangle-list"
-        });
-        if (renderer.type === RendererType.WEBGL) {
-          renderer.renderTarget.finishRenderPass();
-        }
-      }
-      /**
-       * Sets up the filter textures including input texture and back texture if needed.
-       * @param filterData - The filter data to update
-       * @param bounds - The bounds for the texture
-       * @param renderer - The renderer instance
-       * @param previousFilterData - The previous filter data for back texture calculation
-       */
-      _setupFilterTextures(filterData, bounds, renderer, previousFilterData) {
-        filterData.backTexture = Texture.EMPTY;
-        filterData.inputTexture = TexturePool.getOptimalTexture({
-          width: bounds.width,
-          height: bounds.height,
-          resolution: filterData.resolution,
-          antialias: filterData.antialias
-        });
-        if (filterData.blendRequired) {
-          renderer.renderTarget.finishRenderPass();
-          const renderTarget = renderer.renderTarget.getRenderTarget(filterData.outputRenderSurface);
-          const surfaceSource = renderTarget.colorTexture.source;
-          const backTexture = TexturePool.getAlignedTexture(
-            filterData.inputTexture,
-            surfaceSource._resolution,
-            surfaceSource.format
-          );
-          filterData.backTexture = this._copyBackTexture(
-            renderTarget,
-            backTexture,
-            bounds,
-            previousFilterData?.bounds
-          );
-        }
-        renderer.renderTarget.bind({ target: filterData.inputTexture, clear: true });
-        renderer.globalUniforms.push({
-          offset: bounds
-        });
-      }
-      /**
-       * Updates the filter uniforms with the current filter state.
-       * @param input - The input texture
-       * @param output - The output render surface
-       * @param filterData - The current filter data
-       * @param offsetX - The X offset for positioning
-       * @param offsetY - The Y offset for positioning
-       * @param resolution - The current resolution
-       * @param isFinalTarget - Whether this is the final render target
-       * @param clear - Whether to clear the output surface
-       */
-      _updateFilterUniforms(input, output, filterData, offsetX, offsetY, resolution, isFinalTarget, clear) {
-        const uniforms = this._filterGlobalUniforms.uniforms;
-        const outputFrame = uniforms.uOutputFrame;
-        const inputSize = uniforms.uInputSize;
-        const inputPixel = uniforms.uInputPixel;
-        const inputClamp = uniforms.uInputClamp;
-        const globalFrame = uniforms.uGlobalFrame;
-        const outputTexture = uniforms.uOutputTexture;
-        if (isFinalTarget) {
-          outputFrame[0] = filterData.bounds.minX - offsetX;
-          outputFrame[1] = filterData.bounds.minY - offsetY;
-        } else {
-          outputFrame[0] = 0;
-          outputFrame[1] = 0;
-        }
-        outputFrame[2] = input.frame.width;
-        outputFrame[3] = input.frame.height;
-        inputSize[0] = input.source.width;
-        inputSize[1] = input.source.height;
-        inputSize[2] = 1 / inputSize[0];
-        inputSize[3] = 1 / inputSize[1];
-        inputPixel[0] = input.source.pixelWidth;
-        inputPixel[1] = input.source.pixelHeight;
-        inputPixel[2] = 1 / inputPixel[0];
-        inputPixel[3] = 1 / inputPixel[1];
-        inputClamp[0] = 0.5 * inputPixel[2];
-        inputClamp[1] = 0.5 * inputPixel[3];
-        inputClamp[2] = input.frame.width * inputSize[2] - 0.5 * inputPixel[2];
-        inputClamp[3] = input.frame.height * inputSize[3] - 0.5 * inputPixel[3];
-        const rootTexture = this.renderer.renderTarget.rootRenderTarget.colorTexture;
-        globalFrame[0] = offsetX * resolution;
-        globalFrame[1] = offsetY * resolution;
-        globalFrame[2] = rootTexture.source.width * resolution;
-        globalFrame[3] = rootTexture.source.height * resolution;
-        if (output instanceof Texture) output.source.resource = null;
-        const renderTarget = this.renderer.renderTarget.getRenderTarget(output);
-        this.renderer.renderTarget.bind({ target: output, clear: !!clear });
-        if (output instanceof Texture) {
-          outputTexture[0] = output.frame.width;
-          outputTexture[1] = output.frame.height;
-        } else {
-          outputTexture[0] = renderTarget.width;
-          outputTexture[1] = renderTarget.height;
-        }
-        outputTexture[2] = renderTarget.isRoot ? -1 : 1;
-        this._filterGlobalUniforms.update();
-      }
-      /**
-       * Finds the non-skipped entry closest to the top of the filter stack.
-       *
-       * `pop()` removes its entry before it applies the filters, so the result is the enclosing filter's entry.
-       * `generateFilteredTexture()` applies the filters while its entry is still on the stack, so the result is that entry.
-       * @returns The entry, or null if there is none
-       */
-      _findClosestFilterData() {
-        for (let i = this._filterStackIndex - 1; i >= 0; i--) {
-          const filterData = this._filterStack[i];
-          if (!filterData.skip) return filterData;
-        }
-        return null;
-      }
-      /**
-       * Calculates the filter area bounds based on the instruction type.
-       * @param instruction - The filter instruction
-       * @param bounds - The bounds object to populate
-       */
-      _calculateFilterArea(instruction, bounds) {
-        if (instruction.renderables) {
-          getGlobalRenderableBounds(instruction.renderables, bounds);
-        } else if (instruction.filterEffect.filterArea) {
-          bounds.clear();
-          bounds.addRect(instruction.filterEffect.filterArea);
-          bounds.applyMatrix(instruction.container.worldTransform);
-        } else {
-          instruction.container.getFastGlobalBounds(true, bounds);
-        }
-        if (instruction.container) {
-          const renderGroup = instruction.container.renderGroup || instruction.container.parentRenderGroup;
-          const filterFrameTransform = renderGroup.cacheToLocalTransform;
-          if (filterFrameTransform) {
-            bounds.applyMatrix(filterFrameTransform);
-          }
-        }
-      }
-      _applyFiltersToTexture(filterData, clear) {
-        const inputTexture = filterData.inputTexture;
-        const bounds = filterData.bounds;
-        const filters = filterData.filters;
-        const firstEnabled = filterData.firstEnabledIndex;
-        const lastEnabled = filterData.lastEnabledIndex;
-        this._globalFilterBindGroup.setResource(inputTexture.source.style, 2);
-        this._globalFilterBindGroup.setResource(filterData.backTexture.source, 3);
-        if (firstEnabled === lastEnabled) {
-          filters[firstEnabled].apply(this, inputTexture, filterData.outputRenderSurface, clear);
-        } else {
-          let flip = filterData.inputTexture;
-          const tempTexture = TexturePool.getOptimalTexture({
-            width: bounds.width,
-            height: bounds.height,
-            resolution: flip.source._resolution
-          });
-          let flop = tempTexture;
-          for (let i = firstEnabled; i < lastEnabled; i++) {
-            const filter = filters[i];
-            if (!filter.enabled) continue;
-            filter.apply(this, flip, flop, true);
-            const t = flip;
-            flip = flop;
-            flop = t;
-          }
-          filters[lastEnabled].apply(this, flip, filterData.outputRenderSurface, clear);
-          TexturePool.returnTexture(tempTexture);
-        }
-      }
-      _calculateFilterBounds(filterData, viewPort, rootAntialias, rootResolution, paddingMultiplier) {
-        const renderer = this.renderer;
-        const bounds = filterData.bounds;
-        const filters = filterData.filters;
-        let resolution = Infinity;
-        let padding = 0;
-        let antialias = true;
-        let blendRequired = false;
-        let enabled = false;
-        let clipToViewport = true;
-        let firstEnabledIndex = -1;
-        let lastEnabledIndex = -1;
-        for (let i = 0; i < filters.length; i++) {
-          const filter = filters[i];
-          if (!filter.enabled) continue;
-          if (firstEnabledIndex === -1) firstEnabledIndex = i;
-          lastEnabledIndex = i;
-          resolution = Math.min(resolution, filter.resolution === "inherit" ? rootResolution : filter.resolution);
-          padding += filter.padding;
-          if (filter.antialias === "off") {
-            antialias = false;
-          } else if (filter.antialias === "inherit") {
-            antialias && (antialias = rootAntialias);
-          }
-          if (!filter.clipToViewport) {
-            clipToViewport = false;
-          }
-          const isCompatible = !!(filter.compatibleRenderers & renderer.type);
-          if (!isCompatible) {
-            enabled = false;
-            break;
-          }
-          if (filter.blendRequired && !(renderer.backBuffer?.useBackBuffer ?? true)) {
-            warn("Blend filter requires backBuffer on WebGL renderer to be enabled. Set `useBackBuffer: true` in the renderer options.");
-            enabled = false;
-            break;
-          }
-          enabled = true;
-          blendRequired || (blendRequired = filter.blendRequired);
-        }
-        if (!enabled) {
-          filterData.skip = true;
-          return;
-        }
-        if (clipToViewport) {
-          bounds.fitBounds(0, viewPort.width / rootResolution, 0, viewPort.height / rootResolution);
-        }
-        bounds.scale(resolution).ceil().scale(1 / resolution).pad((padding | 0) * paddingMultiplier);
-        if (!bounds.isPositive) {
-          filterData.skip = true;
-          return;
-        }
-        filterData.antialias = antialias;
-        filterData.resolution = resolution;
-        filterData.blendRequired = blendRequired;
-        filterData.firstEnabledIndex = firstEnabledIndex;
-        filterData.lastEnabledIndex = lastEnabledIndex;
-      }
-      _popFilterData() {
-        this._filterStackIndex--;
-        return this._filterStack[this._filterStackIndex];
-      }
-      /**
-       * Finds the closest non-skipped entry that encloses the filter being pushed.
-       *
-       * `push()` has already added that filter's own entry, so the search starts one entry below it.
-       * @returns The entry, or null if there is none
-       */
-      _getPreviousFilterData() {
-        for (let i = this._filterStackIndex - 2; i >= 0; i--) {
-          const filterData = this._filterStack[i];
-          if (!filterData.skip) return filterData;
-        }
-        return null;
-      }
-      _pushFilterData() {
-        let filterData = this._filterStack[this._filterStackIndex];
-        if (!filterData) {
-          filterData = this._filterStack[this._filterStackIndex] = new FilterData();
-        }
-        this._filterStackIndex++;
-        return filterData;
-      }
-    };
-    FilterSystem.extension = {
-      type: [
-        ExtensionType.WebGLSystem,
-        ExtensionType.WebGPUSystem
-      ],
-      name: "filter"
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/filters/init.mjs
-var init_init6 = __esm({
-  "node_modules/pixi.js/lib/filters/init.mjs"() {
-    init_Extensions();
-    init_CanvasFilterSystem();
-    init_FilterPipe();
-    init_FilterSystem();
-    extensions.add(FilterSystem, CanvasFilterSystem);
-    extensions.add(FilterPipe);
-  }
-});
-
-// node_modules/pixi.js/lib/environment-browser/browserAll.mjs
-var browserAll_exports = {};
-var init_browserAll = __esm({
-  "node_modules/pixi.js/lib/environment-browser/browserAll.mjs"() {
-    init_init();
-    init_init2();
-    init_init3();
-    init_init4();
-    init_init5();
-    init_init6();
-  }
-});
-
-// node_modules/pixi.js/lib/utils/data/GCManagedHash.mjs
-var GCManagedHash;
-var init_GCManagedHash = __esm({
-  "node_modules/pixi.js/lib/utils/data/GCManagedHash.mjs"() {
-    "use strict";
-    GCManagedHash = class {
-      constructor(options) {
-        this.items = Object.create(null);
-        const { renderer, type, onUnload, priority, name } = options;
-        this._renderer = renderer;
-        renderer.gc.addResourceHash(this, "items", type, priority ?? 0);
-        this._onUnload = onUnload;
-        this.name = name;
-      }
-      /**
-       * Add an item to the hash. No-op if already added.
-       * @param item
-       * @returns true if the item was added, false if it was already in the hash
-       */
-      add(item) {
-        if (this.items[item.uid]) return false;
-        this.items[item.uid] = item;
-        item.once("unload", this.remove, this);
-        item._gcLastUsed = this._renderer.gc.now;
-        return true;
-      }
-      remove(item, ...args) {
-        if (!this.items[item.uid]) return;
-        const gpuData = item._gpuData[this._renderer.uid];
-        if (!gpuData) return;
-        this._onUnload?.(item, ...args);
-        item.off("unload", this.remove, this);
-        gpuData.destroy();
-        item._gpuData[this._renderer.uid] = null;
-        this.items[item.uid] = null;
-      }
-      removeAll(...args) {
-        Object.values(this.items).forEach((item) => item && this.remove(item, ...args));
-      }
-      destroy(...args) {
-        this.removeAll(...args);
-        this.items = Object.create(null);
-        this._renderer = null;
-        this._onUnload = null;
-      }
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/scene/graphics/canvas/CanvasGraphicsContextSystem.mjs
-var CanvasGraphicsContext, CanvasGraphicsContextRenderData, _CanvasGraphicsContextSystem, CanvasGraphicsContextSystem;
-var init_CanvasGraphicsContextSystem = __esm({
-  "node_modules/pixi.js/lib/scene/graphics/canvas/CanvasGraphicsContextSystem.mjs"() {
-    init_Extensions();
-    init_InstructionSet();
-    init_GCManagedHash();
-    CanvasGraphicsContext = class {
-      constructor() {
-        this.isBatchable = false;
-      }
-      /**
-       * Reset cached canvas data.
-       * @advanced
-       */
-      reset() {
-        this.isBatchable = false;
-        this.context = null;
-        if (this.graphicsData) {
-          this.graphicsData.destroy();
-          this.graphicsData = null;
-        }
-      }
-      /**
-       * Destroy the cached data.
-       * @advanced
-       */
-      destroy() {
-        this.reset();
-      }
-    };
-    CanvasGraphicsContextRenderData = class {
-      constructor() {
-        this.instructions = new InstructionSet();
-      }
-      /**
-       * Initialize render data.
-       * @advanced
-       */
-      init() {
-        this.instructions.reset();
-      }
-      /**
-       * Destroy render data.
-       * @advanced
-       */
-      destroy() {
-        this.instructions.destroy();
-        this.instructions = null;
-      }
-    };
-    _CanvasGraphicsContextSystem = class _CanvasGraphicsContextSystem2 {
-      constructor(renderer) {
-        this._renderer = renderer;
-        this._managedContexts = new GCManagedHash({ renderer, type: "resource", name: "graphicsContext" });
-      }
-      /**
-       * Runner init called, update the default options
-       * @ignore
-       */
-      init(options) {
-        _CanvasGraphicsContextSystem2.defaultOptions.bezierSmoothness = options?.bezierSmoothness ?? _CanvasGraphicsContextSystem2.defaultOptions.bezierSmoothness;
-      }
-      /**
-       * Returns the render data for a given GraphicsContext.
-       * @param context - The GraphicsContext to get the render data for.
-       * @internal
-       */
-      getContextRenderData(context2) {
-        const gpuContext = this.getGpuContext(context2);
-        return gpuContext.graphicsData || this._initContextRenderData(context2);
-      }
-      /**
-       * Updates the GPU context for a given GraphicsContext.
-       * @param context - The GraphicsContext to update.
-       * @returns The updated CanvasGraphicsContext.
-       * @internal
-       */
-      updateGpuContext(context2) {
-        const gpuData = context2._gpuData;
-        const hasContext = !!gpuData[this._renderer.uid];
-        const gpuContext = gpuData[this._renderer.uid] || this._initContext(context2);
-        if (context2.dirty || !hasContext) {
-          if (hasContext) {
-            gpuContext.reset();
-          }
-          gpuContext.isBatchable = false;
-          context2.dirty = false;
-        }
-        return gpuContext;
-      }
-      /**
-       * Returns the CanvasGraphicsContext for a given GraphicsContext.
-       * If it does not exist, it will initialize a new one.
-       * @param context - The GraphicsContext to get the CanvasGraphicsContext for.
-       * @returns The CanvasGraphicsContext for the given GraphicsContext.
-       * @internal
-       */
-      getGpuContext(context2) {
-        const gpuData = context2._gpuData;
-        return gpuData[this._renderer.uid] || this._initContext(context2);
-      }
-      _initContextRenderData(context2) {
-        const renderData = new CanvasGraphicsContextRenderData();
-        const gpuContext = this.getGpuContext(context2);
-        gpuContext.graphicsData = renderData;
-        renderData.init();
-        return renderData;
-      }
-      _initContext(context2) {
-        const gpuContext = new CanvasGraphicsContext();
-        gpuContext.context = context2;
-        context2._gpuData[this._renderer.uid] = gpuContext;
-        this._managedContexts.add(context2);
-        return gpuContext;
-      }
-      destroy() {
-        this._managedContexts.destroy();
-        this._renderer = null;
-      }
-    };
-    _CanvasGraphicsContextSystem.extension = {
-      type: [
-        ExtensionType.CanvasSystem
-      ],
-      name: "graphicsContext"
-    };
-    _CanvasGraphicsContextSystem.defaultOptions = {
-      /**
-       * A value from 0 to 1 that controls the smoothness of bezier curves (the higher the smoother)
-       * @default 0.5
-       */
-      bezierSmoothness: 0.5
-    };
-    CanvasGraphicsContextSystem = _CanvasGraphicsContextSystem;
-  }
-});
-
-// node_modules/pixi.js/lib/scene/graphics/canvas/CanvasGraphicsPipe.mjs
-var CanvasGraphicsPipe;
-var init_CanvasGraphicsPipe = __esm({
-  "node_modules/pixi.js/lib/scene/graphics/canvas/CanvasGraphicsPipe.mjs"() {
-    init_Extensions();
-    init_State();
-    init_GCManagedHash();
-    CanvasGraphicsPipe = class {
-      constructor(renderer, adaptor) {
-        this.state = State.for2d();
-        this.renderer = renderer;
-        this._adaptor = adaptor;
-        this.renderer.runners.contextChange.add(this);
-        this._managedGraphics = new GCManagedHash({ renderer, type: "renderable", priority: -1, name: "graphics" });
-      }
-      contextChange() {
-        this._adaptor.contextChange(this.renderer);
-      }
-      validateRenderable(_graphics) {
-        return false;
-      }
-      addRenderable(graphics, instructionSet) {
-        this._managedGraphics.add(graphics);
-        this.renderer.renderPipes.batch.break(instructionSet);
-        instructionSet.add(graphics);
-      }
-      updateRenderable(_graphics) {
-      }
-      execute(graphics) {
-        if (!graphics.isRenderable) return;
-        this._adaptor.execute(this, graphics);
-      }
-      destroy() {
-        this._managedGraphics.destroy();
-        this.renderer = null;
-        this._adaptor.destroy();
-        this._adaptor = null;
-      }
-    };
-    CanvasGraphicsPipe.extension = {
-      type: [
-        ExtensionType.CanvasPipes
-      ],
-      name: "graphics"
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/utils/data/ViewableBuffer.mjs
-var ViewableBuffer;
-var init_ViewableBuffer = __esm({
-  "node_modules/pixi.js/lib/utils/data/ViewableBuffer.mjs"() {
-    "use strict";
-    ViewableBuffer = class {
-      constructor(sizeOrBuffer) {
-        if (typeof sizeOrBuffer === "number") {
-          this.rawBinaryData = new ArrayBuffer(sizeOrBuffer);
-        } else if (sizeOrBuffer instanceof Uint8Array) {
-          this.rawBinaryData = sizeOrBuffer.buffer;
-        } else {
-          this.rawBinaryData = sizeOrBuffer;
-        }
-        this.uint32View = new Uint32Array(this.rawBinaryData);
-        this.float32View = new Float32Array(this.rawBinaryData);
-        this.size = this.rawBinaryData.byteLength;
-      }
-      /** View on the raw binary data as a `Int8Array`. */
-      get int8View() {
-        if (!this._int8View) {
-          this._int8View = new Int8Array(this.rawBinaryData);
-        }
-        return this._int8View;
-      }
-      /** View on the raw binary data as a `Uint8Array`. */
-      get uint8View() {
-        if (!this._uint8View) {
-          this._uint8View = new Uint8Array(this.rawBinaryData);
-        }
-        return this._uint8View;
-      }
-      /**  View on the raw binary data as a `Int16Array`. */
-      get int16View() {
-        if (!this._int16View) {
-          this._int16View = new Int16Array(this.rawBinaryData);
-        }
-        return this._int16View;
-      }
-      /** View on the raw binary data as a `Int32Array`. */
-      get int32View() {
-        if (!this._int32View) {
-          this._int32View = new Int32Array(this.rawBinaryData);
-        }
-        return this._int32View;
-      }
-      /** View on the raw binary data as a `Float64Array`. */
-      get float64View() {
-        if (!this._float64Array) {
-          this._float64Array = new Float64Array(this.rawBinaryData);
-        }
-        return this._float64Array;
-      }
-      /** View on the raw binary data as a `BigUint64Array`. */
-      get bigUint64View() {
-        if (!this._bigUint64Array) {
-          this._bigUint64Array = new BigUint64Array(this.rawBinaryData);
-        }
-        return this._bigUint64Array;
-      }
-      /**
-       * Returns the view of the given type.
-       * @param type - One of `int8`, `uint8`, `int16`,
-       *    `uint16`, `int32`, `uint32`, and `float32`.
-       * @returns - typed array of given type
-       */
-      view(type) {
-        return this[`${type}View`];
-      }
-      /** Destroys all buffer references. Do not use after calling this. */
-      destroy() {
-        this.rawBinaryData = null;
-        this.uint32View = null;
-        this.float32View = null;
-        this.uint16View = null;
-        this._int8View = null;
-        this._uint8View = null;
-        this._int16View = null;
-        this._int32View = null;
-        this._float64Array = null;
-        this._bigUint64Array = null;
-      }
-      /**
-       * Returns the size of the given type in bytes.
-       * @param type - One of `int8`, `uint8`, `int16`,
-       *   `uint16`, `int32`, `uint32`, and `float32`.
-       * @returns - size of the type in bytes
-       */
-      static sizeOf(type) {
-        switch (type) {
-          case "int8":
-          case "uint8":
-            return 1;
-          case "int16":
-          case "uint16":
-            return 2;
-          case "int32":
-          case "uint32":
-          case "float32":
-            return 4;
-          default:
-            throw new Error(`${type} isn't a valid view type`);
-        }
-      }
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/shared/buffer/utils/fastCopy.mjs
-function fastCopy(sourceBuffer, destinationBuffer, sourceOffset, byteLength) {
-  sourceOffset ?? (sourceOffset = 0);
-  byteLength ?? (byteLength = Math.min(sourceBuffer.byteLength - sourceOffset, destinationBuffer.byteLength));
-  if (!(sourceOffset & 7) && !(byteLength & 7)) {
-    const len = byteLength / 8;
-    new Float64Array(destinationBuffer, 0, len).set(new Float64Array(sourceBuffer, sourceOffset, len));
-  } else if (!(sourceOffset & 3) && !(byteLength & 3)) {
-    const len = byteLength / 4;
-    new Float32Array(destinationBuffer, 0, len).set(new Float32Array(sourceBuffer, sourceOffset, len));
-  } else {
-    new Uint8Array(destinationBuffer).set(new Uint8Array(sourceBuffer, sourceOffset, byteLength));
-  }
-}
-var init_fastCopy = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/shared/buffer/utils/fastCopy.mjs"() {
-    "use strict";
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/shared/state/const.mjs
-var BLEND_TO_NPM, STENCIL_MODES;
-var init_const5 = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/shared/state/const.mjs"() {
-    "use strict";
-    BLEND_TO_NPM = {
-      normal: "normal-npm",
-      add: "add-npm",
-      screen: "screen-npm"
-    };
-    STENCIL_MODES = ((STENCIL_MODES2) => {
-      STENCIL_MODES2[STENCIL_MODES2["DISABLED"] = 0] = "DISABLED";
-      STENCIL_MODES2[STENCIL_MODES2["RENDERING_MASK_ADD"] = 1] = "RENDERING_MASK_ADD";
-      STENCIL_MODES2[STENCIL_MODES2["MASK_ACTIVE"] = 2] = "MASK_ACTIVE";
-      STENCIL_MODES2[STENCIL_MODES2["INVERSE_MASK_ACTIVE"] = 3] = "INVERSE_MASK_ACTIVE";
-      STENCIL_MODES2[STENCIL_MODES2["RENDERING_MASK_REMOVE"] = 4] = "RENDERING_MASK_REMOVE";
-      STENCIL_MODES2[STENCIL_MODES2["NONE"] = 5] = "NONE";
-      return STENCIL_MODES2;
-    })(STENCIL_MODES || {});
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/renderers/shared/state/getAdjustedBlendModeBlend.mjs
-function getAdjustedBlendModeBlend(blendMode, textureSource) {
-  if (textureSource.alphaMode === "no-premultiply-alpha") {
-    return BLEND_TO_NPM[blendMode] || blendMode;
-  }
-  return blendMode;
-}
-var init_getAdjustedBlendModeBlend = __esm({
-  "node_modules/pixi.js/lib/rendering/renderers/shared/state/getAdjustedBlendModeBlend.mjs"() {
-    init_const5();
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/batcher/gl/utils/checkMaxIfStatementsInShader.mjs
-function generateIfTestSrc(maxIfs) {
-  let src = "";
-  for (let i = 0; i < maxIfs; ++i) {
-    if (i > 0) {
-      src += "\nelse ";
-    }
-    if (i < maxIfs - 1) {
-      src += `if(test == ${i}.0){}`;
-    }
-  }
-  return src;
-}
-function checkMaxIfStatementsInShader(maxIfs, gl) {
-  if (maxIfs === 0) {
-    throw new Error("Invalid value of `0` passed to `checkMaxIfStatementsInShader`");
-  }
-  const shader = gl.createShader(gl.FRAGMENT_SHADER);
-  try {
-    while (true) {
-      const fragmentSrc = fragTemplate.replace(/%forloop%/gi, generateIfTestSrc(maxIfs));
-      gl.shaderSource(shader, fragmentSrc);
-      gl.compileShader(shader);
-      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-        maxIfs = maxIfs / 2 | 0;
-      } else {
-        break;
-      }
-    }
-  } finally {
-    gl.deleteShader(shader);
-  }
-  return maxIfs;
-}
-var fragTemplate;
-var init_checkMaxIfStatementsInShader = __esm({
-  "node_modules/pixi.js/lib/rendering/batcher/gl/utils/checkMaxIfStatementsInShader.mjs"() {
-    "use strict";
-    fragTemplate = [
-      "precision mediump float;",
-      "void main(void){",
-      "float test = 0.1;",
-      "%forloop%",
-      "gl_FragColor = vec4(0.0);",
-      "}"
-    ].join("\n");
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/batcher/gl/utils/maxRecommendedTextures.mjs
-function getMaxTexturesPerBatch() {
-  if (maxTexturesPerBatchCache) return maxTexturesPerBatchCache;
-  const gl = getTestContext();
-  maxTexturesPerBatchCache = gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS);
-  maxTexturesPerBatchCache = checkMaxIfStatementsInShader(
-    maxTexturesPerBatchCache,
-    gl
-  );
-  gl.getExtension("WEBGL_lose_context")?.loseContext();
-  return maxTexturesPerBatchCache;
-}
-var maxTexturesPerBatchCache;
-var init_maxRecommendedTextures = __esm({
-  "node_modules/pixi.js/lib/rendering/batcher/gl/utils/maxRecommendedTextures.mjs"() {
-    init_getTestContext();
-    init_checkMaxIfStatementsInShader();
-    maxTexturesPerBatchCache = null;
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/batcher/shared/BatchTextureArray.mjs
-var BatchTextureArray;
-var init_BatchTextureArray = __esm({
-  "node_modules/pixi.js/lib/rendering/batcher/shared/BatchTextureArray.mjs"() {
-    "use strict";
-    BatchTextureArray = class {
-      constructor() {
-        this.ids = Object.create(null);
-        this.textures = [];
-        this.count = 0;
-      }
-      /** Clear the textures and their locations. */
-      clear() {
-        for (let i = 0; i < this.count; i++) {
-          const t = this.textures[i];
-          this.textures[i] = null;
-          this.ids[t.uid] = null;
-        }
-        this.count = 0;
-      }
-    };
-  }
-});
-
-// node_modules/pixi.js/lib/rendering/batcher/shared/Batcher.mjs
-function getBatchFromPool() {
-  return batchPoolIndex > 0 ? batchPool[--batchPoolIndex] : new Batch();
-}
-function returnBatchToPool(batch) {
-  batch.elements = null;
-  batchPool[batchPoolIndex++] = batch;
-}
-var Batch, batchPool, batchPoolIndex, BATCH_TICK, _Batcher, Batcher;
-var init_Batcher = __esm({
-  "node_modules/pixi.js/lib/rendering/batcher/shared/Batcher.mjs"() {
-    init_uid();
-    init_ViewableBuffer();
-    init_deprecation();
-    init_GlobalResourceRegistry();
-    init_fastCopy();
-    init_getAdjustedBlendModeBlend();
-    init_maxRecommendedTextures();
-    init_BatchTextureArray();
-    Batch = class {
-      constructor() {
-        this.renderPipeId = "batch";
-        this.action = "startBatch";
-        this.start = 0;
-        this.size = 0;
-        this.textures = new BatchTextureArray();
-        this.blendMode = "normal";
-        this.topology = "triangle-strip";
-        this.canBundle = true;
-      }
-      destroy() {
-        this.textures = null;
-        this.gpuBindGroup = null;
-        this.bindGroup = null;
-        this.batcher = null;
-        this.elements = null;
-      }
-    };
-    batchPool = [];
-    batchPoolIndex = 0;
-    GlobalResourceRegistry.register({
-      clear: () => {
-        if (batchPool.length > 0) {
-          for (const item of batchPool) {
-            if (item) item.destroy();
-          }
-        }
-        batchPool.length = 0;
-        batchPoolIndex = 0;
-      }
-    });
-    BATCH_TICK = 0;
-    _Batcher = class _Batcher2 {
-      constructor(options) {
-        this.uid = uid("batcher");
-        this.dirty = true;
-        this.batchIndex = 0;
-        this.batches = [];
-        this._elements = [];
-        options = { ..._Batcher2.defaultOptions, ...options };
-        if (!options.maxTextures) {
-          deprecation("v8.8.0", "maxTextures is a required option for Batcher now, please pass it in the options");
-          options.maxTextures = getMaxTexturesPerBatch();
-        }
-        const { maxTextures, attributesInitialSize, indicesInitialSize } = options;
-        this.attributeBuffer = new ViewableBuffer(attributesInitialSize * 4);
-        this.indexBuffer = new Uint16Array(indicesInitialSize);
-        this.maxTextures = maxTextures;
-      }
-      begin() {
-        this.elementSize = 0;
-        this.elementStart = 0;
-        this.indexSize = 0;
-        this.attributeSize = 0;
-        for (let i = 0; i < this.batchIndex; i++) {
-          returnBatchToPool(this.batches[i]);
-        }
-        this.batchIndex = 0;
-        this._batchIndexStart = 0;
-        this._batchIndexSize = 0;
-        this.dirty = true;
-      }
-      add(batchableObject) {
-        this._elements[this.elementSize++] = batchableObject;
-        batchableObject._indexStart = this.indexSize;
-        batchableObject._attributeStart = this.attributeSize;
-        batchableObject._batcher = this;
-        this.indexSize += batchableObject.indexSize;
-        this.attributeSize += batchableObject.attributeSize * this.vertexSize;
-      }
-      checkAndUpdateTexture(batchableObject, texture) {
-        const textureId = batchableObject._batch.textures.ids[texture._source.uid];
-        if (!textureId && textureId !== 0) return false;
-        batchableObject._textureId = textureId;
-        batchableObject.texture = texture;
-        return true;
-      }
-      updateElement(batchableObject) {
-        this.dirty = true;
-        const attributeBuffer = this.attributeBuffer;
-        if (batchableObject.packAsQuad) {
-          this.packQuadAttributes(
-            batchableObject,
-            attributeBuffer.float32View,
-            attributeBuffer.uint32View,
-            batchableObject._attributeStart,
-            batchableObject._textureId
-          );
-        } else {
-          this.packAttributes(
-            batchableObject,
-            attributeBuffer.float32View,
-            attributeBuffer.uint32View,
-            batchableObject._attributeStart,
-            batchableObject._textureId
-          );
-        }
-      }
-      /**
-       * breaks the batcher. This happens when a batch gets too big,
-       * or we need to switch to a different type of rendering (a filter for example)
-       * @param instructionSet
-       */
-      break(instructionSet) {
-        const elements = this._elements;
-        if (!elements[this.elementStart]) return;
-        let batch = getBatchFromPool();
-        let textureBatch = batch.textures;
-        textureBatch.clear();
-        const firstElement = elements[this.elementStart];
-        let blendMode = getAdjustedBlendModeBlend(firstElement.blendMode, firstElement.texture._source);
-        let topology = firstElement.topology;
-        if (this.attributeSize * 4 > this.attributeBuffer.size) {
-          this._resizeAttributeBuffer(this.attributeSize * 4);
-        }
-        if (this.indexSize > this.indexBuffer.length) {
-          this._resizeIndexBuffer(this.indexSize);
-        }
-        const f32 = this.attributeBuffer.float32View;
-        const u32 = this.attributeBuffer.uint32View;
-        const indexBuffer = this.indexBuffer;
-        let size = this._batchIndexSize;
-        let start = this._batchIndexStart;
-        let action = "startBatch";
-        let batchElements = [];
-        const maxTextures = this.maxTextures;
-        for (let i = this.elementStart; i < this.elementSize; ++i) {
-          const element = elements[i];
-          elements[i] = null;
-          const texture = element.texture;
-          const source3 = texture._source;
-          const adjustedBlendMode = getAdjustedBlendModeBlend(element.blendMode, source3);
-          const breakRequired = blendMode !== adjustedBlendMode || topology !== element.topology;
-          if (source3._batchTick === BATCH_TICK && !breakRequired) {
-            element._textureId = source3._textureBindLocation;
-            size += element.indexSize;
-            if (element.packAsQuad) {
-              this.packQuadAttributes(
-                element,
-                f32,
-                u32,
-                element._attributeStart,
-                element._textureId
-              );
-              this.packQuadIndex(
-                indexBuffer,
-                element._indexStart,
-                element._attributeStart / this.vertexSize
-              );
-            } else {
-              this.packAttributes(
-                element,
-                f32,
-                u32,
-                element._attributeStart,
-                element._textureId
-              );
-              this.packIndex(
-                element,
-                indexBuffer,
-                element._indexStart,
-                element._attributeStart / this.vertexSize
-              );
-            }
-            element._batch = batch;
-            batchElements.push(element);
-            continue;
-          }
-          if (textureBatch.count >= maxTextures || breakRequired) {
-            this._finishBatch(
-              batch,
-              start,
-              size - start,
-              textureBatch,
-              blendMode,
-              topology,
-              instructionSet,
-              action,
-              batchElements
-            );
-            action = "renderBatch";
-            start = size;
-            blendMode = adjustedBlendMode;
-            topology = element.topology;
-            batch = getBatchFromPool();
-            textureBatch = batch.textures;
-            textureBatch.clear();
-            batchElements = [];
-            ++BATCH_TICK;
-          }
-          source3._batchTick = BATCH_TICK;
-          element._textureId = source3._textureBindLocation = textureBatch.count;
-          textureBatch.ids[source3.uid] = textureBatch.count;
-          textureBatch.textures[textureBatch.count++] = source3;
-          element._batch = batch;
-          batchElements.push(element);
-          size += element.indexSize;
-          if (element.packAsQuad) {
-            this.packQuadAttributes(
-              element,
-              f32,
-              u32,
-              element._attributeStart,
-              element._textureId
-            );
-            this.packQuadIndex(
-              indexBuffer,
-              element._indexStart,
-              element._attributeStart / this.vertexSize
-            );
-          } else {
-            this.packAttributes(
-              element,
-              f32,
-              u32,
-              element._attributeStart,
-              element._textureId
-            );
-            this.packIndex(
-              element,
-              indexBuffer,
-              element._indexStart,
-              element._attributeStart / this.vertexSize
-            );
-          }
-        }
-        if (textureBatch.count > 0) {
-          this._finishBatch(
-            batch,
-            start,
-            size - start,
-            textureBatch,
-            blendMode,
-            topology,
-            instructionSet,
-            action,
-            batchElements
-          );
-          start = size;
-          ++BATCH_TICK;
-        }
-        this.elementStart = this.elementSize;
-        this._batchIndexStart = start;
-        this._batchIndexSize = size;
-      }
-      _finishBatch(batch, indexStart, indexSize, textureBatch, blendMode, topology, instructionSet, action, elements) {
-        batch.gpuBindGroup = null;
-        batch.bindGroup = null;
-        batch.action = action;
-        batch.batcher = this;
-        batch.textures = textureBatch;
-        batch.blendMode = blendMode;
-        batch.topology = topology;
-        batch.start = indexStart;
-        batch.size = indexSize;
-        batch.elements = elements;
-        ++BATCH_TICK;
-        this.batches[this.batchIndex++] = batch;
-        instructionSet.add(batch);
-      }
-      finish(instructionSet) {
-        this.break(instructionSet);
-      }
-      /**
-       * Resizes the attribute buffer to the given size (1 = 1 float32)
-       * @param size - the size in vertices to ensure (not bytes!)
-       */
-      ensureAttributeBuffer(size) {
-        if (size * 4 <= this.attributeBuffer.size) return;
-        this._resizeAttributeBuffer(size * 4);
-      }
-      /**
-       * Resizes the index buffer to the given size (1 = 1 float32)
-       * @param size - the size in vertices to ensure (not bytes!)
-       */
-      ensureIndexBuffer(size) {
-        if (size <= this.indexBuffer.length) return;
-        this._resizeIndexBuffer(size);
-      }
-      _resizeAttributeBuffer(size) {
-        const newSize = Math.max(size, this.attributeBuffer.size * 2);
-        const newArrayBuffer = new ViewableBuffer(newSize);
-        fastCopy(this.attributeBuffer.rawBinaryData, newArrayBuffer.rawBinaryData);
-        this.attributeBuffer = newArrayBuffer;
-      }
-      _resizeIndexBuffer(size) {
-        const indexBuffer = this.indexBuffer;
-        let newSize = Math.max(size, indexBuffer.length * 1.5);
-        newSize += newSize % 2;
-        const newIndexBuffer = newSize > 65535 ? new Uint32Array(newSize) : new Uint16Array(newSize);
-        if (newIndexBuffer.BYTES_PER_ELEMENT !== indexBuffer.BYTES_PER_ELEMENT) {
-          for (let i = 0; i < indexBuffer.length; i++) {
-            newIndexBuffer[i] = indexBuffer[i];
-          }
-        } else {
-          fastCopy(indexBuffer.buffer, newIndexBuffer.buffer);
-        }
-        this.indexBuffer = newIndexBuffer;
-      }
-      packQuadIndex(indexBuffer, index, indicesOffset) {
-        indexBuffer[index] = indicesOffset + 0;
-        indexBuffer[index + 1] = indicesOffset + 1;
-        indexBuffer[index + 2] = indicesOffset + 2;
-        indexBuffer[index + 3] = indicesOffset + 0;
-        indexBuffer[index + 4] = indicesOffset + 2;
-        indexBuffer[index + 5] = indicesOffset + 3;
-      }
-      packIndex(element, indexBuffer, index, indicesOffset) {
-        const indices = element.indices;
-        const size = element.indexSize;
-        const indexOffset = element.indexOffset;
-        const attributeOffset = element.attributeOffset;
-        for (let i = 0; i < size; i++) {
-          indexBuffer[index++] = indicesOffset + indices[i + indexOffset] - attributeOffset;
-        }
-      }
-      /**
-       * Destroys the batch and its resources.
-       * @param options - destruction options
-       * @param options.shader - whether to destroy the associated shader
-       */
-      destroy(options = {}) {
-        if (this.batches === null) return;
-        for (let i = 0; i < this.batchIndex; i++) {
-          returnBatchToPool(this.batches[i]);
-        }
-        this.batches = null;
-        this.geometry.destroy(true);
-        this.geometry = null;
-        if (options.shader) {
-          this.shader?.destroy();
-          this.shader = null;
-        }
-        for (let i = 0; i < this._elements.length; i++) {
-          if (this._elements[i]) this._elements[i]._batch = null;
-        }
-        this._elements = null;
-        this.indexBuffer = null;
-        this.attributeBuffer.destroy();
-        this.attributeBuffer = null;
-      }
-    };
-    _Batcher.defaultOptions = {
-      maxTextures: null,
-      attributesInitialSize: 4,
-      indicesInitialSize: 6
-    };
-    Batcher = _Batcher;
-  }
-});
-
 // node_modules/pixi.js/lib/rendering/batcher/shared/BatchGeometry.mjs
 var placeHolderBufferData, placeHolderIndexData, BatchGeometry;
 var init_BatchGeometry = __esm({
@@ -20438,6 +11042,799 @@ var init_BatchGeometry = __esm({
   }
 });
 
+// node_modules/pixi.js/lib/rendering/renderers/shared/utils/createIdFromString.mjs
+function createIdFromString(value, groupId) {
+  let id = idHash2[value];
+  if (id === void 0) {
+    if (idCounts[groupId] === void 0) {
+      idCounts[groupId] = 1;
+    }
+    idHash2[value] = id = idCounts[groupId]++;
+  }
+  return id;
+}
+var idCounts, idHash2;
+var init_createIdFromString = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/shared/utils/createIdFromString.mjs"() {
+    "use strict";
+    idCounts = Object.create(null);
+    idHash2 = Object.create(null);
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/shared/shader/utils/stripShaderComments.mjs
+function stripShaderComments(source2) {
+  return source2.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+}
+var init_stripShaderComments = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/shared/shader/utils/stripShaderComments.mjs"() {
+    "use strict";
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/extractFragmentOutputMaskFromGlProgram.mjs
+function extractFragmentOutputMaskFromGlProgram(fragment2) {
+  if (!fragment2.includes("#version 300 es")) return fragment2.includes("gl_FragData") ? null : 1;
+  const clean = stripShaderComments(fragment2);
+  let mask = 0;
+  let match;
+  while ((match = OUTPUT_REGEX.exec(clean)) !== null) {
+    const location = match[1] === void 0 ? 0 : parseInt(match[1], 10);
+    const length2 = match[2] === void 0 ? 1 : parseInt(match[2], 10);
+    mask |= (1 << length2) - 1 << location;
+  }
+  OUTPUT_REGEX.lastIndex = 0;
+  if (mask) return mask;
+  return /\bout\b/.test(clean) ? null : 0;
+}
+var OUTPUT_REGEX;
+var init_extractFragmentOutputMaskFromGlProgram = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/extractFragmentOutputMaskFromGlProgram.mjs"() {
+    init_stripShaderComments();
+    OUTPUT_REGEX = new RegExp(
+      "(?:layout\\s*\\(\\s*location\\s*=\\s*(\\d+)\\s*\\)\\s*)?\\bout\\s+(?:(?:highp|mediump|lowp)\\s+)?\\w+\\s+\\w+\\s*(?:\\[\\s*(\\d+)\\s*\\])?\\s*;",
+      // optional [length], then ;
+      "g"
+    );
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/getMaxFragmentPrecision.mjs
+function getMaxFragmentPrecision() {
+  if (!maxFragmentPrecision) {
+    maxFragmentPrecision = "mediump";
+    const gl = getTestContext();
+    if (gl) {
+      if (gl.getShaderPrecisionFormat) {
+        const shaderFragment = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT);
+        maxFragmentPrecision = shaderFragment.precision ? "highp" : "mediump";
+      }
+    }
+  }
+  return maxFragmentPrecision;
+}
+var maxFragmentPrecision;
+var init_getMaxFragmentPrecision = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/getMaxFragmentPrecision.mjs"() {
+    init_getTestContext();
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/preprocessors/addProgramDefines.mjs
+function addProgramDefines(src, isES300, isFragment) {
+  if (isES300) return src;
+  if (isFragment) {
+    src = src.replace("out vec4 finalColor;", "");
+    return `
+
+        #ifdef GL_ES // This checks if it is WebGL1
+        #define in varying
+        #define finalColor gl_FragColor
+        #define texture texture2D
+        #endif
+        ${src}
+        `;
+  }
+  return `
+
+        #ifdef GL_ES // This checks if it is WebGL1
+        #define in attribute
+        #define out varying
+        #endif
+        ${src}
+        `;
+}
+var init_addProgramDefines = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/preprocessors/addProgramDefines.mjs"() {
+    "use strict";
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/preprocessors/ensurePrecision.mjs
+function ensurePrecision(src, options, isFragment) {
+  const maxSupportedPrecision = isFragment ? options.maxSupportedFragmentPrecision : options.maxSupportedVertexPrecision;
+  if (src.substring(0, 9) !== "precision") {
+    let precision = isFragment ? options.requestedFragmentPrecision : options.requestedVertexPrecision;
+    if (precision === "highp" && maxSupportedPrecision !== "highp") {
+      precision = "mediump";
+    }
+    src = `precision ${precision} float;
+${src}`;
+  } else if (maxSupportedPrecision !== "highp" && src.substring(0, 15) === "precision highp") {
+    src = src.replace("precision highp", "precision mediump");
+  }
+  const samplerPrecision = options.maxSupportedFragmentPrecision === "highp" ? "highp" : "mediump";
+  return ensureSamplerPrecision(src, samplerPrecision);
+}
+function ensureSamplerPrecision(src, dataPrecision) {
+  const done = new Set();
+  let header = "";
+  for (const [, type] of src.matchAll(declaredSamplerPattern)) done.add(type);
+  for (const [, type] of src.matchAll(unqualifiedSamplerPattern)) {
+    if (done.has(type)) continue;
+    done.add(type);
+    header += `precision ${defaultSamplerPrecisions[type] ?? dataPrecision} ${type};
+`;
+  }
+  return header + src;
+}
+var unqualifiedSamplerPattern, declaredSamplerPattern, defaultSamplerPrecisions;
+var init_ensurePrecision = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/preprocessors/ensurePrecision.mjs"() {
+    "use strict";
+    unqualifiedSamplerPattern = /\buniform\s+([iu]?sampler\w+)/g;
+    declaredSamplerPattern = /\bprecision\s+\w+\s+([iu]?sampler\w+)\s*;/g;
+    defaultSamplerPrecisions = {
+      sampler2D: "lowp",
+      samplerCube: "lowp"
+    };
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/preprocessors/insertVersion.mjs
+function insertVersion(src, isES300) {
+  if (!isES300) return src;
+  return `#version 300 es
+${src}`;
+}
+var init_insertVersion = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/preprocessors/insertVersion.mjs"() {
+    "use strict";
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/preprocessors/setProgramName.mjs
+function setProgramName(src, { name = `pixi-program` }, isFragment = true) {
+  name = name.replace(/\s+/g, "-");
+  name += isFragment ? "-fragment" : "-vertex";
+  const nameCache = isFragment ? fragmentNameCache : VertexNameCache;
+  if (nameCache[name]) {
+    nameCache[name]++;
+    name += `-${nameCache[name]}`;
+  } else {
+    nameCache[name] = 1;
+  }
+  if (src.indexOf("#define SHADER_NAME") !== -1) return src;
+  const shaderName = `#define SHADER_NAME ${name}`;
+  return `${shaderName}
+${src}`;
+}
+var fragmentNameCache, VertexNameCache;
+var init_setProgramName = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/preprocessors/setProgramName.mjs"() {
+    "use strict";
+    fragmentNameCache = {};
+    VertexNameCache = {};
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/preprocessors/stripVersion.mjs
+function stripVersion(src, isES300) {
+  if (!isES300) return src;
+  return src.replace("#version 300 es", "");
+}
+var init_stripVersion = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/gl/shader/program/preprocessors/stripVersion.mjs"() {
+    "use strict";
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/gl/shader/GlProgram.mjs
+var processes, programCache, _GlProgram, GlProgram;
+var init_GlProgram = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/gl/shader/GlProgram.mjs"() {
+    init_createIdFromString();
+    init_extractFragmentOutputMaskFromGlProgram();
+    init_getMaxFragmentPrecision();
+    init_addProgramDefines();
+    init_ensurePrecision();
+    init_insertVersion();
+    init_setProgramName();
+    init_stripVersion();
+    processes = {
+      // strips any version headers..
+      stripVersion,
+      // adds precision string if not already present
+      ensurePrecision,
+      // add some defines if WebGL1 to make it more compatible with WebGL2 shaders
+      addProgramDefines,
+      // add the program name to the shader
+      setProgramName,
+      // add the version string to the shader header
+      insertVersion
+    };
+    programCache = Object.create(null);
+    _GlProgram = class _GlProgram2 {
+      /**
+       * Creates a shiny new GlProgram. Used by WebGL renderer.
+       * @param options - The options for the program.
+       */
+      constructor(options) {
+        options = { ..._GlProgram2.defaultOptions, ...options };
+        const isES300 = options.fragment.indexOf("#version 300 es") !== -1;
+        const preprocessorOptions = {
+          stripVersion: isES300,
+          ensurePrecision: {
+            requestedFragmentPrecision: options.preferredFragmentPrecision,
+            requestedVertexPrecision: options.preferredVertexPrecision,
+            maxSupportedVertexPrecision: "highp",
+            maxSupportedFragmentPrecision: getMaxFragmentPrecision()
+          },
+          setProgramName: {
+            name: options.name
+          },
+          addProgramDefines: isES300,
+          insertVersion: isES300
+        };
+        let fragment2 = options.fragment;
+        let vertex2 = options.vertex;
+        Object.keys(processes).forEach((processKey) => {
+          const processOptions = preprocessorOptions[processKey];
+          fragment2 = processes[processKey](fragment2, processOptions, true);
+          vertex2 = processes[processKey](vertex2, processOptions, false);
+        });
+        this.fragment = fragment2;
+        this.vertex = vertex2;
+        this.transformFeedbackVaryings = options.transformFeedbackVaryings;
+        this._key = createIdFromString(`${this.vertex}:${this.fragment}`, "gl-program");
+      }
+      /**
+       * Which color locations the fragment shader writes: bit `n` is set when it writes location `n`.
+       * A render target's color attachments that the shader doesn't write are left alone.
+       * `null` if the outputs couldn't be read, in which case every attachment is written.
+       * @advanced
+       */
+      get fragmentOutputMask() {
+        if (this._fragmentOutputMask === void 0) {
+          this._fragmentOutputMask = extractFragmentOutputMaskFromGlProgram(this.fragment);
+        }
+        return this._fragmentOutputMask;
+      }
+      /** destroys the program */
+      destroy() {
+        this.fragment = null;
+        this.vertex = null;
+        this._attributeData = null;
+        this._uniformData = null;
+        this._uniformBlockData = null;
+        this.transformFeedbackVaryings = null;
+        programCache[this._cacheKey] = null;
+      }
+      /**
+       * Helper function that creates a program for a given source.
+       * It will check the program cache if the program has already been created.
+       * If it has that one will be returned, if not a new one will be created and cached.
+       * @param options - The options for the program.
+       * @returns A program using the same source
+       */
+      static from(options) {
+        const key = `${options.vertex}:${options.fragment}`;
+        if (!programCache[key]) {
+          programCache[key] = new _GlProgram2(options);
+          programCache[key]._cacheKey = key;
+        }
+        return programCache[key];
+      }
+    };
+    _GlProgram.defaultOptions = {
+      preferredVertexPrecision: "highp",
+      preferredFragmentPrecision: "mediump"
+    };
+    GlProgram = _GlProgram;
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/shared/geometry/utils/getAttributeInfoFromFormat.mjs
+function getAttributeInfoFromFormat(format) {
+  return attributeFormatData[format] ?? attributeFormatData.float32;
+}
+var attributeFormatData;
+var init_getAttributeInfoFromFormat = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/shared/geometry/utils/getAttributeInfoFromFormat.mjs"() {
+    "use strict";
+    attributeFormatData = {
+      uint8x2: { size: 2, stride: 2, normalised: false },
+      uint8x4: { size: 4, stride: 4, normalised: false },
+      sint8x2: { size: 2, stride: 2, normalised: false },
+      sint8x4: { size: 4, stride: 4, normalised: false },
+      unorm8x2: { size: 2, stride: 2, normalised: true },
+      unorm8x4: { size: 4, stride: 4, normalised: true },
+      snorm8x2: { size: 2, stride: 2, normalised: true },
+      snorm8x4: { size: 4, stride: 4, normalised: true },
+      uint16x2: { size: 2, stride: 4, normalised: false },
+      uint16x4: { size: 4, stride: 8, normalised: false },
+      sint16x2: { size: 2, stride: 4, normalised: false },
+      sint16x4: { size: 4, stride: 8, normalised: false },
+      unorm16x2: { size: 2, stride: 4, normalised: true },
+      unorm16x4: { size: 4, stride: 8, normalised: true },
+      snorm16x2: { size: 2, stride: 4, normalised: true },
+      snorm16x4: { size: 4, stride: 8, normalised: true },
+      float16x2: { size: 2, stride: 4, normalised: false },
+      float16x4: { size: 4, stride: 8, normalised: false },
+      float32: { size: 1, stride: 4, normalised: false },
+      float32x2: { size: 2, stride: 8, normalised: false },
+      float32x3: { size: 3, stride: 12, normalised: false },
+      float32x4: { size: 4, stride: 16, normalised: false },
+      uint32: { size: 1, stride: 4, normalised: false },
+      uint32x2: { size: 2, stride: 8, normalised: false },
+      uint32x3: { size: 3, stride: 12, normalised: false },
+      uint32x4: { size: 4, stride: 16, normalised: false },
+      sint32: { size: 1, stride: 4, normalised: false },
+      sint32x2: { size: 2, stride: 8, normalised: false },
+      sint32x3: { size: 3, stride: 12, normalised: false },
+      sint32x4: { size: 4, stride: 16, normalised: false }
+    };
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/gpu/shader/utils/extractAttributesFromGpuProgram.mjs
+function parseLocations(str, results) {
+  let match;
+  while ((match = LOCATION_REGEX.exec(str)) !== null) {
+    const format = WGSL_TO_VERTEX_TYPES[match[3]] ?? "float32";
+    results[match[2]] = {
+      location: parseInt(match[1], 10),
+      format,
+      stride: getAttributeInfoFromFormat(format).stride,
+      offset: 0,
+      instance: false,
+      start: 0
+    };
+  }
+  LOCATION_REGEX.lastIndex = 0;
+}
+function extractAttributesFromGpuProgram({ source: source2, entryPoint }) {
+  const results = {};
+  const cleanSource = stripShaderComments(source2);
+  const mainVertStart = cleanSource.indexOf(`fn ${entryPoint}(`);
+  if (mainVertStart === -1) {
+    return results;
+  }
+  const arrowFunctionStart = cleanSource.indexOf("->", mainVertStart);
+  if (arrowFunctionStart === -1) {
+    return results;
+  }
+  const functionArgsSubstring = cleanSource.substring(mainVertStart, arrowFunctionStart);
+  parseLocations(functionArgsSubstring, results);
+  if (Object.keys(results).length === 0) {
+    const structMatch = functionArgsSubstring.match(/\(\s*\w+\s*:\s*(\w+)/);
+    if (structMatch) {
+      const structName = structMatch[1];
+      const structRegex = new RegExp(`struct\\s+${structName}\\s*\\{([^}]+)\\}`, "s");
+      const structBody = cleanSource.match(structRegex);
+      if (structBody) {
+        parseLocations(structBody[1], results);
+      }
+    }
+  }
+  return results;
+}
+var WGSL_TO_VERTEX_TYPES, LOCATION_REGEX;
+var init_extractAttributesFromGpuProgram = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/gpu/shader/utils/extractAttributesFromGpuProgram.mjs"() {
+    init_getAttributeInfoFromFormat();
+    init_stripShaderComments();
+    WGSL_TO_VERTEX_TYPES = {
+      f32: "float32",
+      "vec2<f32>": "float32x2",
+      "vec3<f32>": "float32x3",
+      "vec4<f32>": "float32x4",
+      vec2f: "float32x2",
+      vec3f: "float32x3",
+      vec4f: "float32x4",
+      i32: "sint32",
+      "vec2<i32>": "sint32x2",
+      "vec3<i32>": "sint32x3",
+      "vec4<i32>": "sint32x4",
+      vec2i: "sint32x2",
+      vec3i: "sint32x3",
+      vec4i: "sint32x4",
+      u32: "uint32",
+      "vec2<u32>": "uint32x2",
+      "vec3<u32>": "uint32x3",
+      "vec4<u32>": "uint32x4",
+      vec2u: "uint32x2",
+      vec3u: "uint32x3",
+      vec4u: "uint32x4",
+      bool: "uint32",
+      "vec2<bool>": "uint32x2",
+      "vec3<bool>": "uint32x3",
+      "vec4<bool>": "uint32x4"
+    };
+    LOCATION_REGEX = /@location\((\d+)\)\s+([a-zA-Z0-9_]+)\s*:\s*([a-zA-Z0-9_<>]+)(?:,|\s|\)|$)/g;
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/gpu/shader/utils/extractFragmentOutputMaskFromGpuProgram.mjs
+function locationMask(declarations) {
+  let mask = 0;
+  let match;
+  while ((match = LOCATION_REGEX2.exec(declarations)) !== null) {
+    mask |= 1 << parseInt(match[1], 10);
+  }
+  LOCATION_REGEX2.lastIndex = 0;
+  return mask;
+}
+function extractFragmentOutputMaskFromGpuProgram({ source: source2, entryPoint }) {
+  if (!entryPoint) return null;
+  const clean = stripShaderComments(source2);
+  const fnMatch = new RegExp(`fn\\s+${entryPoint}\\s*\\(`).exec(clean);
+  if (!fnMatch) return null;
+  let depth = 1;
+  let i = fnMatch.index + fnMatch[0].length;
+  while (i < clean.length && depth > 0) {
+    const char = clean[i++];
+    if (char === "(") depth++;
+    else if (char === ")") depth--;
+  }
+  const bodyStart = clean.indexOf("{", i);
+  if (bodyStart === -1) return null;
+  const signatureTail = clean.substring(i, bodyStart).trim();
+  if (!signatureTail.startsWith("->")) return 0;
+  const returnType = signatureTail.substring(2).trim();
+  if (returnType.startsWith("@builtin")) return 0;
+  if (returnType.startsWith("@location")) return locationMask(returnType);
+  if (!/^\w+$/.test(returnType)) return null;
+  const structBody = new RegExp(`struct\\s+${returnType}\\s*\\{([^}]*)\\}`).exec(clean);
+  return structBody ? locationMask(structBody[1]) : null;
+}
+var LOCATION_REGEX2;
+var init_extractFragmentOutputMaskFromGpuProgram = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/gpu/shader/utils/extractFragmentOutputMaskFromGpuProgram.mjs"() {
+    init_stripShaderComments();
+    LOCATION_REGEX2 = /@location\(\s*(\d+)\s*\)/g;
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/gpu/shader/utils/extractStructAndGroups.mjs
+function extractStructAndGroups(wgsl) {
+  const linePattern = /(^|[^/])@(group|binding)\(\d+\)[^;]+;/g;
+  const groupPattern = /@group\((\d+)\)/;
+  const bindingPattern = /@binding\((\d+)\)/;
+  const namePattern = /var(<[^>]+>)? (\w+)/;
+  const typePattern = /:\s*([\w<>]+)/;
+  const structPattern = /struct\s+(\w+)\s*{([^}]+)}/g;
+  const structMemberPattern = /(\w+)\s*:\s*([\w\<\>]+)/g;
+  const structName = /struct\s+(\w+)/;
+  const groups = wgsl.match(linePattern)?.map((item) => {
+    const varMatch = item.match(namePattern);
+    const varQualifier = varMatch?.[1] ?? "";
+    let accessMode;
+    if (varQualifier === "<uniform>") {
+      accessMode = "uniform";
+    } else if (varQualifier.startsWith("<storage")) {
+      accessMode = "storage";
+    }
+    return {
+      group: parseInt(item.match(groupPattern)[1], 10),
+      binding: parseInt(item.match(bindingPattern)[1], 10),
+      name: varMatch[2],
+      accessMode,
+      type: item.match(typePattern)[1]
+    };
+  });
+  if (!groups) {
+    return {
+      groups: [],
+      structs: []
+    };
+  }
+  const structs = wgsl.match(structPattern)?.map((struct) => {
+    const name = struct.match(structName)[1];
+    const members = struct.match(structMemberPattern).reduce((acc, member) => {
+      const [name2, type] = member.split(":");
+      acc[name2.trim()] = type.trim();
+      return acc;
+    }, {});
+    if (!members) {
+      return null;
+    }
+    return { name, members };
+  }).filter(({ name }) => groups.some(
+    (group) => (
+      // Handle both direct type matches and generic types like array<StructName>
+      group.type === name || group.type.includes(`<${name}>`)
+    )
+  )) ?? [];
+  return {
+    groups,
+    structs
+  };
+}
+var init_extractStructAndGroups = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/gpu/shader/utils/extractStructAndGroups.mjs"() {
+    "use strict";
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/shared/shader/const.mjs
+var ShaderStage;
+var init_const5 = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/shared/shader/const.mjs"() {
+    "use strict";
+    ShaderStage = ((ShaderStage2) => {
+      ShaderStage2[ShaderStage2["VERTEX"] = 1] = "VERTEX";
+      ShaderStage2[ShaderStage2["FRAGMENT"] = 2] = "FRAGMENT";
+      ShaderStage2[ShaderStage2["COMPUTE"] = 4] = "COMPUTE";
+      return ShaderStage2;
+    })(ShaderStage || {});
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/gpu/shader/utils/generateGpuLayoutGroups.mjs
+function getTextureSampleType(type) {
+  if (type.endsWith("<u32>")) {
+    return "uint";
+  }
+  if (type.endsWith("<i32>")) {
+    return "sint";
+  }
+  return "float";
+}
+function generateGpuLayoutGroups({ groups }) {
+  const layout = [];
+  for (let i = 0; i < groups.length; i++) {
+    const group = groups[i];
+    if (!layout[group.group]) {
+      layout[group.group] = [];
+    }
+    if (group.accessMode === "uniform") {
+      layout[group.group].push({
+        binding: group.binding,
+        visibility: ShaderStage.VERTEX | ShaderStage.FRAGMENT,
+        buffer: {
+          type: "uniform"
+        }
+      });
+    } else if (group.accessMode === "storage") {
+      layout[group.group].push({
+        binding: group.binding,
+        visibility: ShaderStage.VERTEX | ShaderStage.FRAGMENT,
+        buffer: {
+          type: "read-only-storage"
+        }
+      });
+    } else if (group.type === "sampler") {
+      layout[group.group].push({
+        binding: group.binding,
+        visibility: ShaderStage.VERTEX | ShaderStage.FRAGMENT,
+        sampler: {
+          type: "filtering"
+        }
+      });
+    } else if (group.type === "sampler_comparison") {
+      layout[group.group].push({
+        binding: group.binding,
+        visibility: ShaderStage.VERTEX | ShaderStage.FRAGMENT,
+        sampler: {
+          type: "comparison"
+        }
+      });
+    } else if (group.type === "texture_2d" || group.type.startsWith("texture_2d<")) {
+      layout[group.group].push({
+        binding: group.binding,
+        visibility: ShaderStage.VERTEX | ShaderStage.FRAGMENT,
+        texture: {
+          sampleType: getTextureSampleType(group.type),
+          viewDimension: "2d",
+          multisampled: false
+        }
+      });
+    } else if (group.type === "texture_depth_2d") {
+      layout[group.group].push({
+        binding: group.binding,
+        visibility: ShaderStage.VERTEX | ShaderStage.FRAGMENT,
+        texture: {
+          sampleType: "depth",
+          viewDimension: "2d",
+          multisampled: false
+        }
+      });
+    } else if (group.type === "texture_depth_2d_array") {
+      layout[group.group].push({
+        binding: group.binding,
+        visibility: ShaderStage.VERTEX | ShaderStage.FRAGMENT,
+        texture: {
+          sampleType: "depth",
+          viewDimension: "2d-array",
+          multisampled: false
+        }
+      });
+    } else if (group.type === "texture_2d_array" || group.type.startsWith("texture_2d_array<")) {
+      layout[group.group].push({
+        binding: group.binding,
+        visibility: ShaderStage.VERTEX | ShaderStage.FRAGMENT,
+        texture: {
+          sampleType: getTextureSampleType(group.type),
+          viewDimension: "2d-array",
+          multisampled: false
+        }
+      });
+    } else if (group.type === "texture_3d" || group.type.startsWith("texture_3d<")) {
+      layout[group.group].push({
+        binding: group.binding,
+        visibility: ShaderStage.VERTEX | ShaderStage.FRAGMENT,
+        texture: {
+          sampleType: getTextureSampleType(group.type),
+          viewDimension: "3d",
+          multisampled: false
+        }
+      });
+    } else if (group.type === "texture_cube" || group.type.startsWith("texture_cube<")) {
+      layout[group.group].push({
+        binding: group.binding,
+        visibility: ShaderStage.VERTEX | ShaderStage.FRAGMENT,
+        texture: {
+          sampleType: getTextureSampleType(group.type),
+          viewDimension: "cube",
+          multisampled: false
+        }
+      });
+    }
+  }
+  for (let i = 0; i < layout.length; i++) {
+    layout[i] || (layout[i] = []);
+  }
+  return layout;
+}
+var init_generateGpuLayoutGroups = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/gpu/shader/utils/generateGpuLayoutGroups.mjs"() {
+    init_const5();
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/gpu/shader/utils/generateLayoutHash.mjs
+function generateLayoutHash({ groups }) {
+  const layout = [];
+  for (let i = 0; i < groups.length; i++) {
+    const group = groups[i];
+    if (!layout[group.group]) {
+      layout[group.group] = {};
+    }
+    layout[group.group][group.name] = group.binding;
+  }
+  return layout;
+}
+var init_generateLayoutHash = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/gpu/shader/utils/generateLayoutHash.mjs"() {
+    "use strict";
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/gpu/shader/utils/removeStructAndGroupDuplicates.mjs
+function removeStructAndGroupDuplicates(vertexStructsAndGroups, fragmentStructsAndGroups) {
+  const structNameSet = new Set();
+  const dupeGroupKeySet = new Set();
+  const structs = [...vertexStructsAndGroups.structs, ...fragmentStructsAndGroups.structs].filter((struct) => {
+    if (structNameSet.has(struct.name)) {
+      return false;
+    }
+    structNameSet.add(struct.name);
+    return true;
+  });
+  const groups = [...vertexStructsAndGroups.groups, ...fragmentStructsAndGroups.groups].filter((group) => {
+    const key = `${group.name}-${group.binding}`;
+    if (dupeGroupKeySet.has(key)) {
+      return false;
+    }
+    dupeGroupKeySet.add(key);
+    return true;
+  });
+  return { structs, groups };
+}
+var init_removeStructAndGroupDuplicates = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/gpu/shader/utils/removeStructAndGroupDuplicates.mjs"() {
+    "use strict";
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/gpu/shader/GpuProgram.mjs
+var programCache2, GpuProgram;
+var init_GpuProgram = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/gpu/shader/GpuProgram.mjs"() {
+    init_createIdFromString();
+    init_extractAttributesFromGpuProgram();
+    init_extractFragmentOutputMaskFromGpuProgram();
+    init_extractStructAndGroups();
+    init_generateGpuLayoutGroups();
+    init_generateLayoutHash();
+    init_removeStructAndGroupDuplicates();
+    programCache2 = Object.create(null);
+    GpuProgram = class _GpuProgram {
+      /**
+       * Create a new GpuProgram
+       * @param options - The options for the gpu program
+       */
+      constructor(options) {
+        this._layoutKey = 0;
+        this._attributeLocationsKey = 0;
+        const { fragment: fragment2, vertex: vertex2, layout, gpuLayout, name } = options;
+        this.name = name;
+        this.fragment = fragment2;
+        this.vertex = vertex2;
+        if (fragment2.source === vertex2.source) {
+          const structsAndGroups = extractStructAndGroups(fragment2.source);
+          this.structsAndGroups = structsAndGroups;
+        } else {
+          const vertexStructsAndGroups = extractStructAndGroups(vertex2.source);
+          const fragmentStructsAndGroups = extractStructAndGroups(fragment2.source);
+          this.structsAndGroups = removeStructAndGroupDuplicates(vertexStructsAndGroups, fragmentStructsAndGroups);
+        }
+        this.layout = layout ?? generateLayoutHash(this.structsAndGroups);
+        this.gpuLayout = gpuLayout ?? generateGpuLayoutGroups(this.structsAndGroups);
+        this.autoAssignGlobalUniforms = !!(this.layout[0]?.globalUniforms !== void 0);
+        this.autoAssignLocalUniforms = !!(this.layout[1]?.localUniforms !== void 0);
+        this._generateProgramKey();
+      }
+      _generateProgramKey() {
+        const { vertex: vertex2, fragment: fragment2 } = this;
+        const bigKey = vertex2.source + fragment2.source + vertex2.entryPoint + fragment2.entryPoint;
+        this._layoutKey = createIdFromString(bigKey, "program");
+      }
+      get attributeData() {
+        this._attributeData ?? (this._attributeData = extractAttributesFromGpuProgram(this.vertex));
+        return this._attributeData;
+      }
+      /**
+       * Which color locations the fragment entry point writes: bit `n` is set when it writes
+       * `@location(n)`. A render target's color attachments that the shader doesn't write are left alone.
+       * `null` if the entry point couldn't be read, in which case every attachment is written.
+       * @advanced
+       */
+      get fragmentOutputMask() {
+        if (this._fragmentOutputMask === void 0) {
+          this._fragmentOutputMask = extractFragmentOutputMaskFromGpuProgram(this.fragment);
+        }
+        return this._fragmentOutputMask;
+      }
+      /** destroys the program */
+      destroy() {
+        this.gpuLayout = null;
+        this.layout = null;
+        this.structsAndGroups = null;
+        this.fragment = null;
+        this.vertex = null;
+        programCache2[this._cacheKey] = null;
+      }
+      /**
+       * Helper function that creates a program for a given source.
+       * It will check the program cache if the program has already been created.
+       * If it has that one will be returned, if not a new one will be created and cached.
+       * @param options - The options for the program.
+       * @returns A program using the same source
+       */
+      static from(options) {
+        const key = `${options.vertex.source}:${options.fragment.source}:${options.fragment.entryPoint}:${options.vertex.entryPoint}`;
+        if (!programCache2[key]) {
+          programCache2[key] = new _GpuProgram(options);
+          programCache2[key]._cacheKey = key;
+        }
+        return programCache2[key];
+      }
+    };
+  }
+});
+
 // node_modules/pixi.js/lib/rendering/high-shader/compiler/utils/addBits.mjs
 function addBits(srcParts, parts, name) {
   if (srcParts) {
@@ -20493,9 +11890,9 @@ function extractInputs(fragmentSource, out2) {
 function compileInputs(fragments, template, sort = false) {
   const results = [];
   extractInputs(template, results);
-  fragments.forEach((fragment3) => {
-    if (fragment3.header) {
-      extractInputs(fragment3.header, results);
+  fragments.forEach((fragment2) => {
+    if (fragment2.header) {
+      extractInputs(fragment2.header, results);
     }
   });
   const mainInput = results;
@@ -20535,9 +11932,9 @@ function stripVariable(value) {
 function compileOutputs(fragments, template) {
   const results = [];
   extractOutputs(template, results);
-  fragments.forEach((fragment3) => {
-    if (fragment3.header) {
-      extractOutputs(fragment3.header, results);
+  fragments.forEach((fragment2) => {
+    if (fragment2.header) {
+      extractOutputs(fragment2.header, results);
     }
   });
   let index = 0;
@@ -20597,8 +11994,8 @@ function compileHighShader({
 }) {
   const cacheId = generateCacheId(template, bits);
   if (cacheMap[cacheId]) return cacheMap[cacheId];
-  const { vertex: vertex3, fragment: fragment3 } = compileInputsAndOutputs(template, bits);
-  cacheMap[cacheId] = compileBits(vertex3, fragment3, bits);
+  const { vertex: vertex2, fragment: fragment2 } = compileInputsAndOutputs(template, bits);
+  cacheMap[cacheId] = compileBits(vertex2, fragment2, bits);
   return cacheMap[cacheId];
 }
 function compileHighShaderGl({
@@ -20629,16 +12026,16 @@ function generateCacheId(template, bits) {
     return bitCacheMap.get(highFragment);
   }).sort((a, b) => a - b).join("-") + template.vertex + template.fragment;
 }
-function compileBits(vertex3, fragment3, bits) {
-  const vertexParts = compileHooks(vertex3);
-  const fragmentParts = compileHooks(fragment3);
+function compileBits(vertex2, fragment2, bits) {
+  const vertexParts = compileHooks(vertex2);
+  const fragmentParts = compileHooks(fragment2);
   bits.forEach((shaderBit) => {
     addBits(shaderBit.vertex, vertexParts, shaderBit.name);
     addBits(shaderBit.fragment, fragmentParts, shaderBit.name);
   });
   return {
-    vertex: injectBits(vertex3, vertexParts),
-    fragment: injectBits(fragment3, fragmentParts)
+    vertex: injectBits(vertex2, vertexParts),
+    fragment: injectBits(fragment2, fragmentParts)
   };
 }
 var cacheMap, bitCacheMap, CACHE_UID;
@@ -20837,7 +12234,7 @@ var init_globalUniformsBit = __esm({
 
 // node_modules/pixi.js/lib/rendering/high-shader/compileHighShaderToProgram.mjs
 function compileHighShaderGpuProgram({ bits, name }) {
-  const source3 = compileHighShader({
+  const source2 = compileHighShader({
     template: {
       fragment: fragmentGPUTemplate,
       vertex: vertexGPUTemplate
@@ -20850,11 +12247,11 @@ function compileHighShaderGpuProgram({ bits, name }) {
   return GpuProgram.from({
     name,
     vertex: {
-      source: source3.vertex,
+      source: source2.vertex,
       entryPoint: "main"
     },
     fragment: {
-      source: source3.fragment,
+      source: source2.fragment,
       entryPoint: "main"
     }
   });
@@ -21092,6 +12489,199 @@ var init_roundPixelsBit = __esm({
   }
 });
 
+// node_modules/pixi.js/lib/rendering/renderers/shared/shader/types.mjs
+var UNIFORM_TYPES_VALUES, UNIFORM_TYPES_MAP;
+var init_types = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/shared/shader/types.mjs"() {
+    "use strict";
+    UNIFORM_TYPES_VALUES = [
+      "f32",
+      "i32",
+      "u32",
+      "vec2<f32>",
+      "vec3<f32>",
+      "vec4<f32>",
+      "mat2x2<f32>",
+      "mat3x3<f32>",
+      "mat4x4<f32>",
+      "mat3x2<f32>",
+      "mat4x2<f32>",
+      "mat2x3<f32>",
+      "mat4x3<f32>",
+      "mat2x4<f32>",
+      "mat3x4<f32>",
+      "vec2<i32>",
+      "vec3<i32>",
+      "vec4<i32>",
+      "vec2<u32>",
+      "vec3<u32>",
+      "vec4<u32>"
+    ];
+    UNIFORM_TYPES_MAP = UNIFORM_TYPES_VALUES.reduce((acc, type) => {
+      acc[type] = true;
+      return acc;
+    }, {});
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/shared/shader/utils/getDefaultUniformValue.mjs
+function getDefaultUniformValue(type, size) {
+  switch (type) {
+    case "f32":
+      return 0;
+    case "vec2<f32>":
+      return new Float32Array(2 * size);
+    case "vec3<f32>":
+      return new Float32Array(3 * size);
+    case "vec4<f32>":
+      return new Float32Array(4 * size);
+    case "mat2x2<f32>":
+      return new Float32Array([
+        1,
+        0,
+        0,
+        1
+      ]);
+    case "mat3x3<f32>":
+      return new Float32Array([
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]);
+    case "mat4x4<f32>":
+      return new Float32Array([
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]);
+  }
+  return null;
+}
+var init_getDefaultUniformValue = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/shared/shader/utils/getDefaultUniformValue.mjs"() {
+    "use strict";
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/shared/shader/UniformGroup.mjs
+var _UniformGroup, UniformGroup;
+var init_UniformGroup = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/shared/shader/UniformGroup.mjs"() {
+    init_eventemitter3();
+    init_uid();
+    init_createIdFromString();
+    init_types();
+    init_getDefaultUniformValue();
+    _UniformGroup = class _UniformGroup2 extends eventemitter3_default {
+      /**
+       * Create a new Uniform group
+       * @param uniformStructures - The structures of the uniform group
+       * @param options - The optional parameters of this uniform group
+       */
+      constructor(uniformStructures, options) {
+        super();
+        this.uid = uid("uniform");
+        this._resourceType = "uniformGroup";
+        this._resourceId = uid("resource");
+        this.isUniformGroup = true;
+        this._dirtyId = 0;
+        this.destroyed = false;
+        options = { ..._UniformGroup2.defaultOptions, ...options };
+        this.uniformStructures = uniformStructures;
+        const uniforms = {};
+        for (const i in uniformStructures) {
+          const uniformData = uniformStructures[i];
+          uniformData.name = i;
+          uniformData.size = uniformData.size ?? 1;
+          if (!UNIFORM_TYPES_MAP[uniformData.type]) {
+            const arrayMatch = uniformData.type.match(/^array<(\w+(?:<\w+>)?),\s*(\d+)>$/);
+            if (arrayMatch) {
+              const [, innerType, size] = arrayMatch;
+              throw new Error(
+                `Uniform type ${uniformData.type} is not supported. Use type: '${innerType}', size: ${size} instead.`
+              );
+            }
+            throw new Error(`Uniform type ${uniformData.type} is not supported. Supported uniform types are: ${UNIFORM_TYPES_VALUES.join(", ")}`);
+          }
+          uniformData.value ?? (uniformData.value = getDefaultUniformValue(uniformData.type, uniformData.size));
+          uniforms[i] = uniformData.value;
+        }
+        this.uniforms = uniforms;
+        this._dirtyId = 1;
+        this.ubo = options.ubo;
+        this.isStatic = options.isStatic;
+        this._signature = createIdFromString(Object.keys(uniforms).map(
+          (i) => `${i}-${uniformStructures[i].type}`
+        ).join("-"), "uniform-group");
+      }
+      /**
+       * an underlying buffer that will be uploaded to the GPU when using this UniformGroup.
+       * It is created lazily by the renderer's ubo system on first use.
+       */
+      get buffer() {
+        return this._buffer;
+      }
+      set buffer(value) {
+        if (this._buffer === value) return;
+        this._buffer?.off("change", this.onBufferChange, this);
+        this._buffer = value;
+        value?.on("change", this.onBufferChange, this);
+      }
+      /**
+       * The GC tracks this group's underlying buffer, not the group itself — a GC stamp on the
+       * group (see BindGroup._touch) must land on the buffer, or the GC collects it while
+       * cached bind groups still reference it.
+       * @internal
+       */
+      get _gcLastUsed() {
+        return this._buffer?._gcLastUsed ?? -1;
+      }
+      set _gcLastUsed(value) {
+        if (this._buffer) this._buffer._gcLastUsed = value;
+      }
+      /**
+       * Bind group keys are built from this group's _resourceId, not the buffer's — so when the
+       * buffer re-keys (it resized, or the GC unloaded its GPU copy), this group must re-key too,
+       * or cached GPUBindGroups keep referencing the destroyed GPU buffer.
+       */
+      onBufferChange() {
+        this._resourceId = uid("resource");
+        this.emit("change", this);
+      }
+      /** Call this if you want the uniform groups data to be uploaded to the GPU only useful if `isStatic` is true. */
+      update() {
+        this._dirtyId++;
+      }
+    };
+    _UniformGroup.defaultOptions = {
+      /** if true the UniformGroup is handled as an Uniform buffer object. */
+      ubo: false,
+      /** if true, then you are responsible for when the data is uploaded to the GPU by calling `update()` */
+      isStatic: false
+    };
+    UniformGroup = _UniformGroup;
+  }
+});
+
 // node_modules/pixi.js/lib/rendering/renderers/gl/shader/getBatchSamplersUniformGroup.mjs
 function getBatchSamplersUniformGroup(maxTextures) {
   let batchSamplersUniformGroup = batchSamplersUniformGroupHash[maxTextures];
@@ -21110,6 +12700,428 @@ var init_getBatchSamplersUniformGroup = __esm({
   "node_modules/pixi.js/lib/rendering/renderers/gl/shader/getBatchSamplersUniformGroup.mjs"() {
     init_UniformGroup();
     batchSamplersUniformGroupHash = {};
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/gpu/shader/BindGroup.mjs
+function mixLow(binding, id) {
+  let h = Math.imul(id + 2654435769, 2246822507) ^ Math.imul(binding + 1, 3266489909);
+  h ^= h >>> 16;
+  h = Math.imul(h, 2146121005);
+  h ^= h >>> 15;
+  h = Math.imul(h, 2221713035);
+  return h ^ h >>> 16;
+}
+function mixHigh(binding, id) {
+  let h = Math.imul(id + 2135587861, 668265263) ^ Math.imul(binding + 374761393, 2654435761);
+  h ^= h >>> 15;
+  h = Math.imul(h, 739982445);
+  h ^= h >>> 12;
+  h = Math.imul(h, 695872825);
+  return h ^ h >>> 15;
+}
+var BindGroup;
+var init_BindGroup = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/gpu/shader/BindGroup.mjs"() {
+    init_warn();
+    BindGroup = class {
+      /**
+       * Create a new instance of the Bind Group.
+       * @param resources - The resources that are bound together for use by a shader, keyed by binding
+       * name or by binding number. Don't mix the two: the first key decides which the group is. Either
+       * way they take binding numbers `0, 1, 2...` in order. By name, the keys are the shader's binding
+       * names, and a `null` declares a binding to be set later with {@link BindGroup#setResource}.
+       */
+      constructor(resources) {
+        this.resources = Object.create(null);
+        this._resourceKeysValue = null;
+        this._touchKeysValue = null;
+        this._keyLow = 0;
+        this._keyHigh = 0;
+        this._gpuEntry = null;
+        this._gpuEntryLayoutKey = -1;
+        this._keyedIds = [];
+        this.layout = null;
+        let index = 0;
+        for (const i in resources) {
+          if (index === 0 && !/^\d/.test(i)) this.layout = {};
+          if (this.layout) this.layout[i] = index;
+          const resource = resources[i];
+          if (resource) this.setResource(resource, index);
+          index++;
+        }
+      }
+      /**
+       * The binding numbers in use in {@link BindGroup#resources}, ascending. Binding numbers can
+       * have gaps, so per-draw loops index this list instead of running `for...in` over
+       * `resources`, which builds a fresh key list on every call for integer keys.
+       * @internal
+       */
+      get _resourceKeys() {
+        this._resourceKeysValue ?? (this._resourceKeysValue = Object.keys(this.resources).map(Number));
+        return this._resourceKeysValue;
+      }
+      /**
+       * Set a resource at a given index. This function will
+       * ensure that listeners will be removed from the current resource
+       * and added to the new resource.
+       * @param resource - The resource to set.
+       * @param index - The binding number to set the resource at, or its name in a group keyed by name.
+       */
+      setResource(resource, index) {
+        if (typeof index === "string") index = this._bindingOf(index);
+        const currentResource = this.resources[index];
+        if (resource === currentResource) return;
+        if (currentResource) {
+          currentResource.off?.("change", this.onResourceChange, this);
+        }
+        resource.on?.("change", this.onResourceChange, this);
+        this.setResourceUnwatched(resource, index);
+      }
+      /**
+       * Sets a resource at a given index without listening for its changes.
+       *
+       * {@link BindGroup#setResource} adds a `change` listener to every resource it holds, so the group
+       * re-keys when the resource changes or is destroyed. That listener costs more than the bind for a
+       * slot that is re-pointed on every draw, such as a pass that binds this frame's pooled texture,
+       * draws, and puts a placeholder back. Use this form for such a slot, and re-point it before the
+       * resource changes or is destroyed. A subclass that watches its own resources can instead pass
+       * every change of a resource it holds to `onResourceChange`.
+       * @param resource - The resource to set.
+       * @param index - The index to set the resource at.
+       */
+      setResourceUnwatched(resource, index) {
+        const currentResource = this.resources[index];
+        if (resource === currentResource) return;
+        const id = resource._resourceId;
+        if (currentResource?._resourceType !== resource._resourceType) this._touchKeysValue = null;
+        if (currentResource === void 0) {
+          this._resourceKeysValue = null;
+          this._keyLow ^= mixLow(index, id);
+          this._keyHigh ^= mixHigh(index, id);
+          this._keyedIds[index] = id;
+          this._gpuEntry = null;
+        } else if (this._keyedIds[index] !== id) {
+          this._rekey(index, id);
+        }
+        this.resources[index] = resource;
+      }
+      /**
+       * Swaps the id a binding is in the key with.
+       * @param index - The binding number.
+       * @param id - The id of the resource now bound there, -1 for a destroyed resource's null slot.
+       */
+      _rekey(index, id) {
+        const keyedId = this._keyedIds[index];
+        this._keyLow ^= mixLow(index, keyedId) ^ mixLow(index, id);
+        this._keyHigh ^= mixHigh(index, keyedId) ^ mixHigh(index, id);
+        this._keyedIds[index] = id;
+        this._gpuEntry = null;
+      }
+      /**
+       * Returns the resource at the current specified index.
+       * @param index - The binding number of the resource to get, or its name in a group keyed by name.
+       * @returns - The resource at the specified index.
+       */
+      getResource(index) {
+        return this.resources[typeof index === "string" ? this._bindingOf(index) : index];
+      }
+      /**
+       * The binding number a name has in this group's layout. A name the group doesn't have is a
+       * mistake, and this is the only moment it is visible: by number nothing checks.
+       * @param name - The binding name.
+       */
+      _bindingOf(name) {
+        const index = this.layout?.[name];
+        if (index === void 0) {
+          throw new Error(`[BindGroup] no binding named '${name}' in this group`);
+        }
+        return index;
+      }
+      /**
+       * Used internally to 'touch' each resource but the samplers, so the GC knows this bind group still
+       * uses them. See {@link BindGroup#_touchKeysValue}.
+       * @param now - The current time in milliseconds.
+       * @internal
+       */
+      _touch(now) {
+        const resources = this.resources;
+        const keys = this._touchKeys;
+        for (let i = 0; i < keys.length; i++) {
+          const resource = resources[keys[i]];
+          if (!resource) continue;
+          resource._gcLastUsed = now;
+        }
+      }
+      /** The binding numbers {@link BindGroup#_touch} stamps, see {@link BindGroup#_touchKeysValue}. */
+      get _touchKeys() {
+        this._touchKeysValue ?? (this._touchKeysValue = this._resourceKeys.filter((index) => this.resources[index]?._resourceType !== "textureSampler"));
+        return this._touchKeysValue;
+      }
+      /** Destroys this bind group and removes all listeners. */
+      destroy() {
+        const resources = this.resources;
+        for (const i in resources) {
+          const resource = resources[i];
+          resource?.off?.("change", this.onResourceChange, this);
+        }
+        this.resources = null;
+        this._resourceKeysValue = null;
+        this._touchKeysValue = null;
+        this._gpuEntry = null;
+      }
+      onResourceChange(resource) {
+        const resources = this.resources;
+        if (!resources) return;
+        const keys = this._resourceKeys;
+        const destroyed = resource.destroyed;
+        for (let i = 0; i < keys.length; i++) {
+          const index = keys[i];
+          if (resources[index] !== resource) continue;
+          if (destroyed) resources[index] = null;
+          this._rekey(index, destroyed ? -1 : resource._resourceId);
+        }
+        if (destroyed) {
+          warn(`[BindGroup] a '${resource._resourceType}' was destroyed while still bound to a shader. Remove it from the shader before destroying it.`);
+        }
+      }
+    };
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/types.mjs
+var RendererType;
+var init_types2 = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/types.mjs"() {
+    "use strict";
+    RendererType = ((RendererType2) => {
+      RendererType2[RendererType2["WEBGL"] = 1] = "WEBGL";
+      RendererType2[RendererType2["WEBGPU"] = 2] = "WEBGPU";
+      RendererType2[RendererType2["CANVAS"] = 4] = "CANVAS";
+      RendererType2[RendererType2["BOTH"] = 3] = "BOTH";
+      return RendererType2;
+    })(RendererType || {});
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/shared/shader/ShaderOverrides.mjs
+var ShaderOverrides;
+var init_ShaderOverrides = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/shared/shader/ShaderOverrides.mjs"() {
+    init_createIdFromString();
+    ShaderOverrides = class _ShaderOverrides {
+      /**
+       * @param data - A dictionary of constants to set on the shader.
+       * Keys should match the constant names in the WGSL shader.
+       */
+      constructor(data) {
+        this.data = { ...data };
+        const key = Object.keys(data).sort().map((k) => `${k}:${data[k]}`).join("|");
+        this.id = createIdFromString(key, "shader-overrides");
+      }
+      /**
+       * Creates a ShaderOverrides instance from a plain object or existing instance.
+       * @param overrides - The overrides to convert.
+       * @returns A ShaderOverrides instance.
+       */
+      static from(overrides) {
+        if (overrides instanceof _ShaderOverrides) {
+          return overrides;
+        }
+        return new _ShaderOverrides(overrides);
+      }
+    };
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/shared/shader/Shader.mjs
+var Shader;
+var init_Shader = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/shared/shader/Shader.mjs"() {
+    init_eventemitter3();
+    init_uid();
+    init_warn();
+    init_GlProgram();
+    init_BindGroup();
+    init_GpuProgram();
+    init_types2();
+    init_ShaderOverrides();
+    init_UniformGroup();
+    Shader = class _Shader extends eventemitter3_default {
+      constructor(options) {
+        super();
+        this.uid = uid("shader");
+        this._uniformBindMap = Object.create(null);
+        this._ownedBindGroups = [];
+        this._destroyed = false;
+        let {
+          gpuProgram: gpuProgram2,
+          glProgram: glProgram2,
+          groups,
+          resources,
+          compatibleRenderers,
+          groupMap,
+          overrides
+        } = options;
+        this._overrides = overrides ? ShaderOverrides.from(overrides) : null;
+        this.gpuProgram = gpuProgram2;
+        this.glProgram = glProgram2;
+        if (compatibleRenderers === void 0) {
+          compatibleRenderers = 0;
+          if (gpuProgram2) compatibleRenderers |= RendererType.WEBGPU;
+          if (glProgram2) compatibleRenderers |= RendererType.WEBGL;
+        }
+        this.compatibleRenderers = compatibleRenderers;
+        const nameHash = {};
+        if (groupMap) {
+          for (const i in groupMap) {
+            for (const j2 in groupMap[i]) {
+              const uniformName = groupMap[i][j2];
+              nameHash[uniformName] = {
+                group: Number(i),
+                binding: Number(j2),
+                name: uniformName
+              };
+            }
+          }
+        }
+        if (!resources && !groups) {
+          resources = {};
+        }
+        if (resources && groups) {
+          throw new Error("[Shader] Cannot have both resources and groups");
+        } else if (!gpuProgram2 && groups && !groupMap) {
+          throw new Error("[Shader] No group map or WebGPU shader provided - consider using resources instead.");
+        } else if (gpuProgram2 && groups && !groupMap) {
+          const groupData = gpuProgram2.structsAndGroups.groups;
+          groupMap = {};
+          groupData.forEach((data) => {
+            groupMap[data.group] = groupMap[data.group] || {};
+            groupMap[data.group][data.binding] = data.name;
+            nameHash[data.name] = data;
+          });
+        } else if (resources) {
+          groups = {};
+          groupMap || (groupMap = {});
+          if (gpuProgram2) {
+            const groupData = gpuProgram2.structsAndGroups.groups;
+            groupData.forEach((data) => {
+              groupMap[data.group] = groupMap[data.group] || {};
+              groupMap[data.group][data.binding] = data.name;
+              nameHash[data.name] = data;
+            });
+          }
+          let bindTick = 0;
+          for (const i in resources) {
+            if (nameHash[i]) continue;
+            if (gpuProgram2 && !glProgram2) {
+              warn(`[Shader] the resource '${i}' matches no binding in the WGSL source \u2014 is the name correct?`);
+            }
+            if (!groups[99]) {
+              groups[99] = new BindGroup();
+              this._ownedBindGroups.push(groups[99]);
+            }
+            nameHash[i] = { group: 99, binding: bindTick, name: i };
+            groupMap[99] = groupMap[99] || {};
+            groupMap[99][bindTick] = i;
+            bindTick++;
+          }
+          for (const i in resources) {
+            const name = i;
+            let value = resources[i];
+            if (!value.source && !value._resourceType) {
+              value = new UniformGroup(value);
+            }
+            const data = nameHash[name];
+            if (data) {
+              if (!groups[data.group]) {
+                groups[data.group] = new BindGroup();
+                this._ownedBindGroups.push(groups[data.group]);
+              }
+              groups[data.group].setResource(value, data.binding);
+            }
+          }
+        }
+        this.groups = groups;
+        this._uniformBindMap = groupMap;
+        this.resources = this._buildResourceAccessor(groups, nameHash);
+      }
+      /**
+       * Sometimes a resource group will be provided later (for example global uniforms)
+       * In such cases, this method can be used to let the shader know about the group.
+       * @param name - the name of the resource group
+       * @param groupIndex - the index of the group (should match the webGPU shader group location)
+       * @param bindIndex - the index of the bind point (should match the webGPU shader bind point)
+       */
+      addResource(name, groupIndex, bindIndex) {
+        var _a, _b;
+        (_a = this._uniformBindMap)[groupIndex] || (_a[groupIndex] = {});
+        (_b = this._uniformBindMap[groupIndex])[bindIndex] || (_b[bindIndex] = name);
+        if (!this.groups[groupIndex]) {
+          this.groups[groupIndex] = new BindGroup();
+          this._ownedBindGroups.push(this.groups[groupIndex]);
+        }
+      }
+      _buildResourceAccessor(groups, nameHash) {
+        const uniformsOut = {};
+        for (const i in nameHash) {
+          const data = nameHash[i];
+          Object.defineProperty(uniformsOut, data.name, {
+            get() {
+              const group = groups[data.group];
+              return group.getResource(group.layout ? group.layout[data.name] : data.binding);
+            },
+            set(value) {
+              const group = groups[data.group];
+              group.setResource(value, group.layout ? group.layout[data.name] : data.binding);
+            }
+          });
+        }
+        return uniformsOut;
+      }
+      /**
+       * Use to destroy the shader when its not longer needed.
+       * It will destroy the resources and remove listeners.
+       * @param destroyPrograms - if the programs should be destroyed as well.
+       * Make sure its not being used by other shaders!
+       */
+      destroy(destroyPrograms = false) {
+        if (this._destroyed) return;
+        this._destroyed = true;
+        this.emit("destroy", this);
+        if (destroyPrograms) {
+          this.gpuProgram?.destroy();
+          this.glProgram?.destroy();
+        }
+        this.gpuProgram = null;
+        this.glProgram = null;
+        this.removeAllListeners();
+        this._uniformBindMap = null;
+        this._ownedBindGroups.forEach((bindGroup) => {
+          bindGroup.destroy();
+        });
+        this._ownedBindGroups = null;
+        this.resources = null;
+        this.groups = null;
+        this._overrides = null;
+      }
+      static from(options) {
+        const { gpu, gl, ...rest } = options;
+        let gpuProgram2;
+        let glProgram2;
+        if (gpu) {
+          gpuProgram2 = GpuProgram.from(gpu);
+        }
+        if (gl) {
+          glProgram2 = GlProgram.from(gl);
+        }
+        return new _Shader({
+          gpuProgram: gpuProgram2,
+          glProgram: glProgram2,
+          ...rest
+        });
+      }
+    };
   }
 });
 
@@ -21762,6 +13774,31 @@ var init_buildCircle = __esm({
     };
     buildEllipse = { ...buildCircle, extension: { ...buildCircle.extension, name: "ellipse" } };
     buildRoundedRectangle = { ...buildCircle, extension: { ...buildCircle.extension, name: "roundedRectangle" } };
+  }
+});
+
+// node_modules/pixi.js/lib/maths/misc/getOrientationOfPoints.mjs
+function getOrientationOfPoints(points) {
+  const m2 = points.length;
+  if (m2 < 6) {
+    return 1;
+  }
+  let area2 = 0;
+  for (let i = 0, x1 = points[m2 - 2], y1 = points[m2 - 1]; i < m2; i += 2) {
+    const x2 = points[i];
+    const y2 = points[i + 1];
+    area2 += (x2 - x1) * (y2 + y1);
+    x1 = x2;
+    y1 = y2;
+  }
+  if (area2 < 0) {
+    return -1;
+  }
+  return 1;
+}
+var init_getOrientationOfPoints = __esm({
+  "node_modules/pixi.js/lib/maths/misc/getOrientationOfPoints.mjs"() {
+    "use strict";
   }
 });
 
@@ -23085,7 +15122,7 @@ var init_FillGradient = __esm({
 function generateTextureMatrix(out2, style, shape, matrix) {
   const textureMatrix = style.matrix ? out2.copyFrom(style.matrix).invert() : out2.identity();
   if (style.textureSpace === "local") {
-    const bounds = shape.getBounds(tempRect3);
+    const bounds = shape.getBounds(tempRect);
     if (style.width) {
       bounds.pad(style.width);
     }
@@ -23129,14 +15166,14 @@ function generateTextureMatrix(out2, style, shape, matrix) {
   }
   return textureMatrix;
 }
-var tempTextureMatrix, tempRect3, tempUvMatrix;
+var tempTextureMatrix, tempRect, tempUvMatrix;
 var init_generateTextureFillMatrix = __esm({
   "node_modules/pixi.js/lib/scene/graphics/shared/utils/generateTextureFillMatrix.mjs"() {
     init_Matrix();
     init_Rectangle();
     init_FillGradient();
     tempTextureMatrix = new Matrix();
-    tempRect3 = new Rectangle();
+    tempRect = new Rectangle();
     tempUvMatrix = new Matrix();
   }
 });
@@ -23170,7 +15207,7 @@ function buildContextBatches(context2, gpuContext) {
 function addTextureToGeometryData(data, batches, geometryData) {
   const points = [];
   const build = shapeBuilders.rectangle;
-  const rect = tempRect4;
+  const rect = tempRect2;
   rect.x = data.dx;
   rect.y = data.dy;
   rect.width = data.dw;
@@ -23279,7 +15316,7 @@ function getHoleArrays(holePrimitives) {
   }
   return holeArrays;
 }
-var shapeBuilders, tempRect4, tempTextureMatrix2;
+var shapeBuilders, tempRect2, tempTextureMatrix2;
 var init_buildContextBatches = __esm({
   "node_modules/pixi.js/lib/scene/graphics/shared/utils/buildContextBatches.mjs"() {
     init_Extensions();
@@ -23301,7 +15338,7 @@ var init_buildContextBatches = __esm({
     shapeBuilders = {};
     extensions.handleByMap(ExtensionType.ShapeBuilder, shapeBuilders);
     extensions.add(buildRectangle, buildPolygon, buildTriangle, buildCircle, buildEllipse, buildRoundedRectangle);
-    tempRect4 = new Rectangle();
+    tempRect2 = new Rectangle();
     tempTextureMatrix2 = new Matrix();
   }
 });
@@ -23560,7 +15597,7 @@ var init_GraphicsPipe = __esm({
 });
 
 // node_modules/pixi.js/lib/scene/graphics/init.mjs
-var init_init7 = __esm({
+var init_init = __esm({
   "node_modules/pixi.js/lib/scene/graphics/init.mjs"() {
     init_Extensions();
     init_CanvasGraphicsContextSystem();
@@ -23571,6 +15608,382 @@ var init_init7 = __esm({
     extensions.add(GraphicsPipe);
     extensions.add(CanvasGraphicsContextSystem);
     extensions.add(GraphicsContextSystem);
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canUseNewCanvasBlendModes.mjs
+function createColoredCanvas(color) {
+  const canvas = DOMAdapter.get().createCanvas(6, 1);
+  const context2 = canvas.getContext("2d");
+  context2.fillStyle = color;
+  context2.fillRect(0, 0, 6, 1);
+  return canvas;
+}
+function canUseNewCanvasBlendModes() {
+  if (canUseNewCanvasBlendModesValue !== void 0) {
+    return canUseNewCanvasBlendModesValue;
+  }
+  try {
+    const magenta = createColoredCanvas("#ff00ff");
+    const yellow = createColoredCanvas("#ffff00");
+    const canvas = DOMAdapter.get().createCanvas(6, 1);
+    const context2 = canvas.getContext("2d");
+    context2.globalCompositeOperation = "multiply";
+    context2.drawImage(magenta, 0, 0);
+    context2.drawImage(yellow, 2, 0);
+    const imageData = context2.getImageData(2, 0, 1, 1);
+    if (!imageData) {
+      canUseNewCanvasBlendModesValue = false;
+    } else {
+      const data = imageData.data;
+      canUseNewCanvasBlendModesValue = data[0] === 255 && data[1] === 0 && data[2] === 0;
+    }
+  } catch (_error) {
+    canUseNewCanvasBlendModesValue = false;
+  }
+  return canUseNewCanvasBlendModesValue;
+}
+var canUseNewCanvasBlendModesValue;
+var init_canUseNewCanvasBlendModes = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canUseNewCanvasBlendModes.mjs"() {
+    init_adapter();
+  }
+});
+
+// node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canvasUtils.mjs
+var canvasUtils;
+var init_canvasUtils = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/canvas/utils/canvasUtils.mjs"() {
+    init_Color();
+    init_adapter();
+    init_groupD8();
+    init_canUseNewCanvasBlendModes();
+    canvasUtils = {
+      canvas: null,
+      convertTintToImage: false,
+      cacheStepsPerColorChannel: 8,
+      // Resolved on first use rather than at module load: the probe draws to 2D canvases and reads a pixel back,
+      // which can stall the main thread (for example on GPU-rasterized canvases) even when canvas tinting is never used.
+      _canUseMultiply: void 0,
+      get canUseMultiply() {
+        return this._canUseMultiply ?? (this._canUseMultiply = canUseNewCanvasBlendModes());
+      },
+      set canUseMultiply(value) {
+        this._canUseMultiply = value;
+      },
+      _tintMethod: null,
+      get tintMethod() {
+        return this._tintMethod ?? (this._tintMethod = this.canUseMultiply ? this.tintWithMultiply : this.tintWithPerPixel);
+      },
+      set tintMethod(value) {
+        this._tintMethod = value;
+      },
+      _canvasSourceCache: new WeakMap(),
+      _unpremultipliedCache: new WeakMap(),
+      getCanvasSource: (texture) => {
+        const source2 = texture.source;
+        const resource = source2?.resource;
+        if (!resource) {
+          return null;
+        }
+        const isPMA = source2.alphaMode === "premultiplied-alpha";
+        const resourceWidth = source2.resourceWidth ?? source2.pixelWidth;
+        const resourceHeight = source2.resourceHeight ?? source2.pixelHeight;
+        const needsResize = resourceWidth !== source2.pixelWidth || resourceHeight !== source2.pixelHeight;
+        if (isPMA) {
+          if (resource instanceof HTMLCanvasElement || typeof OffscreenCanvas !== "undefined" && resource instanceof OffscreenCanvas) {
+            if (!needsResize) {
+              return resource;
+            }
+          }
+          const cached = canvasUtils._unpremultipliedCache.get(source2);
+          if (cached?.resourceId === source2._resourceId) {
+            return cached.canvas;
+          }
+        }
+        if (resource instanceof Uint8Array || resource instanceof Uint8ClampedArray || resource instanceof Int8Array || resource instanceof Uint16Array || resource instanceof Int16Array || resource instanceof Uint32Array || resource instanceof Int32Array || resource instanceof Float32Array || resource instanceof ArrayBuffer) {
+          const cached = canvasUtils._canvasSourceCache.get(source2);
+          if (cached?.resourceId === source2._resourceId) {
+            return cached.canvas;
+          }
+          const canvas = DOMAdapter.get().createCanvas(source2.pixelWidth, source2.pixelHeight);
+          const context2 = canvas.getContext("2d");
+          const imageData = context2.createImageData(source2.pixelWidth, source2.pixelHeight);
+          const data = imageData.data;
+          const bytes = resource instanceof ArrayBuffer ? new Uint8Array(resource) : new Uint8Array(resource.buffer, resource.byteOffset, resource.byteLength);
+          if (source2.format === "bgra8unorm") {
+            for (let i = 0; i < data.length && i + 3 < bytes.length; i += 4) {
+              data[i] = bytes[i + 2];
+              data[i + 1] = bytes[i + 1];
+              data[i + 2] = bytes[i];
+              data[i + 3] = bytes[i + 3];
+            }
+          } else {
+            data.set(bytes.subarray(0, data.length));
+          }
+          context2.putImageData(imageData, 0, 0);
+          canvasUtils._canvasSourceCache.set(source2, { canvas, resourceId: source2._resourceId });
+          return canvas;
+        }
+        if (isPMA) {
+          const canvas = DOMAdapter.get().createCanvas(source2.pixelWidth, source2.pixelHeight);
+          const context2 = canvas.getContext("2d", { willReadFrequently: true });
+          canvas.width = source2.pixelWidth;
+          canvas.height = source2.pixelHeight;
+          context2.drawImage(resource, 0, 0);
+          const imageData = context2.getImageData(0, 0, canvas.width, canvas.height);
+          const data = imageData.data;
+          for (let i = 0; i < data.length; i += 4) {
+            const a = data[i + 3];
+            if (a > 0) {
+              const alphaInv = 255 / a;
+              data[i] = Math.min(255, data[i] * alphaInv + 0.5);
+              data[i + 1] = Math.min(255, data[i + 1] * alphaInv + 0.5);
+              data[i + 2] = Math.min(255, data[i + 2] * alphaInv + 0.5);
+            }
+          }
+          context2.putImageData(imageData, 0, 0);
+          canvasUtils._unpremultipliedCache.set(source2, { canvas, resourceId: source2._resourceId });
+          return canvas;
+        }
+        if (needsResize) {
+          const cached = canvasUtils._canvasSourceCache.get(source2);
+          if (cached?.resourceId === source2._resourceId) {
+            return cached.canvas;
+          }
+          const canvas = DOMAdapter.get().createCanvas(source2.pixelWidth, source2.pixelHeight);
+          const context2 = canvas.getContext("2d");
+          canvas.width = source2.pixelWidth;
+          canvas.height = source2.pixelHeight;
+          context2.drawImage(resource, 0, 0);
+          canvasUtils._canvasSourceCache.set(source2, { canvas, resourceId: source2._resourceId });
+          return canvas;
+        }
+        return resource;
+      },
+      getTintedCanvas: (sprite, color) => {
+        const texture = sprite.texture;
+        const stringColor = Color.shared.setValue(color).toHex();
+        const cache = texture.tintCache || (texture.tintCache = {});
+        const cachedCanvas = cache[stringColor];
+        const resourceId = texture.source._resourceId;
+        if (cachedCanvas?.tintId === resourceId) {
+          return cachedCanvas;
+        }
+        const canvas = cachedCanvas && "getContext" in cachedCanvas ? cachedCanvas : DOMAdapter.get().createCanvas();
+        canvasUtils.tintMethod(texture, color, canvas);
+        canvas.tintId = resourceId;
+        if (canvasUtils.convertTintToImage && canvas.toDataURL !== void 0) {
+          const tintImage = DOMAdapter.get().createImage();
+          tintImage.src = canvas.toDataURL();
+          tintImage.tintId = resourceId;
+          cache[stringColor] = tintImage;
+        } else {
+          cache[stringColor] = canvas;
+        }
+        return cache[stringColor];
+      },
+      getTintedPattern: (texture, color) => {
+        const stringColor = Color.shared.setValue(color).toHex();
+        const cache = texture.patternCache || (texture.patternCache = {});
+        const resourceId = texture.source._resourceId;
+        let pattern = cache[stringColor];
+        if (pattern?.tintId === resourceId) {
+          return pattern;
+        }
+        if (!canvasUtils.canvas) {
+          canvasUtils.canvas = DOMAdapter.get().createCanvas();
+        }
+        canvasUtils.tintMethod(texture, color, canvasUtils.canvas);
+        const context2 = canvasUtils.canvas.getContext("2d");
+        pattern = context2.createPattern(canvasUtils.canvas, "repeat");
+        pattern.tintId = resourceId;
+        cache[stringColor] = pattern;
+        return pattern;
+      },
+      /**
+       * Applies a transform to a CanvasPattern.
+       * @param pattern - The pattern to apply the transform to.
+       * @param matrix - The matrix to apply.
+       * @param matrix.a
+       * @param matrix.b
+       * @param matrix.c
+       * @param matrix.d
+       * @param matrix.tx
+       * @param matrix.ty
+       * @param invert
+       */
+      applyPatternTransform: (pattern, matrix, invert2 = true) => {
+        if (!matrix) return;
+        const patternAny = pattern;
+        if (!patternAny.setTransform) return;
+        const DOMMatrixCtor = globalThis.DOMMatrix;
+        if (!DOMMatrixCtor) return;
+        const domMatrix = new DOMMatrixCtor([matrix.a, matrix.b, matrix.c, matrix.d, matrix.tx, matrix.ty]);
+        patternAny.setTransform(invert2 ? domMatrix.inverse() : domMatrix);
+      },
+      tintWithMultiply: (texture, color, canvas) => {
+        const context2 = canvas.getContext("2d");
+        const crop = texture.frame.clone();
+        const resolution = texture.source._resolution ?? texture.source.resolution ?? 1;
+        const rotate = texture.rotate;
+        crop.x *= resolution;
+        crop.y *= resolution;
+        crop.width *= resolution;
+        crop.height *= resolution;
+        const isVertical = groupD8.isVertical(rotate);
+        const outWidth = isVertical ? crop.height : crop.width;
+        const outHeight = isVertical ? crop.width : crop.height;
+        canvas.width = Math.ceil(outWidth);
+        canvas.height = Math.ceil(outHeight);
+        context2.save();
+        if (color !== 16777215) {
+          context2.fillStyle = Color.shared.setValue(color).toHex();
+          context2.fillRect(0, 0, outWidth, outHeight);
+          context2.globalCompositeOperation = "multiply";
+        }
+        const source2 = canvasUtils.getCanvasSource(texture);
+        if (!source2) {
+          context2.restore();
+          return;
+        }
+        if (rotate) {
+          canvasUtils._applyInverseRotation(context2, rotate, crop.width, crop.height);
+        }
+        context2.drawImage(
+          source2,
+          crop.x,
+          crop.y,
+          crop.width,
+          crop.height,
+          0,
+          0,
+          crop.width,
+          crop.height
+        );
+        if (color !== 16777215) {
+          context2.globalCompositeOperation = "destination-atop";
+          context2.drawImage(
+            source2,
+            crop.x,
+            crop.y,
+            crop.width,
+            crop.height,
+            0,
+            0,
+            crop.width,
+            crop.height
+          );
+        }
+        context2.restore();
+      },
+      tintWithOverlay: (texture, color, canvas) => {
+        const context2 = canvas.getContext("2d");
+        const crop = texture.frame.clone();
+        const resolution = texture.source._resolution ?? texture.source.resolution ?? 1;
+        const rotate = texture.rotate;
+        crop.x *= resolution;
+        crop.y *= resolution;
+        crop.width *= resolution;
+        crop.height *= resolution;
+        const isVertical = groupD8.isVertical(rotate);
+        const outWidth = isVertical ? crop.height : crop.width;
+        const outHeight = isVertical ? crop.width : crop.height;
+        canvas.width = Math.ceil(outWidth);
+        canvas.height = Math.ceil(outHeight);
+        context2.save();
+        context2.globalCompositeOperation = "copy";
+        context2.fillStyle = Color.shared.setValue(color).toHex();
+        context2.fillRect(0, 0, outWidth, outHeight);
+        context2.globalCompositeOperation = "destination-atop";
+        const source2 = canvasUtils.getCanvasSource(texture);
+        if (!source2) {
+          context2.restore();
+          return;
+        }
+        if (rotate) {
+          canvasUtils._applyInverseRotation(context2, rotate, crop.width, crop.height);
+        }
+        context2.drawImage(
+          source2,
+          crop.x,
+          crop.y,
+          crop.width,
+          crop.height,
+          0,
+          0,
+          crop.width,
+          crop.height
+        );
+        context2.restore();
+      },
+      tintWithPerPixel: (texture, color, canvas) => {
+        const context2 = canvas.getContext("2d");
+        const crop = texture.frame.clone();
+        const resolution = texture.source._resolution ?? texture.source.resolution ?? 1;
+        const rotate = texture.rotate;
+        crop.x *= resolution;
+        crop.y *= resolution;
+        crop.width *= resolution;
+        crop.height *= resolution;
+        const isVertical = groupD8.isVertical(rotate);
+        const outWidth = isVertical ? crop.height : crop.width;
+        const outHeight = isVertical ? crop.width : crop.height;
+        canvas.width = Math.ceil(outWidth);
+        canvas.height = Math.ceil(outHeight);
+        context2.save();
+        context2.globalCompositeOperation = "copy";
+        const source2 = canvasUtils.getCanvasSource(texture);
+        if (!source2) {
+          context2.restore();
+          return;
+        }
+        if (rotate) {
+          canvasUtils._applyInverseRotation(context2, rotate, crop.width, crop.height);
+        }
+        context2.drawImage(
+          source2,
+          crop.x,
+          crop.y,
+          crop.width,
+          crop.height,
+          0,
+          0,
+          crop.width,
+          crop.height
+        );
+        context2.restore();
+        const r = color >> 16 & 255;
+        const g2 = color >> 8 & 255;
+        const b = color & 255;
+        const imageData = context2.getImageData(0, 0, outWidth, outHeight);
+        const data = imageData.data;
+        for (let i = 0; i < data.length; i += 4) {
+          data[i] = data[i] * r / 255;
+          data[i + 1] = data[i + 1] * g2 / 255;
+          data[i + 2] = data[i + 2] * b / 255;
+        }
+        context2.putImageData(imageData, 0, 0);
+      },
+      /**
+       * Applies inverse rotation transform to context for texture packer rotation compensation.
+       * Supports all 16 groupD8 symmetries (rotations and reflections).
+       * @param context - Canvas 2D context
+       * @param rotate - The groupD8 rotation value
+       * @param srcWidth - Source crop width (before rotation)
+       * @param srcHeight - Source crop height (before rotation)
+       */
+      _applyInverseRotation: (context2, rotate, srcWidth, srcHeight) => {
+        const inv = groupD8.inv(rotate);
+        const a = groupD8.uX(inv);
+        const b = groupD8.uY(inv);
+        const c2 = groupD8.vX(inv);
+        const d = groupD8.vY(inv);
+        const tx = -Math.min(0, a * srcWidth, c2 * srcHeight, a * srcWidth + c2 * srcHeight);
+        const ty = -Math.min(0, b * srcWidth, d * srcHeight, b * srcWidth + d * srcHeight);
+        context2.transform(a, b, c2, d, tx, ty);
+      }
+    };
   }
 });
 
@@ -23691,6 +16104,160 @@ var init_BatchableSprite = __esm({
   }
 });
 
+// node_modules/pixi.js/lib/rendering/renderers/shared/texture/CanvasPool.mjs
+function bucketKey2(width, height) {
+  return (width << 17) + (height << 2);
+}
+var maxKeyDimension2, CanvasPoolClass, CanvasPool;
+var init_CanvasPool = __esm({
+  "node_modules/pixi.js/lib/rendering/renderers/shared/texture/CanvasPool.mjs"() {
+    init_adapter();
+    init_pow2();
+    init_deprecation();
+    init_warn();
+    init_GlobalResourceRegistry();
+    init_ScreenSizeRegistry();
+    maxKeyDimension2 = 32767;
+    CanvasPoolClass = class {
+      constructor(canvasOptions) {
+        this._buckets = new Map();
+        this._screens = new ScreenSizeRegistry();
+        this._enableFullScreen = false;
+        this.canvasOptions = canvasOptions || {};
+      }
+      /**
+       * Has no effect. The pool sizes canvases to the screens registered with
+       * {@link CanvasPoolClass#setScreenSize|setScreenSize}.
+       * @deprecated since 8.21.0
+       */
+      get enableFullScreen() {
+        deprecation(v8_21_0, "CanvasPool.enableFullScreen is no longer used, the pool sizes canvases to the screens registered with setScreenSize.");
+        return this._enableFullScreen;
+      }
+      set enableFullScreen(value) {
+        deprecation(v8_21_0, "CanvasPool.enableFullScreen is no longer used, the pool sizes canvases to the screens registered with setScreenSize.");
+        this._enableFullScreen = value;
+      }
+      /**
+       * Creates texture with params that were specified in pool constructor.
+       * @param pixelWidth - Width of texture in pixels.
+       * @param pixelHeight - Height of texture in pixels.
+       */
+      _createCanvasAndContext(pixelWidth, pixelHeight) {
+        const canvas = DOMAdapter.get().createCanvas();
+        canvas.width = pixelWidth;
+        canvas.height = pixelHeight;
+        const context2 = canvas.getContext("2d");
+        return { canvas, context: context2 };
+      }
+      /**
+       * Gets a Power-of-Two canvas or screen sized canvas
+       * @param minWidth - The minimum width of the canvas.
+       * @param minHeight - The minimum height of the canvas.
+       * @param resolution - The resolution of the canvas.
+       * @returns The new canvas and its context.
+       */
+      getOptimalCanvasAndContext(minWidth, minHeight, resolution = 1) {
+        const { width: canvasWidth, height: canvasHeight } = this.getOptimalSize(minWidth, minHeight, resolution);
+        if (canvasWidth > maxKeyDimension2 || canvasHeight > maxKeyDimension2) {
+          warn(`CanvasPool: ${canvasWidth}x${canvasHeight} is larger than the ${maxKeyDimension2}px pool key limit, canvases of this size may be pooled together`);
+        }
+        const key = bucketKey2(canvasWidth, canvasHeight);
+        let bucket = this._buckets.get(key);
+        if (!bucket) {
+          bucket = [];
+          this._buckets.set(key, bucket);
+        }
+        let canvasAndContext = bucket.pop();
+        if (!canvasAndContext) {
+          canvasAndContext = this._createCanvasAndContext(canvasWidth, canvasHeight);
+        }
+        return canvasAndContext;
+      }
+      /**
+       * The backing size, in physical pixels, that
+       * {@link CanvasPoolClass#getOptimalCanvasAndContext|getOptimalCanvasAndContext} would allocate for a request,
+       * without taking a canvas from the pool.
+       *
+       * Each axis is the next power of two, or the smallest registered screen the request fits inside
+       * (see {@link CanvasPoolClass#setScreenSize|setScreenSize}).
+       * @param minWidth - The minimum width of the canvas.
+       * @param minHeight - The minimum height of the canvas.
+       * @param resolution - The resolution of the canvas.
+       * @returns The width and height the pooled canvas would have, in physical pixels.
+       */
+      getOptimalSize(minWidth, minHeight, resolution = 1) {
+        const pixelWidth = Math.ceil(minWidth * resolution - 1e-6);
+        const pixelHeight = Math.ceil(minHeight * resolution - 1e-6);
+        const po2Width = nextPow2(pixelWidth);
+        const screenWidth = this._screens.getFittingWidth(pixelWidth);
+        const po2Height = nextPow2(pixelHeight);
+        const screenHeight = this._screens.getFittingHeight(pixelHeight);
+        return {
+          width: screenWidth !== void 0 ? Math.min(screenWidth, po2Width) : po2Width,
+          height: screenHeight !== void 0 ? Math.min(screenHeight, po2Height) : po2Height
+        };
+      }
+      /**
+       * Place a canvas back into the pool.
+       * @param canvasAndContext
+       */
+      returnCanvasAndContext(canvasAndContext) {
+        const canvas = canvasAndContext.canvas;
+        const { width, height } = canvas;
+        const canvases = this._buckets.get(bucketKey2(width, height));
+        if (!canvases) return;
+        canvasAndContext.context.resetTransform();
+        canvasAndContext.context.clearRect(0, 0, width, height);
+        canvases.push(canvasAndContext);
+      }
+      /**
+       * Registers the screen size of a renderer with the pool, in physical pixels.
+       *
+       * While a screen is registered, a request that fits inside it on an axis is given that screen's size on
+       * that axis instead of the next power of two, which stops a full screen canvas from being allocated far
+       * larger than the screen. Requests larger than every registered screen on an axis keep the power of two
+       * size - the pool never rounds a request up to a screen it does not fit in.
+       * @param rendererUid - The uid of the renderer, used to update or remove this screen later.
+       * @param pixelWidth - The width of the screen in physical pixels.
+       * @param pixelHeight - The height of the screen in physical pixels.
+       */
+      setScreenSize(rendererUid, pixelWidth, pixelHeight) {
+        if (!this._screens.set(rendererUid, pixelWidth, pixelHeight)) return;
+        this._pruneScreenCanvases();
+      }
+      /**
+       * Removes a screen previously registered with
+       * {@link CanvasPoolClass#setScreenSize|setScreenSize}, dropping any idle canvases that were
+       * only being kept for it.
+       * @param rendererUid - The uid the screen was registered with.
+       */
+      removeScreen(rendererUid) {
+        if (!this._screens.remove(rendererUid)) return;
+        this._pruneScreenCanvases();
+      }
+      /** Clears the pool. */
+      clear() {
+        this._buckets.clear();
+      }
+      /**
+       * Drops the idle canvases in every bucket that has a non power of two dimension matching no live
+       * screen. Power of two buckets are always kept, as any request can fall back to them.
+       */
+      _pruneScreenCanvases() {
+        for (const [key] of this._buckets) {
+          const width = key >>> 17;
+          const height = key >>> 2 & 32767;
+          if ((isPow2(width) || this._screens.hasWidth(width)) && (isPow2(height) || this._screens.hasHeight(height))) continue;
+          this._buckets.delete(key);
+        }
+      }
+    };
+    CanvasPool = new CanvasPoolClass();
+    GlobalResourceRegistry.register(CanvasPool);
+  }
+});
+
 // node_modules/pixi.js/lib/scene/graphics/shared/fill/FillPattern.mjs
 function isFillPatternOptions(value) {
   return value.texture !== void 0;
@@ -23774,9 +16341,9 @@ var init_FillPattern = __esm({
 });
 
 // node_modules/parse-svg-path/dist/index.mjs
-function parse(path2) {
+function parse(path) {
   const data = [];
-  path2.replace(segment, (_, cmd, args) => {
+  path.replace(segment, (_, cmd, args) => {
     let type = cmd.toLowerCase();
     let command = cmd;
     const values = parseValues(args);
@@ -23821,7 +16388,7 @@ var init_dist = __esm({
 });
 
 // node_modules/pixi.js/lib/scene/graphics/shared/svg/parseSVGPath.mjs
-function parseSVGPath(svgPath, path2) {
+function parseSVGPath(svgPath, path) {
   const commands = parse(svgPath);
   const subpaths = [];
   let currentSubPath = null;
@@ -23835,43 +16402,43 @@ function parseSVGPath(svgPath, path2) {
       case "M":
         lastX = data[1];
         lastY = data[2];
-        path2.moveTo(lastX, lastY);
+        path.moveTo(lastX, lastY);
         break;
       case "m":
         lastX += data[1];
         lastY += data[2];
-        path2.moveTo(lastX, lastY);
+        path.moveTo(lastX, lastY);
         break;
       case "H":
         lastX = data[1];
-        path2.lineTo(lastX, lastY);
+        path.lineTo(lastX, lastY);
         break;
       case "h":
         lastX += data[1];
-        path2.lineTo(lastX, lastY);
+        path.lineTo(lastX, lastY);
         break;
       case "V":
         lastY = data[1];
-        path2.lineTo(lastX, lastY);
+        path.lineTo(lastX, lastY);
         break;
       case "v":
         lastY += data[1];
-        path2.lineTo(lastX, lastY);
+        path.lineTo(lastX, lastY);
         break;
       case "L":
         lastX = data[1];
         lastY = data[2];
-        path2.lineTo(lastX, lastY);
+        path.lineTo(lastX, lastY);
         break;
       case "l":
         lastX += data[1];
         lastY += data[2];
-        path2.lineTo(lastX, lastY);
+        path.lineTo(lastX, lastY);
         break;
       case "C":
         lastX = data[5];
         lastY = data[6];
-        path2.bezierCurveTo(
+        path.bezierCurveTo(
           data[1],
           data[2],
           // First control point
@@ -23884,7 +16451,7 @@ function parseSVGPath(svgPath, path2) {
         );
         break;
       case "c":
-        path2.bezierCurveTo(
+        path.bezierCurveTo(
           lastX + data[1],
           lastY + data[2],
           // First control point
@@ -23901,7 +16468,7 @@ function parseSVGPath(svgPath, path2) {
       case "S":
         lastX = data[3];
         lastY = data[4];
-        path2.bezierCurveToShort(
+        path.bezierCurveToShort(
           data[1],
           data[2],
           // Control point
@@ -23911,7 +16478,7 @@ function parseSVGPath(svgPath, path2) {
         );
         break;
       case "s":
-        path2.bezierCurveToShort(
+        path.bezierCurveToShort(
           lastX + data[1],
           lastY + data[2],
           // Control point
@@ -23925,7 +16492,7 @@ function parseSVGPath(svgPath, path2) {
       case "Q":
         lastX = data[3];
         lastY = data[4];
-        path2.quadraticCurveTo(
+        path.quadraticCurveTo(
           data[1],
           data[2],
           // Control point
@@ -23935,7 +16502,7 @@ function parseSVGPath(svgPath, path2) {
         );
         break;
       case "q":
-        path2.quadraticCurveTo(
+        path.quadraticCurveTo(
           lastX + data[1],
           lastY + data[2],
           // Control point
@@ -23949,7 +16516,7 @@ function parseSVGPath(svgPath, path2) {
       case "T":
         lastX = data[1];
         lastY = data[2];
-        path2.quadraticCurveToShort(
+        path.quadraticCurveToShort(
           lastX,
           lastY
           // End point
@@ -23958,7 +16525,7 @@ function parseSVGPath(svgPath, path2) {
       case "t":
         lastX += data[1];
         lastY += data[2];
-        path2.quadraticCurveToShort(
+        path.quadraticCurveToShort(
           lastX,
           lastY
           // End point
@@ -23967,7 +16534,7 @@ function parseSVGPath(svgPath, path2) {
       case "A":
         lastX = data[6];
         lastY = data[7];
-        path2.arcToSvg(
+        path.arcToSvg(
           data[1],
           // rx
           data[2],
@@ -23986,7 +16553,7 @@ function parseSVGPath(svgPath, path2) {
       case "a":
         lastX += data[6];
         lastY += data[7];
-        path2.arcToSvg(
+        path.arcToSvg(
           data[1],
           // rx
           data[2],
@@ -24005,7 +16572,7 @@ function parseSVGPath(svgPath, path2) {
       case "Z":
       // Close Path
       case "z":
-        path2.closePath();
+        path.closePath();
         if (subpaths.length > 0) {
           currentSubPath = subpaths.pop();
           if (currentSubPath) {
@@ -24028,12 +16595,1038 @@ function parseSVGPath(svgPath, path2) {
       }
     }
   }
-  return path2;
+  return path;
 }
 var init_parseSVGPath = __esm({
   "node_modules/pixi.js/lib/scene/graphics/shared/svg/parseSVGPath.mjs"() {
     init_dist();
     init_warn();
+  }
+});
+
+// node_modules/pixi.js/lib/maths/shapes/Circle.mjs
+var Circle;
+var init_Circle = __esm({
+  "node_modules/pixi.js/lib/maths/shapes/Circle.mjs"() {
+    init_Rectangle();
+    Circle = class _Circle {
+      /**
+       * @param x - The X coordinate of the center of this circle
+       * @param y - The Y coordinate of the center of this circle
+       * @param radius - The radius of the circle
+       */
+      constructor(x2 = 0, y2 = 0, radius = 0) {
+        this.type = "circle";
+        this.x = x2;
+        this.y = y2;
+        this.radius = radius;
+      }
+      /**
+       * Creates a clone of this Circle instance.
+       * @example
+       * ```ts
+       * // Basic circle cloning
+       * const original = new Circle(100, 100, 50);
+       * const copy = original.clone();
+       *
+       * // Clone and modify
+       * const modified = original.clone();
+       * modified.radius = 75;
+       *
+       * // Verify independence
+       * console.log(original.radius); // 50
+       * console.log(modified.radius); // 75
+       * ```
+       * @returns A copy of the Circle
+       * @see {@link Circle.copyFrom} For copying into existing circle
+       * @see {@link Circle.copyTo} For copying to another circle
+       */
+      clone() {
+        return new _Circle(this.x, this.y, this.radius);
+      }
+      /**
+       * Checks whether the x and y coordinates given are contained within this circle.
+       *
+       * Uses the distance formula to determine if a point is inside the circle's radius.
+       *
+       * Commonly used for hit testing in PixiJS events and graphics.
+       * @example
+       * ```ts
+       * // Basic containment check
+       * const circle = new Circle(100, 100, 50);
+       * const isInside = circle.contains(120, 120);
+       *
+       * // Check mouse position
+       * const circle = new Circle(0, 0, 100);
+       * container.hitArea = circle;
+       * container.on('pointermove', (e) => {
+       *     // only called if pointer is within circle
+       * });
+       * ```
+       * @param x - The X coordinate of the point to test
+       * @param y - The Y coordinate of the point to test
+       * @returns Whether the x/y coordinates are within this Circle
+       * @see {@link Circle.strokeContains} For checking stroke intersection
+       * @see {@link Circle.getBounds} For getting bounding box
+       */
+      contains(x2, y2) {
+        if (this.radius <= 0) return false;
+        const r2 = this.radius * this.radius;
+        let dx = this.x - x2;
+        let dy = this.y - y2;
+        dx *= dx;
+        dy *= dy;
+        return dx + dy <= r2;
+      }
+      /**
+       * Checks whether the x and y coordinates given are contained within this circle including the stroke.
+       * @example
+       * ```ts
+       * // Basic stroke check
+       * const circle = new Circle(100, 100, 50);
+       * const isOnStroke = circle.strokeContains(150, 100, 4); // 4px line width
+       *
+       * // Check with different alignments
+       * const innerStroke = circle.strokeContains(150, 100, 4, 1);   // Inside
+       * const centerStroke = circle.strokeContains(150, 100, 4, 0.5); // Centered
+       * const outerStroke = circle.strokeContains(150, 100, 4, 0);   // Outside
+       * ```
+       * @param x - The X coordinate of the point to test
+       * @param y - The Y coordinate of the point to test
+       * @param width - The width of the line to check
+       * @param alignment - The alignment of the stroke, 0.5 by default
+       * @returns Whether the x/y coordinates are within this Circle's stroke
+       * @see {@link Circle.contains} For checking fill containment
+       * @see {@link Circle.getBounds} For getting stroke bounds
+       */
+      strokeContains(x2, y2, width, alignment = 0.5) {
+        if (this.radius === 0) return false;
+        const dx = this.x - x2;
+        const dy = this.y - y2;
+        const radius = this.radius;
+        const outerWidth = (1 - alignment) * width;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        return distance <= radius + outerWidth && distance > radius - (width - outerWidth);
+      }
+      /**
+       * Returns the framing rectangle of the circle as a Rectangle object.
+       * @example
+       * ```ts
+       * // Basic bounds calculation
+       * const circle = new Circle(100, 100, 50);
+       * const bounds = circle.getBounds();
+       * // bounds: x=50, y=50, width=100, height=100
+       *
+       * // Reuse existing rectangle
+       * const rect = new Rectangle();
+       * circle.getBounds(rect);
+       * ```
+       * @param out - Optional Rectangle object to store the result
+       * @returns The framing rectangle
+       * @see {@link Rectangle} For rectangle properties
+       * @see {@link Circle.contains} For point containment
+       */
+      getBounds(out2) {
+        out2 || (out2 = new Rectangle());
+        out2.x = this.x - this.radius;
+        out2.y = this.y - this.radius;
+        out2.width = this.radius * 2;
+        out2.height = this.radius * 2;
+        return out2;
+      }
+      /**
+       * Copies another circle to this one.
+       * @example
+       * ```ts
+       * // Basic copying
+       * const source = new Circle(100, 100, 50);
+       * const target = new Circle();
+       * target.copyFrom(source);
+       * ```
+       * @param circle - The circle to copy from
+       * @returns Returns itself
+       * @see {@link Circle.copyTo} For copying to another circle
+       * @see {@link Circle.clone} For creating new circle copy
+       */
+      copyFrom(circle) {
+        this.x = circle.x;
+        this.y = circle.y;
+        this.radius = circle.radius;
+        return this;
+      }
+      /**
+       * Copies this circle to another one.
+       * @example
+       * ```ts
+       * // Basic copying
+       * const source = new Circle(100, 100, 50);
+       * const target = new Circle();
+       * source.copyTo(target);
+       * ```
+       * @param circle - The circle to copy to
+       * @returns Returns given parameter
+       * @see {@link Circle.copyFrom} For copying from another circle
+       * @see {@link Circle.clone} For creating new circle copy
+       */
+      copyTo(circle) {
+        circle.copyFrom(this);
+        return circle;
+      }
+      toString() {
+        return `[pixi.js/math:Circle x=${this.x} y=${this.y} radius=${this.radius}]`;
+      }
+    };
+  }
+});
+
+// node_modules/pixi.js/lib/maths/shapes/Ellipse.mjs
+var Ellipse;
+var init_Ellipse = __esm({
+  "node_modules/pixi.js/lib/maths/shapes/Ellipse.mjs"() {
+    init_Rectangle();
+    Ellipse = class _Ellipse {
+      /**
+       * @param x - The X coordinate of the center of this ellipse
+       * @param y - The Y coordinate of the center of this ellipse
+       * @param halfWidth - The half width of this ellipse
+       * @param halfHeight - The half height of this ellipse
+       */
+      constructor(x2 = 0, y2 = 0, halfWidth = 0, halfHeight = 0) {
+        this.type = "ellipse";
+        this.x = x2;
+        this.y = y2;
+        this.halfWidth = halfWidth;
+        this.halfHeight = halfHeight;
+      }
+      /**
+       * Creates a clone of this Ellipse instance.
+       * @example
+       * ```ts
+       * // Basic cloning
+       * const original = new Ellipse(100, 100, 50, 25);
+       * const copy = original.clone();
+       *
+       * // Clone and modify
+       * const modified = original.clone();
+       * modified.halfWidth *= 2;
+       * modified.halfHeight *= 2;
+       *
+       * // Verify independence
+       * console.log(original.halfWidth);  // 50
+       * console.log(modified.halfWidth);  // 100
+       * ```
+       * @returns A copy of the ellipse
+       * @see {@link Ellipse.copyFrom} For copying into existing ellipse
+       * @see {@link Ellipse.copyTo} For copying to another ellipse
+       */
+      clone() {
+        return new _Ellipse(this.x, this.y, this.halfWidth, this.halfHeight);
+      }
+      /**
+       * Checks whether the x and y coordinates given are contained within this ellipse.
+       * Uses normalized coordinates and the ellipse equation to determine containment.
+       * @example
+       * ```ts
+       * // Basic containment check
+       * const ellipse = new Ellipse(100, 100, 50, 25);
+       * const isInside = ellipse.contains(120, 110);
+       * ```
+       * @remarks
+       * - Uses ellipse equation (x²/a² + y²/b² ≤ 1)
+       * - Returns false if dimensions are 0 or negative
+       * - Normalized to center (0,0) for calculation
+       * @param x - The X coordinate of the point to test
+       * @param y - The Y coordinate of the point to test
+       * @returns Whether the x/y coords are within this ellipse
+       * @see {@link Ellipse.strokeContains} For checking stroke intersection
+       * @see {@link Ellipse.getBounds} For getting containing rectangle
+       */
+      contains(x2, y2) {
+        if (this.halfWidth <= 0 || this.halfHeight <= 0) {
+          return false;
+        }
+        let normx = (x2 - this.x) / this.halfWidth;
+        let normy = (y2 - this.y) / this.halfHeight;
+        normx *= normx;
+        normy *= normy;
+        return normx + normy <= 1;
+      }
+      /**
+       * Checks whether the x and y coordinates given are contained within this ellipse including stroke.
+       * @example
+       * ```ts
+       * // Basic stroke check
+       * const ellipse = new Ellipse(100, 100, 50, 25);
+       * const isOnStroke = ellipse.strokeContains(150, 100, 4); // 4px line width
+       *
+       * // Check with different alignments
+       * const innerStroke = ellipse.strokeContains(150, 100, 4, 1);   // Inside
+       * const centerStroke = ellipse.strokeContains(150, 100, 4, 0.5); // Centered
+       * const outerStroke = ellipse.strokeContains(150, 100, 4, 0);   // Outside
+       * ```
+       * @remarks
+       * - Uses normalized ellipse equations
+       * - Considers stroke alignment
+       * - Returns false if dimensions are 0
+       * - A stroke wider than the shape covers it entirely, leaving no unstroked interior
+       * @param x - The X coordinate of the point to test
+       * @param y - The Y coordinate of the point to test
+       * @param strokeWidth - The width of the line to check
+       * @param alignment - The alignment of the stroke (1 = inner, 0.5 = centered, 0 = outer)
+       * @returns Whether the x/y coords are within this ellipse's stroke
+       * @see {@link Ellipse.contains} For checking fill containment
+       * @see {@link Ellipse.getBounds} For getting stroke bounds
+       */
+      strokeContains(x2, y2, strokeWidth, alignment = 0.5) {
+        const { halfWidth, halfHeight } = this;
+        if (halfWidth <= 0 || halfHeight <= 0) {
+          return false;
+        }
+        const strokeOuterWidth = strokeWidth * (1 - alignment);
+        const strokeInnerWidth = strokeWidth - strokeOuterWidth;
+        const innerHorizontal = halfWidth - strokeInnerWidth;
+        const innerVertical = halfHeight - strokeInnerWidth;
+        const outerHorizontal = halfWidth + strokeOuterWidth;
+        const outerVertical = halfHeight + strokeOuterWidth;
+        const normalizedX = x2 - this.x;
+        const normalizedY = y2 - this.y;
+        const outerEllipse = normalizedX * normalizedX / (outerHorizontal * outerHorizontal) + normalizedY * normalizedY / (outerVertical * outerVertical);
+        if (outerEllipse > 1) return false;
+        if (innerHorizontal <= 0 || innerVertical <= 0) return true;
+        const innerEllipse = normalizedX * normalizedX / (innerHorizontal * innerHorizontal) + normalizedY * normalizedY / (innerVertical * innerVertical);
+        return innerEllipse > 1;
+      }
+      /**
+       * Returns the framing rectangle of the ellipse as a Rectangle object.
+       * @example
+       * ```ts
+       * // Basic bounds calculation
+       * const ellipse = new Ellipse(100, 100, 50, 25);
+       * const bounds = ellipse.getBounds();
+       * // bounds: x=50, y=75, width=100, height=50
+       *
+       * // Reuse existing rectangle
+       * const rect = new Rectangle();
+       * ellipse.getBounds(rect);
+       * ```
+       * @remarks
+       * - Creates Rectangle if none provided
+       * - Top-left is (x-halfWidth, y-halfHeight)
+       * - Width is halfWidth * 2
+       * - Height is halfHeight * 2
+       * @param out - Optional Rectangle object to store the result
+       * @returns The framing rectangle
+       * @see {@link Rectangle} For rectangle properties
+       * @see {@link Ellipse.contains} For checking if a point is inside
+       */
+      getBounds(out2) {
+        out2 || (out2 = new Rectangle());
+        out2.x = this.x - this.halfWidth;
+        out2.y = this.y - this.halfHeight;
+        out2.width = this.halfWidth * 2;
+        out2.height = this.halfHeight * 2;
+        return out2;
+      }
+      /**
+       * Copies another ellipse to this one.
+       * @example
+       * ```ts
+       * // Basic copying
+       * const source = new Ellipse(100, 100, 50, 25);
+       * const target = new Ellipse();
+       * target.copyFrom(source);
+       * ```
+       * @param ellipse - The ellipse to copy from
+       * @returns Returns itself
+       * @see {@link Ellipse.copyTo} For copying to another ellipse
+       * @see {@link Ellipse.clone} For creating new ellipse copy
+       */
+      copyFrom(ellipse) {
+        this.x = ellipse.x;
+        this.y = ellipse.y;
+        this.halfWidth = ellipse.halfWidth;
+        this.halfHeight = ellipse.halfHeight;
+        return this;
+      }
+      /**
+       * Copies this ellipse to another one.
+       * @example
+       * ```ts
+       * // Basic copying
+       * const source = new Ellipse(100, 100, 50, 25);
+       * const target = new Ellipse();
+       * source.copyTo(target);
+       * ```
+       * @param ellipse - The ellipse to copy to
+       * @returns Returns given parameter
+       * @see {@link Ellipse.copyFrom} For copying from another ellipse
+       * @see {@link Ellipse.clone} For creating new ellipse copy
+       */
+      copyTo(ellipse) {
+        ellipse.copyFrom(this);
+        return ellipse;
+      }
+      toString() {
+        return `[pixi.js/math:Ellipse x=${this.x} y=${this.y} halfWidth=${this.halfWidth} halfHeight=${this.halfHeight}]`;
+      }
+    };
+  }
+});
+
+// node_modules/pixi.js/lib/maths/misc/squaredDistanceToLineSegment.mjs
+function squaredDistanceToLineSegment(x2, y2, x1, y1, x22, y22) {
+  const a = x2 - x1;
+  const b = y2 - y1;
+  const c2 = x22 - x1;
+  const d = y22 - y1;
+  const dot = a * c2 + b * d;
+  const lenSq = c2 * c2 + d * d;
+  let param = -1;
+  if (lenSq !== 0) {
+    param = dot / lenSq;
+  }
+  let xx;
+  let yy;
+  if (param < 0) {
+    xx = x1;
+    yy = y1;
+  } else if (param > 1) {
+    xx = x22;
+    yy = y22;
+  } else {
+    xx = x1 + param * c2;
+    yy = y1 + param * d;
+  }
+  const dx = x2 - xx;
+  const dy = y2 - yy;
+  return dx * dx + dy * dy;
+}
+var init_squaredDistanceToLineSegment = __esm({
+  "node_modules/pixi.js/lib/maths/misc/squaredDistanceToLineSegment.mjs"() {
+    "use strict";
+  }
+});
+
+// node_modules/pixi.js/lib/maths/shapes/Polygon.mjs
+var tempRect4, tempRect22, Polygon;
+var init_Polygon = __esm({
+  "node_modules/pixi.js/lib/maths/shapes/Polygon.mjs"() {
+    init_deprecation();
+    init_getOrientationOfPoints();
+    init_squaredDistanceToLineSegment();
+    init_Rectangle();
+    Polygon = class _Polygon {
+      /**
+       * @param points - This can be an array of Points
+       *  that form the polygon, a flat array of numbers that will be interpreted as [x,y, x,y, ...], or
+       *  the arguments passed can be all the points of the polygon e.g.
+       *  `new Polygon(new Point(), new Point(), ...)`, or the arguments passed can be flat
+       *  x,y values e.g. `new Polygon(x,y, x,y, x,y, ...)` where `x` and `y` are Numbers.
+       */
+      constructor(...points) {
+        this.type = "polygon";
+        let flat = Array.isArray(points[0]) ? points[0] : points;
+        if (typeof flat[0] !== "number") {
+          const p2 = [];
+          for (let i = 0, il = flat.length; i < il; i++) {
+            p2.push(flat[i].x, flat[i].y);
+          }
+          flat = p2;
+        }
+        this.points = flat;
+        this.closePath = true;
+      }
+      /**
+       * Determines whether the polygon's points are arranged in a clockwise direction.
+       * Uses the shoelace formula (surveyor's formula) to calculate the signed area.
+       *
+       * A positive area indicates clockwise winding, while negative indicates counter-clockwise.
+       *
+       * The formula sums up the cross products of adjacent vertices:
+       * For each pair of adjacent points (x1,y1) and (x2,y2), we calculate (x1*y2 - x2*y1)
+       * The final sum divided by 2 gives the signed area - positive for clockwise.
+       * @example
+       * ```ts
+       * // Check polygon winding
+       * const polygon = new Polygon([0, 0, 100, 0, 50, 100]);
+       * console.log(polygon.isClockwise()); // Check direction
+       *
+       * // Use in path construction
+       * const hole = new Polygon([25, 25, 75, 25, 75, 75, 25, 75]);
+       * if (hole.isClockwise() === shape.isClockwise()) {
+       *     hole.points.reverse(); // Reverse for proper hole winding
+       * }
+       * ```
+       * @returns `true` if the polygon's points are arranged clockwise, `false` if counter-clockwise
+       */
+      isClockwise() {
+        let area2 = 0;
+        const points = this.points;
+        const length2 = points.length;
+        for (let i = 0; i < length2; i += 2) {
+          const x1 = points[i];
+          const y1 = points[i + 1];
+          const x2 = points[(i + 2) % length2];
+          const y2 = points[(i + 3) % length2];
+          area2 += (x2 - x1) * (y2 + y1);
+        }
+        return area2 < 0;
+      }
+      /**
+       * Checks if this polygon completely contains another polygon.
+       * Used for detecting holes in shapes, like when parsing SVG paths.
+       * @example
+       * ```ts
+       * // Basic containment check
+       * const outerSquare = new Polygon([0,0, 100,0, 100,100, 0,100]); // A square
+       * const innerSquare = new Polygon([25,25, 75,25, 75,75, 25,75]); // A smaller square inside
+       *
+       * outerSquare.containsPolygon(innerSquare); // Returns true
+       * innerSquare.containsPolygon(outerSquare); // Returns false
+       * ```
+       * @remarks
+       * - Uses bounds check for quick rejection
+       * - Tests all points for containment
+       * @param polygon - The polygon to test for containment
+       * @returns True if this polygon completely contains the other polygon
+       * @see {@link Polygon.contains} For single point testing
+       * @see {@link Polygon.getBounds} For bounds calculation
+       */
+      containsPolygon(polygon) {
+        const thisBounds = this.getBounds(tempRect4);
+        const otherBounds = polygon.getBounds(tempRect22);
+        if (!thisBounds.containsRect(otherBounds)) {
+          return false;
+        }
+        const points = polygon.points;
+        for (let i = 0; i < points.length; i += 2) {
+          const x2 = points[i];
+          const y2 = points[i + 1];
+          if (!this.contains(x2, y2)) {
+            return false;
+          }
+        }
+        return true;
+      }
+      /**
+       * Creates a clone of this polygon.
+       * @example
+       * ```ts
+       * // Basic cloning
+       * const original = new Polygon([0, 0, 100, 0, 50, 100]);
+       * const copy = original.clone();
+       *
+       * // Clone and modify
+       * const modified = original.clone();
+       * modified.points[0] = 10; // Modify first x coordinate
+       * ```
+       * @returns A copy of the polygon
+       * @see {@link Polygon.copyFrom} For copying into existing polygon
+       * @see {@link Polygon.copyTo} For copying to another polygon
+       */
+      clone() {
+        const points = this.points.slice();
+        const polygon = new _Polygon(points);
+        polygon.closePath = this.closePath;
+        return polygon;
+      }
+      /**
+       * Checks whether the x and y coordinates passed to this function are contained within this polygon.
+       * Uses raycasting algorithm for point-in-polygon testing.
+       * @example
+       * ```ts
+       * // Basic containment check
+       * const polygon = new Polygon([0, 0, 100, 0, 50, 100]);
+       * const isInside = polygon.contains(25, 25); // true
+       * ```
+       * @param x - The X coordinate of the point to test
+       * @param y - The Y coordinate of the point to test
+       * @returns Whether the x/y coordinates are within this polygon
+       * @see {@link Polygon.strokeContains} For checking stroke intersection
+       * @see {@link Polygon.containsPolygon} For polygon-in-polygon testing
+       */
+      contains(x2, y2) {
+        let inside = false;
+        const length2 = this.points.length / 2;
+        for (let i = 0, j2 = length2 - 1; i < length2; j2 = i++) {
+          const xi = this.points[i * 2];
+          const yi = this.points[i * 2 + 1];
+          const xj = this.points[j2 * 2];
+          const yj = this.points[j2 * 2 + 1];
+          const intersect = yi > y2 !== yj > y2 && x2 < (xj - xi) * ((y2 - yi) / (yj - yi)) + xi;
+          if (intersect) {
+            inside = !inside;
+          }
+        }
+        return inside;
+      }
+      /**
+       * Checks whether the x and y coordinates given are contained within this polygon including the stroke.
+       * @example
+       * ```ts
+       * // Basic stroke check
+       * const polygon = new Polygon([0, 0, 100, 0, 50, 100]);
+       * const isOnStroke = polygon.strokeContains(25, 25, 4); // 4px line width
+       *
+       * // Check with different alignments
+       * const innerStroke = polygon.strokeContains(25, 25, 4, 1);   // Inside
+       * const centerStroke = polygon.strokeContains(25, 25, 4, 0.5); // Centered
+       * const outerStroke = polygon.strokeContains(25, 25, 4, 0);   // Outside
+       * ```
+       * @param x - The X coordinate of the point to test
+       * @param y - The Y coordinate of the point to test
+       * @param strokeWidth - The width of the line to check
+       * @param alignment - The alignment of the stroke (1 = inner, 0.5 = centered, 0 = outer)
+       * @returns Whether the x/y coordinates are within this polygon's stroke
+       * @see {@link Polygon.contains} For checking fill containment
+       * @see {@link Polygon.getBounds} For getting stroke bounds
+       */
+      strokeContains(x2, y2, strokeWidth, alignment = 0.5) {
+        const { points } = this;
+        const alignedByWinding = alignment === 0.5 ? alignment : (alignment - 0.5) * getOrientationOfPoints(points) + 0.5;
+        const outerWidth = strokeWidth * alignedByWinding;
+        const innerWidth = strokeWidth - outerWidth;
+        const outerWidthSquared = outerWidth * outerWidth;
+        const innerWidthSquared = innerWidth * innerWidth;
+        const iterationLength = points.length - (this.closePath ? 0 : 2);
+        for (let i = 0; i < iterationLength; i += 2) {
+          const x1 = points[i];
+          const y1 = points[i + 1];
+          const x22 = points[(i + 2) % points.length];
+          const y22 = points[(i + 3) % points.length];
+          const distanceSquared = squaredDistanceToLineSegment(x2, y2, x1, y1, x22, y22);
+          const sign = Math.sign((x22 - x1) * (y2 - y1) - (y22 - y1) * (x2 - x1));
+          if (distanceSquared <= (sign < 0 ? outerWidthSquared : innerWidthSquared)) {
+            return true;
+          }
+        }
+        return false;
+      }
+      /**
+       * Returns the framing rectangle of the polygon as a Rectangle object.
+       * @example
+       * ```ts
+       * // Basic bounds calculation
+       * const polygon = new Polygon([0, 0, 100, 0, 50, 100]);
+       * const bounds = polygon.getBounds();
+       * // bounds: x=0, y=0, width=100, height=100
+       *
+       * // Reuse existing rectangle
+       * const rect = new Rectangle();
+       * polygon.getBounds(rect);
+       * ```
+       * @param out - Optional rectangle to store the result
+       * @returns The framing rectangle
+       * @see {@link Rectangle} For rectangle properties
+       * @see {@link Polygon.contains} For checking if a point is inside
+       */
+      getBounds(out2) {
+        out2 || (out2 = new Rectangle());
+        const points = this.points;
+        let minX = Infinity;
+        let maxX = -Infinity;
+        let minY = Infinity;
+        let maxY = -Infinity;
+        for (let i = 0, n = points.length; i < n; i += 2) {
+          const x2 = points[i];
+          const y2 = points[i + 1];
+          minX = x2 < minX ? x2 : minX;
+          maxX = x2 > maxX ? x2 : maxX;
+          minY = y2 < minY ? y2 : minY;
+          maxY = y2 > maxY ? y2 : maxY;
+        }
+        out2.x = minX;
+        out2.width = maxX - minX;
+        out2.y = minY;
+        out2.height = maxY - minY;
+        return out2;
+      }
+      /**
+       * Copies another polygon to this one.
+       * @example
+       * ```ts
+       * // Basic copying
+       * const source = new Polygon([0, 0, 100, 0, 50, 100]);
+       * const target = new Polygon();
+       * target.copyFrom(source);
+       * ```
+       * @param polygon - The polygon to copy from
+       * @returns Returns itself
+       * @see {@link Polygon.copyTo} For copying to another polygon
+       * @see {@link Polygon.clone} For creating new polygon copy
+       */
+      copyFrom(polygon) {
+        this.points = polygon.points.slice();
+        this.closePath = polygon.closePath;
+        return this;
+      }
+      /**
+       * Copies this polygon to another one.
+       * @example
+       * ```ts
+       * // Basic copying
+       * const source = new Polygon([0, 0, 100, 0, 50, 100]);
+       * const target = new Polygon();
+       * source.copyTo(target);
+       * ```
+       * @param polygon - The polygon to copy to
+       * @returns Returns given parameter
+       * @see {@link Polygon.copyFrom} For copying from another polygon
+       * @see {@link Polygon.clone} For creating new polygon copy
+       */
+      copyTo(polygon) {
+        polygon.copyFrom(this);
+        return polygon;
+      }
+      toString() {
+        return `[pixi.js/math:PolygoncloseStroke=${this.closePath}points=${this.points.reduce((pointsDesc, currentPoint) => `${pointsDesc}, ${currentPoint}`, "")}]`;
+      }
+      /**
+       * Get the last X coordinate of the polygon.
+       * @example
+       * ```ts
+       * // Basic coordinate access
+       * const polygon = new Polygon([0, 0, 100, 200, 300, 400]);
+       * console.log(polygon.lastX); // 300
+       * ```
+       * @readonly
+       * @returns The x-coordinate of the last vertex
+       * @see {@link Polygon.lastY} For last Y coordinate
+       * @see {@link Polygon.points} For raw points array
+       */
+      get lastX() {
+        return this.points[this.points.length - 2];
+      }
+      /**
+       * Get the last Y coordinate of the polygon.
+       * @example
+       * ```ts
+       * // Basic coordinate access
+       * const polygon = new Polygon([0, 0, 100, 200, 300, 400]);
+       * console.log(polygon.lastY); // 400
+       * ```
+       * @readonly
+       * @returns The y-coordinate of the last vertex
+       * @see {@link Polygon.lastX} For last X coordinate
+       * @see {@link Polygon.points} For raw points array
+       */
+      get lastY() {
+        return this.points[this.points.length - 1];
+      }
+      /**
+       * Get the last X coordinate of the polygon.
+       * @readonly
+       * @deprecated since 8.11.0, use {@link Polygon.lastX} instead.
+       */
+      get x() {
+        deprecation("8.11.0", "Polygon.lastX is deprecated, please use Polygon.lastX instead.");
+        return this.points[this.points.length - 2];
+      }
+      /**
+       * Get the last Y coordinate of the polygon.
+       * @readonly
+       * @deprecated since 8.11.0, use {@link Polygon.lastY} instead.
+       */
+      get y() {
+        deprecation("8.11.0", "Polygon.y is deprecated, please use Polygon.lastY instead.");
+        return this.points[this.points.length - 1];
+      }
+      /**
+       * Get the first X coordinate of the polygon.
+       * @example
+       * ```ts
+       * // Basic coordinate access
+       * const polygon = new Polygon([0, 0, 100, 200, 300, 400]);
+       * console.log(polygon.x); // 0
+       * ```
+       * @readonly
+       * @returns The x-coordinate of the first vertex
+       * @see {@link Polygon.startY} For first Y coordinate
+       * @see {@link Polygon.points} For raw points array
+       */
+      get startX() {
+        return this.points[0];
+      }
+      /**
+       * Get the first Y coordinate of the polygon.
+       * @example
+       * ```ts
+       * // Basic coordinate access
+       * const polygon = new Polygon([0, 0, 100, 200, 300, 400]);
+       * console.log(polygon.y); // 0
+       * ```
+       * @readonly
+       * @returns The y-coordinate of the first vertex
+       * @see {@link Polygon.startX} For first X coordinate
+       * @see {@link Polygon.points} For raw points array
+       */
+      get startY() {
+        return this.points[1];
+      }
+    };
+  }
+});
+
+// node_modules/pixi.js/lib/maths/shapes/RoundedRectangle.mjs
+var isCornerWithinStroke, RoundedRectangle;
+var init_RoundedRectangle = __esm({
+  "node_modules/pixi.js/lib/maths/shapes/RoundedRectangle.mjs"() {
+    init_Rectangle();
+    isCornerWithinStroke = (pX, pY, cornerX, cornerY, radius, strokeWidthInner, strokeWidthOuter) => {
+      const dx = pX - cornerX;
+      const dy = pY - cornerY;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+      return distance >= radius - strokeWidthInner && distance <= radius + strokeWidthOuter;
+    };
+    RoundedRectangle = class _RoundedRectangle {
+      /**
+       * @param x - The X coordinate of the upper-left corner of the rounded rectangle
+       * @param y - The Y coordinate of the upper-left corner of the rounded rectangle
+       * @param width - The overall width of this rounded rectangle
+       * @param height - The overall height of this rounded rectangle
+       * @param radius - Controls the radius of the rounded corners
+       */
+      constructor(x2 = 0, y2 = 0, width = 0, height = 0, radius = 20) {
+        this.type = "roundedRectangle";
+        this.x = x2;
+        this.y = y2;
+        this.width = width;
+        this.height = height;
+        this.radius = radius;
+      }
+      /**
+       * Returns the framing rectangle of the rounded rectangle as a Rectangle object
+       * @example
+       * ```ts
+       * // Basic bounds calculation
+       * const rect = new RoundedRectangle(100, 100, 200, 150, 20);
+       * const bounds = rect.getBounds();
+       * // bounds: x=100, y=100, width=200, height=150
+       *
+       * // Reuse existing rectangle
+       * const out = new Rectangle();
+       * rect.getBounds(out);
+       * ```
+       * @remarks
+       * - Rectangle matches outer dimensions
+       * - Ignores corner radius
+       * @param out - Optional rectangle to store the result
+       * @returns The framing rectangle
+       * @see {@link Rectangle} For rectangle properties
+       * @see {@link RoundedRectangle.contains} For checking if a point is inside
+       */
+      getBounds(out2) {
+        out2 || (out2 = new Rectangle());
+        out2.x = this.x;
+        out2.y = this.y;
+        out2.width = this.width;
+        out2.height = this.height;
+        return out2;
+      }
+      /**
+       * Creates a clone of this Rounded Rectangle.
+       * @example
+       * ```ts
+       * // Basic cloning
+       * const original = new RoundedRectangle(100, 100, 200, 150, 20);
+       * const copy = original.clone();
+       *
+       * // Clone and modify
+       * const modified = original.clone();
+       * modified.radius = 30;
+       * modified.width *= 2;
+       *
+       * // Verify independence
+       * console.log(original.radius);  // 20
+       * console.log(modified.radius);  // 30
+       * ```
+       * @returns A copy of the rounded rectangle
+       * @see {@link RoundedRectangle.copyFrom} For copying into existing rectangle
+       * @see {@link RoundedRectangle.copyTo} For copying to another rectangle
+       */
+      clone() {
+        return new _RoundedRectangle(this.x, this.y, this.width, this.height, this.radius);
+      }
+      /**
+       * Copies another rectangle to this one.
+       * @example
+       * ```ts
+       * // Basic copying
+       * const source = new RoundedRectangle(100, 100, 200, 150, 20);
+       * const target = new RoundedRectangle();
+       * target.copyFrom(source);
+       *
+       * // Chain with other operations
+       * const rect = new RoundedRectangle()
+       *     .copyFrom(source)
+       *     .getBounds(rect);
+       * ```
+       * @param rectangle - The rectangle to copy from
+       * @returns Returns itself
+       * @see {@link RoundedRectangle.copyTo} For copying to another rectangle
+       * @see {@link RoundedRectangle.clone} For creating new rectangle copy
+       */
+      copyFrom(rectangle) {
+        this.x = rectangle.x;
+        this.y = rectangle.y;
+        this.width = rectangle.width;
+        this.height = rectangle.height;
+        this.radius = rectangle.radius;
+        return this;
+      }
+      /**
+       * Copies this rectangle to another one.
+       * @example
+       * ```ts
+       * // Basic copying
+       * const source = new RoundedRectangle(100, 100, 200, 150, 20);
+       * const target = new RoundedRectangle();
+       * source.copyTo(target);
+       *
+       * // Chain with other operations
+       * const result = source
+       *     .copyTo(new RoundedRectangle())
+       *     .getBounds();
+       * ```
+       * @param rectangle - The rectangle to copy to
+       * @returns Returns given parameter
+       * @see {@link RoundedRectangle.copyFrom} For copying from another rectangle
+       * @see {@link RoundedRectangle.clone} For creating new rectangle copy
+       */
+      copyTo(rectangle) {
+        rectangle.copyFrom(this);
+        return rectangle;
+      }
+      /**
+       * Checks whether the x and y coordinates given are contained within this Rounded Rectangle
+       * @example
+       * ```ts
+       * // Basic containment check
+       * const rect = new RoundedRectangle(100, 100, 200, 150, 20);
+       * const isInside = rect.contains(150, 125); // true
+       * // Check corner radius
+       * const corner = rect.contains(100, 100); // false if within corner curve
+       * ```
+       * @remarks
+       * - Returns false if width/height is 0 or negative
+       * - Handles rounded corners with radius check
+       * @param x - The X coordinate of the point to test
+       * @param y - The Y coordinate of the point to test
+       * @returns Whether the x/y coordinates are within this Rounded Rectangle
+       * @see {@link RoundedRectangle.strokeContains} For checking stroke intersection
+       * @see {@link RoundedRectangle.getBounds} For getting containing rectangle
+       */
+      contains(x2, y2) {
+        if (this.width <= 0 || this.height <= 0) {
+          return false;
+        }
+        if (x2 >= this.x && x2 <= this.x + this.width) {
+          if (y2 >= this.y && y2 <= this.y + this.height) {
+            const radius = Math.max(0, Math.min(this.radius, Math.min(this.width, this.height) / 2));
+            if (y2 >= this.y + radius && y2 <= this.y + this.height - radius || x2 >= this.x + radius && x2 <= this.x + this.width - radius) {
+              return true;
+            }
+            let dx = x2 - (this.x + radius);
+            let dy = y2 - (this.y + radius);
+            const radius2 = radius * radius;
+            if (dx * dx + dy * dy <= radius2) {
+              return true;
+            }
+            dx = x2 - (this.x + this.width - radius);
+            if (dx * dx + dy * dy <= radius2) {
+              return true;
+            }
+            dy = y2 - (this.y + this.height - radius);
+            if (dx * dx + dy * dy <= radius2) {
+              return true;
+            }
+            dx = x2 - (this.x + radius);
+            if (dx * dx + dy * dy <= radius2) {
+              return true;
+            }
+          }
+        }
+        return false;
+      }
+      /**
+       * Checks whether the x and y coordinates given are contained within this rectangle including the stroke.
+       * @example
+       * ```ts
+       * // Basic stroke check
+       * const rect = new RoundedRectangle(100, 100, 200, 150, 20);
+       * const isOnStroke = rect.strokeContains(150, 100, 4); // 4px line width
+       *
+       * // Check with different alignments
+       * const innerStroke = rect.strokeContains(150, 100, 4, 1);   // Inside
+       * const centerStroke = rect.strokeContains(150, 100, 4, 0.5); // Centered
+       * const outerStroke = rect.strokeContains(150, 100, 4, 0);   // Outside
+       * ```
+       * @param pX - The X coordinate of the point to test
+       * @param pY - The Y coordinate of the point to test
+       * @param strokeWidth - The width of the line to check
+       * @param alignment - The alignment of the stroke (1 = inner, 0.5 = centered, 0 = outer)
+       * @returns Whether the x/y coordinates are within this rectangle's stroke
+       * @see {@link RoundedRectangle.contains} For checking fill containment
+       * @see {@link RoundedRectangle.getBounds} For getting stroke bounds
+       */
+      strokeContains(pX, pY, strokeWidth, alignment = 0.5) {
+        const { x: x2, y: y2, width, height } = this;
+        const radius = Math.max(0, Math.min(this.radius, Math.min(width, height) / 2));
+        const strokeWidthOuter = strokeWidth * (1 - alignment);
+        const strokeWidthInner = strokeWidth - strokeWidthOuter;
+        const innerX = x2 + radius;
+        const innerY = y2 + radius;
+        const innerWidth = width - radius * 2;
+        const innerHeight = height - radius * 2;
+        const rightBound = x2 + width;
+        const bottomBound = y2 + height;
+        if ((pX >= x2 - strokeWidthOuter && pX <= x2 + strokeWidthInner || pX >= rightBound - strokeWidthInner && pX <= rightBound + strokeWidthOuter) && pY >= innerY && pY <= innerY + innerHeight) {
+          return true;
+        }
+        if ((pY >= y2 - strokeWidthOuter && pY <= y2 + strokeWidthInner || pY >= bottomBound - strokeWidthInner && pY <= bottomBound + strokeWidthOuter) && pX >= innerX && pX <= innerX + innerWidth) {
+          return true;
+        }
+        return (
+          // Top-left
+          pX < innerX && pY < innerY && isCornerWithinStroke(
+            pX,
+            pY,
+            innerX,
+            innerY,
+            radius,
+            strokeWidthInner,
+            strokeWidthOuter
+          ) || pX > rightBound - radius && pY < innerY && isCornerWithinStroke(
+            pX,
+            pY,
+            rightBound - radius,
+            innerY,
+            radius,
+            strokeWidthInner,
+            strokeWidthOuter
+          ) || pX > rightBound - radius && pY > bottomBound - radius && isCornerWithinStroke(
+            pX,
+            pY,
+            rightBound - radius,
+            bottomBound - radius,
+            radius,
+            strokeWidthInner,
+            strokeWidthOuter
+          ) || pX < innerX && pY > bottomBound - radius && isCornerWithinStroke(
+            pX,
+            pY,
+            innerX,
+            bottomBound - radius,
+            radius,
+            strokeWidthInner,
+            strokeWidthOuter
+          )
+        );
+      }
+      toString() {
+        return `[pixi.js/math:RoundedRectangle x=${this.x} y=${this.y}width=${this.width} height=${this.height} radius=${this.radius}]`;
+      }
+    };
   }
 });
 
@@ -24778,19 +18371,19 @@ var init_ShapePath = __esm({
        * @param transform - An optional `Matrix` object to apply a transformation to the path before adding it.
        * @returns The instance of the current object for chaining.
        */
-      addPath(path2, transform) {
+      addPath(path, transform) {
         this.endPoly();
         if (transform && !transform.isIdentity()) {
-          path2 = path2.clone(true);
-          path2.transform(transform);
+          path = path.clone(true);
+          path.transform(transform);
         }
         const shapePrimitives = this.shapePrimitives;
         const start = shapePrimitives.length;
-        for (let i = 0; i < path2.instructions.length; i++) {
-          const instruction = path2.instructions[i];
+        for (let i = 0; i < path.instructions.length; i++) {
+          const instruction = path.instructions[i];
           this[instruction.action](...instruction.data);
         }
-        if (path2.checkForHoles && shapePrimitives.length - start > 1) {
+        if (path.checkForHoles && shapePrimitives.length - start > 1) {
           let mainShape = null;
           for (let i = start; i < shapePrimitives.length; i++) {
             const shapePrimitive = shapePrimitives[i];
@@ -25109,11 +18702,11 @@ var init_ShapePath = __esm({
       }
       /** Builds the path. */
       buildPath() {
-        const path2 = this._graphicsPath2D;
+        const path = this._graphicsPath2D;
         this.shapePrimitives.length = 0;
         this._currentPoly = null;
-        for (let i = 0; i < path2.instructions.length; i++) {
-          const instruction = path2.instructions[i];
+        for (let i = 0; i < path.instructions.length; i++) {
+          const instruction = path.instructions[i];
           this[instruction.action](...instruction.data);
         }
         this.finish();
@@ -25190,9 +18783,9 @@ var init_GraphicsPath = __esm({
        * @param transform - An optional transformation to apply to the added path.
        * @returns The instance of the current object for chaining.
        */
-      addPath(path2, transform) {
-        path2 = path2.clone();
-        this.instructions.push({ action: "addPath", data: [path2, transform] });
+      addPath(path, transform) {
+        path = path.clone();
+        this.instructions.push({ action: "addPath", data: [path, transform] });
         this._dirty = true;
         return this;
       }
@@ -26155,9 +19748,9 @@ var init_convertFillInputToFillStyle = __esm({
 });
 
 // node_modules/pixi.js/lib/scene/graphics/shared/utils/getMaxMiterRatio.mjs
-function getMaxMiterRatio(path2, miterLimit) {
+function getMaxMiterRatio(path, miterLimit) {
   let maxRatio = 1;
-  const shapePrimitives = path2.shapePath.shapePrimitives;
+  const shapePrimitives = path.shapePath.shapePrimitives;
   for (let i = 0; i < shapePrimitives.length; i++) {
     const shape = shapePrimitives[i].shape;
     if (shape.type !== "polygon") continue;
@@ -26324,14 +19917,14 @@ var init_GraphicsContext = __esm({
         return this;
       }
       fill(style, alpha) {
-        let path2;
+        let path;
         const lastInstruction = this.instructions[this.instructions.length - 1];
         if (this._tick === 0 && lastInstruction?.action === "stroke") {
-          path2 = lastInstruction.data.path;
+          path = lastInstruction.data.path;
         } else {
-          path2 = this._activePath.clone();
+          path = this._activePath.clone();
         }
-        if (!path2) return this;
+        if (!path) return this;
         if (style != null) {
           if (alpha !== void 0 && typeof style === "number") {
             deprecation(v8_0_0, "GraphicsContext.fill(color, alpha) is deprecated, use GraphicsContext.fill({ color, alpha }) instead");
@@ -26341,7 +19934,7 @@ var init_GraphicsContext = __esm({
         }
         this.instructions.push({
           action: "fill",
-          data: { style: this.fillStyle, path: path2 }
+          data: { style: this.fillStyle, path }
         });
         this.onUpdate();
         this._initNextPathLocation();
@@ -26360,20 +19953,20 @@ var init_GraphicsContext = __esm({
        * @returns The instance of the current GraphicsContext for method chaining.
        */
       stroke(style) {
-        let path2;
+        let path;
         const lastInstruction = this.instructions[this.instructions.length - 1];
         if (this._tick === 0 && lastInstruction?.action === "fill") {
-          path2 = lastInstruction.data.path;
+          path = lastInstruction.data.path;
         } else {
-          path2 = this._activePath.clone();
+          path = this._activePath.clone();
         }
-        if (!path2) return this;
+        if (!path) return this;
         if (style != null) {
           this._strokeStyle = toStrokeStyle(style, _GraphicsContext2.defaultStrokeStyle);
         }
         this.instructions.push({
           action: "stroke",
-          data: { style: this.strokeStyle, path: path2 }
+          data: { style: this.strokeStyle, path }
         });
         this.onUpdate();
         this._initNextPathLocation();
@@ -26545,9 +20138,9 @@ var init_GraphicsContext = __esm({
        * @param path - The `GraphicsPath` to add.
        * @returns The instance of the current object for chaining.
        */
-      path(path2) {
+      path(path) {
         this._tick++;
-        this._activePath.addPath(path2, this._transform.clone());
+        this._activePath.addPath(path, this._transform.clone());
         return this;
       }
       /**
@@ -26909,10 +20502,10 @@ var init_GraphicsContext = __esm({
         for (let k = 0; k < instructions.length; k++) {
           const instruction = instructions[k];
           const data = instruction.data;
-          const path2 = data.path;
-          if (!instruction.action || !path2) continue;
+          const path = data.path;
+          if (!instruction.action || !path) continue;
           const style = data.style;
-          const shapes = path2.shapePath.shapePrimitives;
+          const shapes = path.shapePath.shapePrimitives;
           for (let i = 0; i < shapes.length; i++) {
             const shape = shapes[i].shape;
             if (!style || !shape) continue;
@@ -27538,14 +21131,14 @@ var init_AbstractRenderer = __esm({
   }
 });
 
-// stub:webgpu-stub
-var webgpu_stub_exports = {};
-__export(webgpu_stub_exports, {
+// stub:stub-0
+var stub_0_exports = {};
+__export(stub_0_exports, {
   WebGPURenderer: () => WebGPURenderer
 });
 var WebGPURenderer;
-var init_webgpu_stub = __esm({
-  "stub:webgpu-stub"() {
+var init_stub_0 = __esm({
+  "stub:stub-0"() {
     WebGPURenderer = class {
     };
   }
@@ -27727,9 +21320,9 @@ var init_GlMeshAdaptor = __esm({
         if (!shader) {
           shader = this._shader;
           const texture = mesh.texture;
-          const source3 = texture.source;
-          shader.resources.uTexture = source3;
-          shader.resources.uSampler = source3.style;
+          const source2 = texture.source;
+          shader.resources.uTexture = source2;
+          shader.resources.uSampler = source2.style;
           shader.resources.textureUniforms.uniforms.uTextureMatrix = texture.textureMatrix.mapCoord;
         } else if (!shader.glProgram) {
           warn("Mesh shader has no glProgram", mesh.shader);
@@ -28491,27 +22084,114 @@ var init_BatcherPipe = __esm({
   }
 });
 
+// node_modules/pixi.js/lib/filters/Filter.mjs
+var _Filter, Filter;
+var init_Filter = __esm({
+  "node_modules/pixi.js/lib/filters/Filter.mjs"() {
+    init_GlProgram();
+    init_GpuProgram();
+    init_Shader();
+    init_State();
+    _Filter = class _Filter2 extends Shader {
+      /**
+       * @param options - The optional parameters of this filter.
+       */
+      constructor(options) {
+        options = { ..._Filter2.defaultOptions, ...options };
+        super(options);
+        this.enabled = true;
+        this._state = State.for2d();
+        this.blendMode = options.blendMode;
+        this.padding = options.padding;
+        if (typeof options.antialias === "boolean") {
+          this.antialias = options.antialias ? "on" : "off";
+        } else {
+          this.antialias = options.antialias;
+        }
+        this.resolution = options.resolution;
+        this.blendRequired = options.blendRequired;
+        this.clipToViewport = options.clipToViewport;
+        this.addResource("uTexture", 0, 1);
+        if (options.blendRequired) {
+          this.addResource("uBackTexture", 0, 3);
+        }
+      }
+      /**
+       * Applies the filter
+       * @param filterManager - The renderer to retrieve the filter from
+       * @param input - The input render target.
+       * @param output - The target to output to.
+       * @param clearMode - Should the output be cleared before rendering to it
+       */
+      apply(filterManager, input, output, clearMode) {
+        filterManager.applyFilter(this, input, output, clearMode);
+      }
+      /**
+       * Get the blend mode of the filter.
+       * @default "normal"
+       */
+      get blendMode() {
+        return this._state.blendMode;
+      }
+      /** Sets the blend mode of the filter. */
+      set blendMode(value) {
+        this._state.blendMode = value;
+      }
+      /**
+       * A short hand function to create a filter based of a vertex and fragment shader src.
+       * @param options
+       * @returns A shiny new PixiJS filter!
+       */
+      static from(options) {
+        const { gpu, gl, ...rest } = options;
+        let gpuProgram2;
+        let glProgram2;
+        if (gpu) {
+          gpuProgram2 = GpuProgram.from(gpu);
+        }
+        if (gl) {
+          glProgram2 = GlProgram.from(gl);
+        }
+        return new _Filter2({
+          gpuProgram: gpuProgram2,
+          glProgram: glProgram2,
+          ...rest
+        });
+      }
+    };
+    _Filter.defaultOptions = {
+      blendMode: "normal",
+      resolution: 1,
+      padding: 0,
+      antialias: "off",
+      blendRequired: false,
+      clipToViewport: true
+    };
+    Filter = _Filter;
+  }
+});
+
 // node_modules/pixi.js/lib/filters/mask/mask.frag.mjs
-var fragment2;
+var fragment;
 var init_mask_frag = __esm({
   "node_modules/pixi.js/lib/filters/mask/mask.frag.mjs"() {
-    fragment2 = "in vec2 vMaskCoord;\nin vec2 vTextureCoord;\n\nuniform sampler2D uTexture;\nuniform sampler2D uMaskTexture;\n\nuniform float uAlpha;\nuniform vec4 uMaskClamp;\nuniform float uInverse;\nuniform float uChannel;\n\nout vec4 finalColor;\n\nvoid main(void)\n{\n    float clip = step(3.5,\n        step(uMaskClamp.x, vMaskCoord.x) +\n        step(uMaskClamp.y, vMaskCoord.y) +\n        step(vMaskCoord.x, uMaskClamp.z) +\n        step(vMaskCoord.y, uMaskClamp.w));\n\n    float npmAlpha = uAlpha;\n    vec4 original = texture(uTexture, vTextureCoord);\n    vec4 masky = texture(uMaskTexture, vMaskCoord);\n\n    float a;\n    if (uChannel == 1.0) {\n        a = masky.a * npmAlpha * clip;\n    } else {\n        float alphaMul = 1.0 - npmAlpha * (1.0 - masky.a);\n        a = alphaMul * masky.r * npmAlpha * clip;\n    }\n\n    if (uInverse == 1.0) {\n        a = 1.0 - a;\n    }\n\n    finalColor = original * a;\n}\n";
+    fragment = "in vec2 vMaskCoord;\nin vec2 vTextureCoord;\n\nuniform sampler2D uTexture;\nuniform sampler2D uMaskTexture;\n\nuniform float uAlpha;\nuniform vec4 uMaskClamp;\nuniform float uInverse;\nuniform float uChannel;\n\nout vec4 finalColor;\n\nvoid main(void)\n{\n    float clip = step(3.5,\n        step(uMaskClamp.x, vMaskCoord.x) +\n        step(uMaskClamp.y, vMaskCoord.y) +\n        step(vMaskCoord.x, uMaskClamp.z) +\n        step(vMaskCoord.y, uMaskClamp.w));\n\n    float npmAlpha = uAlpha;\n    vec4 original = texture(uTexture, vTextureCoord);\n    vec4 masky = texture(uMaskTexture, vMaskCoord);\n\n    float a;\n    if (uChannel == 1.0) {\n        a = masky.a * npmAlpha * clip;\n    } else {\n        float alphaMul = 1.0 - npmAlpha * (1.0 - masky.a);\n        a = alphaMul * masky.r * npmAlpha * clip;\n    }\n\n    if (uInverse == 1.0) {\n        a = 1.0 - a;\n    }\n\n    finalColor = original * a;\n}\n";
   }
 });
 
 // node_modules/pixi.js/lib/filters/mask/mask.vert.mjs
-var vertex2;
+var vertex;
 var init_mask_vert = __esm({
   "node_modules/pixi.js/lib/filters/mask/mask.vert.mjs"() {
-    vertex2 = "in vec2 aPosition;\n\nout vec2 vTextureCoord;\nout vec2 vMaskCoord;\n\n\nuniform vec4 uInputSize;\nuniform vec4 uOutputFrame;\nuniform vec4 uOutputTexture;\nuniform mat3 uFilterMatrix;\n\nvec4 filterVertexPosition(  vec2 aPosition )\n{\n    vec2 position = aPosition * uOutputFrame.zw + uOutputFrame.xy;\n       \n    position.x = position.x * (2.0 / uOutputTexture.x) - 1.0;\n    position.y = position.y * (2.0*uOutputTexture.z / uOutputTexture.y) - uOutputTexture.z;\n\n    return vec4(position, 0.0, 1.0);\n}\n\nvec2 filterTextureCoord(  vec2 aPosition )\n{\n    return aPosition * (uOutputFrame.zw * uInputSize.zw);\n}\n\nvec2 getFilterCoord( vec2 aPosition )\n{\n    return  ( uFilterMatrix * vec3( filterTextureCoord(aPosition), 1.0)  ).xy;\n}   \n\nvoid main(void)\n{\n    gl_Position = filterVertexPosition(aPosition);\n    vTextureCoord = filterTextureCoord(aPosition);\n    vMaskCoord = getFilterCoord(aPosition);\n}\n";
+    vertex = "in vec2 aPosition;\n\nout vec2 vTextureCoord;\nout vec2 vMaskCoord;\n\n\nuniform vec4 uInputSize;\nuniform vec4 uOutputFrame;\nuniform vec4 uOutputTexture;\nuniform mat3 uFilterMatrix;\n\nvec4 filterVertexPosition(  vec2 aPosition )\n{\n    vec2 position = aPosition * uOutputFrame.zw + uOutputFrame.xy;\n       \n    position.x = position.x * (2.0 / uOutputTexture.x) - 1.0;\n    position.y = position.y * (2.0*uOutputTexture.z / uOutputTexture.y) - uOutputTexture.z;\n\n    return vec4(position, 0.0, 1.0);\n}\n\nvec2 filterTextureCoord(  vec2 aPosition )\n{\n    return aPosition * (uOutputFrame.zw * uInputSize.zw);\n}\n\nvec2 getFilterCoord( vec2 aPosition )\n{\n    return  ( uFilterMatrix * vec3( filterTextureCoord(aPosition), 1.0)  ).xy;\n}   \n\nvoid main(void)\n{\n    gl_Position = filterVertexPosition(aPosition);\n    vTextureCoord = filterTextureCoord(aPosition);\n    vMaskCoord = getFilterCoord(aPosition);\n}\n";
   }
 });
 
 // node_modules/pixi.js/lib/filters/mask/mask.wgsl.mjs
-var source2;
+var source;
 var init_mask_wgsl = __esm({
   "node_modules/pixi.js/lib/filters/mask/mask.wgsl.mjs"() {
-    source2 = "struct GlobalFilterUniforms {\n  uInputSize:vec4<f32>,\n  uInputPixel:vec4<f32>,\n  uInputClamp:vec4<f32>,\n  uOutputFrame:vec4<f32>,\n  uGlobalFrame:vec4<f32>,\n  uOutputTexture:vec4<f32>,\n};\n\nstruct MaskUniforms {\n  uFilterMatrix:mat3x3<f32>,\n  uMaskClamp:vec4<f32>,\n  uAlpha:f32,\n  uInverse:f32,\n  uChannel:f32,\n};\n\n@group(0) @binding(0) var<uniform> gfu: GlobalFilterUniforms;\n@group(0) @binding(1) var uTexture: texture_2d<f32>;\n@group(0) @binding(2) var uSampler : sampler;\n\n@group(1) @binding(0) var<uniform> filterUniforms : MaskUniforms;\n@group(1) @binding(1) var uMaskTexture: texture_2d<f32>;\n\nstruct VSOutput {\n    @builtin(position) position: vec4<f32>,\n    @location(0) uv : vec2<f32>,\n    @location(1) filterUv : vec2<f32>,\n};\n\nfn filterVertexPosition(aPosition:vec2<f32>) -> vec4<f32>\n{\n    var position = aPosition * gfu.uOutputFrame.zw + gfu.uOutputFrame.xy;\n\n    position.x = position.x * (2.0 / gfu.uOutputTexture.x) - 1.0;\n    position.y = position.y * (2.0*gfu.uOutputTexture.z / gfu.uOutputTexture.y) - gfu.uOutputTexture.z;\n\n    return vec4(position, 0.0, 1.0);\n}\n\nfn filterTextureCoord( aPosition:vec2<f32> ) -> vec2<f32>\n{\n    return aPosition * (gfu.uOutputFrame.zw * gfu.uInputSize.zw);\n}\n\nfn globalTextureCoord( aPosition:vec2<f32> ) -> vec2<f32>\n{\n  return  (aPosition.xy / gfu.uGlobalFrame.zw) + (gfu.uGlobalFrame.xy / gfu.uGlobalFrame.zw);\n}\n\nfn getFilterCoord(aPosition:vec2<f32> ) -> vec2<f32>\n{\n  return ( filterUniforms.uFilterMatrix * vec3( filterTextureCoord(aPosition), 1.0)  ).xy;\n}\n\nfn getSize() -> vec2<f32>\n{\n  return gfu.uGlobalFrame.zw;\n}\n\n@vertex\nfn mainVertex(\n  @location(0) aPosition : vec2<f32>,\n) -> VSOutput {\n  return VSOutput(\n   filterVertexPosition(aPosition),\n   filterTextureCoord(aPosition),\n   getFilterCoord(aPosition)\n  );\n}\n\n@fragment\nfn mainFragment(\n  @location(0) uv: vec2<f32>,\n  @location(1) filterUv: vec2<f32>,\n  @builtin(position) position: vec4<f32>\n) -> @location(0) vec4<f32> {\n\n    var maskClamp = filterUniforms.uMaskClamp;\n    var uAlpha = filterUniforms.uAlpha;\n\n    var clip = step(3.5,\n      step(maskClamp.x, filterUv.x) +\n      step(maskClamp.y, filterUv.y) +\n      step(filterUv.x, maskClamp.z) +\n      step(filterUv.y, maskClamp.w));\n\n    var mask = textureSample(uMaskTexture, uSampler, filterUv);\n    var source = textureSample(uTexture, uSampler, uv);\n\n    var a: f32;\n    if (filterUniforms.uChannel == 1.0) {\n        a = mask.a * uAlpha * clip;\n    } else {\n        var alphaMul = 1.0 - uAlpha * (1.0 - mask.a);\n        a = alphaMul * mask.r * uAlpha * clip;\n    }\n\n    if (filterUniforms.uInverse == 1.0) {\n        a = 1.0 - a;\n    }\n\n    return source * a;\n}\n";
+    source = "struct GlobalFilterUniforms {\n  uInputSize:vec4<f32>,\n  uInputPixel:vec4<f32>,\n  uInputClamp:vec4<f32>,\n  uOutputFrame:vec4<f32>,\n  uGlobalFrame:vec4<f32>,\n  uOutputTexture:vec4<f32>,\n};\n\nstruct MaskUniforms {\n  uFilterMatrix:mat3x3<f32>,\n  uMaskClamp:vec4<f32>,\n  uAlpha:f32,\n  uInverse:f32,\n  uChannel:f32,\n};\n\n@group(0) @binding(0) var<uniform> gfu: GlobalFilterUniforms;\n@group(0) @binding(1) var uTexture: texture_2d<f32>;\n@group(0) @binding(2) var uSampler : sampler;\n\n@group(1) @binding(0) var<uniform> filterUniforms : MaskUniforms;\n@group(1) @binding(1) var uMaskTexture: texture_2d<f32>;\n\nstruct VSOutput {\n    @builtin(position) position: vec4<f32>,\n    @location(0) uv : vec2<f32>,\n    @location(1) filterUv : vec2<f32>,\n};\n\nfn filterVertexPosition(aPosition:vec2<f32>) -> vec4<f32>\n{\n    var position = aPosition * gfu.uOutputFrame.zw + gfu.uOutputFrame.xy;\n\n    position.x = position.x * (2.0 / gfu.uOutputTexture.x) - 1.0;\n    position.y = position.y * (2.0*gfu.uOutputTexture.z / gfu.uOutputTexture.y) - gfu.uOutputTexture.z;\n\n    return vec4(position, 0.0, 1.0);\n}\n\nfn filterTextureCoord( aPosition:vec2<f32> ) -> vec2<f32>\n{\n    return aPosition * (gfu.uOutputFrame.zw * gfu.uInputSize.zw);\n}\n\nfn globalTextureCoord( aPosition:vec2<f32> ) -> vec2<f32>\n{\n  return  (aPosition.xy / gfu.uGlobalFrame.zw) + (gfu.uGlobalFrame.xy / gfu.uGlobalFrame.zw);\n}\n\nfn getFilterCoord(aPosition:vec2<f32> ) -> vec2<f32>\n{\n  return ( filterUniforms.uFilterMatrix * vec3( filterTextureCoord(aPosition), 1.0)  ).xy;\n}\n\nfn getSize() -> vec2<f32>\n{\n  return gfu.uGlobalFrame.zw;\n}\n\n@vertex\nfn mainVertex(\n  @location(0) aPosition : vec2<f32>,\n) -> VSOutput {\n  return VSOutput(\n   filterVertexPosition(aPosition),\n   filterTextureCoord(aPosition),\n   getFilterCoord(aPosition)\n  );\n}\n\n@fragment\nfn mainFragment(\n  @location(0) uv: vec2<f32>,\n  @location(1) filterUv: vec2<f32>,\n  @builtin(position) position: vec4<f32>\n) -> @location(0) vec4<f32> {\n\n    var maskClamp = filterUniforms.uMaskClamp;\n    var uAlpha = filterUniforms.uAlpha;\n\n    var clip = step(3.5,\n      step(maskClamp.x, filterUv.x) +\n      step(maskClamp.y, filterUv.y) +\n      step(filterUv.x, maskClamp.z) +\n      step(filterUv.y, maskClamp.w));\n\n    var mask = textureSample(uMaskTexture, uSampler, filterUv);\n    var source = textureSample(uTexture, uSampler, uv);\n\n    var a: f32;\n    if (filterUniforms.uChannel == 1.0) {\n        a = mask.a * uAlpha * clip;\n    } else {\n        var alphaMul = 1.0 - uAlpha * (1.0 - mask.a);\n        a = alphaMul * mask.r * uAlpha * clip;\n    }\n\n    if (filterUniforms.uInverse == 1.0) {\n        a = 1.0 - a;\n    }\n\n    return source * a;\n}\n";
   }
 });
 
@@ -28543,17 +22223,17 @@ var init_MaskFilter = __esm({
         });
         const gpuProgram2 = GpuProgram.from({
           vertex: {
-            source: source2,
+            source,
             entryPoint: "mainVertex"
           },
           fragment: {
-            source: source2,
+            source,
             entryPoint: "mainFragment"
           }
         });
         const glProgram2 = GlProgram.from({
-          vertex: vertex2,
-          fragment: fragment2,
+          vertex,
+          fragment,
           name: "mask-filter"
         });
         super({
@@ -28639,7 +22319,7 @@ var init_AlphaMaskPipe = __esm({
     init_PoolGroup();
     init_Texture();
     init_TexturePool();
-    init_types();
+    init_types2();
     tempBounds3 = new Bounds();
     AlphaMaskEffect = class extends FilterEffect {
       constructor() {
@@ -28897,7 +22577,7 @@ var init_StencilMaskPipe = __esm({
   "node_modules/pixi.js/lib/rendering/mask/stencil/StencilMaskPipe.mjs"() {
     init_Extensions();
     init_const7();
-    init_const5();
+    init_const3();
     StencilMaskPipe = class {
       constructor(renderer) {
         this._maskHash = new WeakMap();
@@ -29681,7 +23361,7 @@ var init_RenderTexture = __esm({
 });
 
 // node_modules/pixi.js/lib/rendering/renderers/shared/extract/GenerateTextureSystem.mjs
-var tempRect6, tempBounds4, noColor, GenerateTextureSystem;
+var tempRect5, tempBounds4, noColor, GenerateTextureSystem;
 var init_GenerateTextureSystem = __esm({
   "node_modules/pixi.js/lib/rendering/renderers/shared/extract/GenerateTextureSystem.mjs"() {
     init_Color();
@@ -29692,7 +23372,7 @@ var init_GenerateTextureSystem = __esm({
     init_getLocalBounds();
     init_Container();
     init_RenderTexture();
-    tempRect6 = new Rectangle();
+    tempRect5 = new Rectangle();
     tempBounds4 = new Bounds();
     noColor = [0, 0, 0, 0];
     GenerateTextureSystem = class {
@@ -29754,7 +23434,7 @@ var init_GenerateTextureSystem = __esm({
         } else {
           clearColor = noColor;
         }
-        const region = options.frame?.copyTo(tempRect6) || getLocalBounds(container, tempBounds4).rectangle;
+        const region = options.frame?.copyTo(tempRect5) || getLocalBounds(container, tempBounds4).rectangle;
         const textureOptions = options.defaultAnchor && {
           defaultAnchor: options.defaultAnchor
         };
@@ -30161,7 +23841,7 @@ var init_GlobalUniformSystem = __esm({
     init_Point();
     init_colorToUniform();
     init_BindGroup();
-    init_types();
+    init_types2();
     init_UniformGroup();
     GlobalUniformSystem = class {
       constructor(renderer) {
@@ -30413,7 +24093,7 @@ var init_HelloSystem = __esm({
   "node_modules/pixi.js/lib/rendering/renderers/shared/startup/HelloSystem.mjs"() {
     init_Extensions();
     init_sayHello();
-    init_types();
+    init_types2();
     HelloSystem = class {
       constructor(renderer) {
         this._renderer = renderer;
@@ -30821,8 +24501,8 @@ var init_RenderTarget = __esm({
       get sizeSource() {
         return this.colorAttachments[0]?.texture ?? this.depthStencilAttachment?.texture;
       }
-      onSourceResize(source3) {
-        this.resize(source3.width, source3.height, source3._resolution, true);
+      onSourceResize(source2) {
+        this.resize(source2.width, source2.height, source2._resolution, true);
       }
       /**
        * This will ensure a depthStencil texture is created for this render target.
@@ -30948,7 +24628,7 @@ var init_ViewSystem = __esm({
     init_Extensions();
     init_Rectangle();
     init_deprecation();
-    init_types();
+    init_types2();
     init_RenderTarget();
     init_CanvasPool();
     init_TexturePool();
@@ -32332,7 +26012,7 @@ var init_GlLimitsSystem = __esm({
 var GpuStencilModesToPixi;
 var init_GpuStencilModesToPixi = __esm({
   "node_modules/pixi.js/lib/rendering/renderers/gpu/state/GpuStencilModesToPixi.mjs"() {
-    init_const5();
+    init_const3();
     GpuStencilModesToPixi = [];
     GpuStencilModesToPixi[STENCIL_MODES.NONE] = void 0;
     GpuStencilModesToPixi[STENCIL_MODES.DISABLED] = {
@@ -32390,7 +26070,7 @@ var init_GlStencilSystem = __esm({
   "node_modules/pixi.js/lib/rendering/renderers/gl/GlStencilSystem.mjs"() {
     init_Extensions();
     init_GpuStencilModesToPixi();
-    init_const5();
+    init_const3();
     GlStencilSystem = class {
       constructor(renderer) {
         this._stencilCache = {
@@ -33014,7 +26694,7 @@ var init_RenderTargetSystem = __esm({
     init_warn();
     init_const7();
     init_calculateProjection();
-    init_types();
+    init_types2();
     init_SystemRunner();
     init_CanvasSource();
     init_TextureSource();
@@ -33100,9 +26780,9 @@ var init_RenderTargetSystem = __esm({
           gpuRenderTarget.width = renderTarget.pixelWidth;
           gpuRenderTarget.height = renderTarget.pixelHeight;
         }
-        const source3 = renderTarget.colorAttachments[0]?.texture || renderTarget.depthStencilAttachment?.texture;
+        const source2 = renderTarget.colorAttachments[0]?.texture || renderTarget.depthStencilAttachment?.texture;
         const viewport = this.viewport;
-        const layerCount = source3.dimension === "3d" ? Math.max(source3.depth >> mipLevel, 1) : source3.depthOrArrayLayers;
+        const layerCount = source2.dimension === "3d" ? Math.max(source2.depth >> mipLevel, 1) : source2.depthOrArrayLayers;
         if (layer < 0 || layer >= layerCount) {
           throw new Error(`[RenderTargetSystem] layer ${layer} is out of bounds (layer count=${layerCount}).`);
         }
@@ -33112,13 +26792,13 @@ var init_RenderTargetSystem = __esm({
         bindState.mipLevel = mipLevel;
         bindState.layer = layer;
         bindState.flipY = flipY;
-        const pixelWidth = Math.max(source3.pixelWidth >> mipLevel, 1);
-        const pixelHeight = Math.max(source3.pixelHeight >> mipLevel, 1);
+        const pixelWidth = Math.max(source2.pixelWidth >> mipLevel, 1);
+        const pixelHeight = Math.max(source2.pixelHeight >> mipLevel, 1);
         if (!frame && renderSurface instanceof Texture) {
           frame = renderSurface.frame;
         }
         if (frame) {
-          const resolution = source3._resolution;
+          const resolution = source2._resolution;
           const scale = 1 << Math.max(mipLevel, 0);
           const baseX = frame.x * resolution + 0.5 | 0;
           const baseY = frame.y * resolution + 0.5 | 0;
@@ -33157,8 +26837,8 @@ var init_RenderTargetSystem = __esm({
           this.projectionMatrix,
           0,
           0,
-          viewport.width / source3.resolution,
-          viewport.height / source3.resolution,
+          viewport.width / source2.resolution,
+          viewport.height / source2.resolution,
           !renderTarget.isRoot !== !!renderTarget.flipY
         );
         this.adaptor.startRenderPass(renderTarget, clear, clearColor, viewport, mipLevel, layer);
@@ -33412,8 +27092,8 @@ var init_RenderTargetSystem = __esm({
        * @param {number} originDest.x - the x origin of the paste
        * @param {number} originDest.y - the y origin of the paste
        */
-      copyDepthTexture(source3, destination, originSrc, size, originDest = { x: 0, y: 0 }) {
-        const sourceRenderTarget = this.getRenderTarget(source3);
+      copyDepthTexture(source2, destination, originSrc, size, originDest = { x: 0, y: 0 }) {
+        const sourceRenderTarget = this.getRenderTarget(source2);
         if (!sourceRenderTarget.depthStencilAttachment) {
           warn("[RenderTargetSystem] copyDepthTexture: the source render target has no depth attachment to copy from");
           return;
@@ -33567,7 +27247,7 @@ var init_RenderTargetSystem = __esm({
 var GlRenderTarget;
 var init_GlRenderTarget = __esm({
   "node_modules/pixi.js/lib/rendering/renderers/gl/GlRenderTarget.mjs"() {
-    init_const5();
+    init_const3();
     GlRenderTarget = class {
       constructor() {
         this.width = -1;
@@ -33638,19 +27318,19 @@ var init_GlRenderTargetAdaptor = __esm({
         );
         return destinationTexture;
       }
-      copyDepthTexture(source3, destination, originSrc, size, originDest) {
+      copyDepthTexture(source2, destination, originSrc, size, originDest) {
         const renderTargetSystem = this._renderTargetSystem;
         const gl = this._renderer.gl;
-        this.finishRenderPass(source3);
+        this.finishRenderPass(source2);
         const destinationRenderTarget = renderTargetSystem.getRenderTarget(destination);
-        const srcGl = renderTargetSystem.getGpuRenderTarget(source3);
+        const srcGl = renderTargetSystem.getGpuRenderTarget(source2);
         const dstGl = renderTargetSystem.getGpuRenderTarget(destinationRenderTarget);
         let readFramebuffer = srcGl.framebuffer;
-        const multisampled = srcGl.msaa || source3.isRoot && this._canvasMultisampled;
+        const multisampled = srcGl.msaa || source2.isRoot && this._canvasMultisampled;
         if (multisampled && (originSrc.x !== originDest.x || originSrc.y !== originDest.y)) {
           srcGl.resolveTargetFramebuffer ?? (srcGl.resolveTargetFramebuffer = gl.createFramebuffer());
           gl.bindFramebuffer(gl.FRAMEBUFFER, srcGl.resolveTargetFramebuffer);
-          this._attachDepthStencilTexture(source3, 0, 0);
+          this._attachDepthStencilTexture(source2, 0, 0);
           gl.bindFramebuffer(gl.READ_FRAMEBUFFER, srcGl.framebuffer);
           gl.blitFramebuffer(
             originSrc.x,
@@ -34031,16 +27711,16 @@ var init_GlRenderTargetAdaptor = __esm({
         gl.bindFramebuffer(gl.FRAMEBUFFER, resolveTargetFramebuffer);
         const colorAttachments = renderTarget.colorAttachments;
         colorAttachments.forEach((colorAttachment, i) => {
-          const source3 = colorAttachment.texture;
-          if (source3.antialias) {
+          const source2 = colorAttachment.texture;
+          if (source2.antialias) {
             if (renderer.context.supports.msaa) {
               glRenderTarget.msaa = true;
             } else {
               warn("[RenderTexture] Antialiasing on textures is not supported in WebGL1");
             }
           }
-          renderer.texture.bindSource(source3, 0);
-          const glSource = renderer.texture.getGlSource(source3);
+          renderer.texture.bindSource(source2, 0);
+          const glSource = renderer.texture.getGlSource(source2);
           const glTexture = glSource.texture;
           if (glSource.target === gl.TEXTURE_2D) {
             gl.framebufferTexture2D(
@@ -34091,12 +27771,12 @@ var init_GlRenderTargetAdaptor = __esm({
         gl.readBuffer(gl.NONE);
       }
       _resizeColor(renderTarget, glRenderTarget) {
-        const source3 = renderTarget.colorAttachments[0].texture;
+        const source2 = renderTarget.colorAttachments[0].texture;
         glRenderTarget._attachedMipLevel = 0;
         glRenderTarget._attachedLayer = 0;
         renderTarget.colorAttachments.forEach((colorAttachment, i) => {
           if (i === 0) return;
-          colorAttachment.texture.resize(source3.width, source3.height, source3._resolution);
+          colorAttachment.texture.resize(source2.width, source2.height, source2._resolution);
         });
         if (glRenderTarget.msaa) {
           const renderer = this._renderer;
@@ -34124,10 +27804,10 @@ var init_GlRenderTargetAdaptor = __esm({
       _attachMsaaDepthStencil(renderTarget, glRenderTarget) {
         const gl = this._renderer.gl;
         const textures = this._renderer.texture;
-        const source3 = renderTarget.depthStencilAttachment.texture;
+        const source2 = renderTarget.depthStencilAttachment.texture;
         const ownRenderBuffer = glRenderTarget.depthStencilRenderBuffer;
         if (ownRenderBuffer) {
-          const glTexture = textures.getGlSource(source3);
+          const glTexture = textures.getGlSource(source2);
           if (!glTexture.msaaRenderBuffer && glTexture.internalFormat === gl.DEPTH24_STENCIL8) {
             glTexture.msaaRenderBuffer = ownRenderBuffer;
             glTexture.msaaWidth = glRenderTarget.width;
@@ -34138,7 +27818,7 @@ var init_GlRenderTargetAdaptor = __esm({
           }
           glRenderTarget.depthStencilRenderBuffer = null;
         }
-        const renderBuffer = textures.getMsaaRenderBuffer(source3);
+        const renderBuffer = textures.getMsaaRenderBuffer(source2);
         if (glRenderTarget._attachedDepthStencilRenderBuffer !== renderBuffer) {
           glRenderTarget._attachedDepthStencilRenderBuffer = renderBuffer;
           gl.framebufferRenderbuffer(
@@ -34152,8 +27832,8 @@ var init_GlRenderTargetAdaptor = __esm({
       _attachDepthStencilTexture(renderTarget, mipLevel, layer) {
         const renderer = this._renderer;
         const gl = renderer.gl;
-        const source3 = renderTarget.depthStencilAttachment.texture;
-        const glSource = renderer.texture.getGlSource(source3);
+        const source2 = renderTarget.depthStencilAttachment.texture;
+        const glSource = renderer.texture.getGlSource(source2);
         const glTexture = glSource.texture;
         const attachment = this._getDepthStencilAttachmentPoint(renderTarget);
         if (glSource.target === gl.TEXTURE_2D) {
@@ -34389,11 +28069,11 @@ var init_TextureView = __esm({
        * @param source - The texture source to view.
        * @param viewDescriptor - The WebGPU texture view descriptor.
        */
-      constructor(source3, viewDescriptor) {
+      constructor(source2, viewDescriptor) {
         super();
         this._resourceType = "textureView";
         this._resourceId = uid("resource");
-        this.source = source3;
+        this.source = source2;
         this.viewDescriptor = viewDescriptor;
         this._onChange = this._onChange.bind(this);
         this._onDestroy = this._onDestroy.bind(this);
@@ -35643,18 +29323,18 @@ var init_glUploadBufferImageResource = __esm({
     tempRects = [new Rectangle(), new Rectangle(), new Rectangle()];
     glUploadBufferImageResource = {
       id: "buffer",
-      upload(source3, glTexture, gl, _webGLVersion, targetOverride, forceAllocation = false) {
+      upload(source2, glTexture, gl, _webGLVersion, targetOverride, forceAllocation = false) {
         const target = targetOverride || glTexture.target;
-        const resource = source3.resource;
+        const resource = source2.resource;
         if (target === GL_TARGETS.TEXTURE_3D || target === GL_TARGETS.TEXTURE_2D_ARRAY) {
-          if (forceAllocation || glTexture.width !== source3.width || glTexture.height !== source3.height) {
+          if (forceAllocation || glTexture.width !== source2.width || glTexture.height !== source2.height) {
             gl.texImage3D(
               target,
               0,
               glTexture.internalFormat,
-              source3.width,
-              source3.height,
-              source3.depthOrArrayLayers,
+              source2.width,
+              source2.height,
+              source2.depthOrArrayLayers,
               0,
               glTexture.format,
               glTexture.type,
@@ -35667,28 +29347,28 @@ var init_glUploadBufferImageResource = __esm({
               0,
               0,
               0,
-              source3.width,
-              source3.height,
-              source3.depthOrArrayLayers,
+              source2.width,
+              source2.height,
+              source2.depthOrArrayLayers,
               glTexture.format,
               glTexture.type,
               resource
             );
           }
-          glTexture.width = source3.width;
-          glTexture.height = source3.height;
+          glTexture.width = source2.width;
+          glTexture.height = source2.height;
           return;
         }
-        const texelCount = source3.width * source3.height;
-        const needsAllocation = forceAllocation || glTexture.width !== source3.width || glTexture.height !== source3.height;
-        const isPartial = source3._updateStart > 0 || source3._updateEnd < texelCount;
+        const texelCount = source2.width * source2.height;
+        const needsAllocation = forceAllocation || glTexture.width !== source2.width || glTexture.height !== source2.height;
+        const isPartial = source2._updateStart > 0 || source2._updateEnd < texelCount;
         if (needsAllocation) {
           gl.texImage2D(
             target,
             0,
             glTexture.internalFormat,
-            source3.width,
-            source3.height,
+            source2.width,
+            source2.height,
             0,
             glTexture.format,
             glTexture.type,
@@ -35697,15 +29377,15 @@ var init_glUploadBufferImageResource = __esm({
         } else if (isPartial) {
           const elementsPerTexel = resource.length / texelCount;
           const count2 = getTexelRangeRects(
-            source3._updateStart,
-            source3._updateEnd,
-            source3.width,
-            source3.height,
+            source2._updateStart,
+            source2._updateEnd,
+            source2.width,
+            source2.height,
             tempRects
           );
           for (let i = 0; i < count2; i++) {
             const rect = tempRects[i];
-            const offset = (rect.y * source3.width + rect.x) * elementsPerTexel;
+            const offset = (rect.y * source2.width + rect.x) * elementsPerTexel;
             gl.texSubImage2D(
               target,
               0,
@@ -35724,15 +29404,15 @@ var init_glUploadBufferImageResource = __esm({
             0,
             0,
             0,
-            source3.width,
-            source3.height,
+            source2.width,
+            source2.height,
             glTexture.format,
             glTexture.type,
             resource
           );
         }
-        glTexture.width = source3.width;
-        glTexture.height = source3.height;
+        glTexture.width = source2.width;
+        glTexture.height = source2.height;
       }
     };
   }
@@ -35803,14 +29483,14 @@ var init_glUploadCompressedTextureResource = __esm({
     };
     glUploadCompressedTextureResource = {
       id: "compressed",
-      upload(source3, glTexture, gl, _webGLVersion, targetOverride, _forceAllocation) {
+      upload(source2, glTexture, gl, _webGLVersion, targetOverride, _forceAllocation) {
         const target = targetOverride ?? glTexture.target;
         gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
-        let mipWidth = source3.pixelWidth;
-        let mipHeight = source3.pixelHeight;
-        const compressed = !!compressedFormatMap[source3.format];
-        for (let i = 0; i < source3.resource.length; i++) {
-          const levelBuffer = source3.resource[i];
+        let mipWidth = source2.pixelWidth;
+        let mipHeight = source2.pixelHeight;
+        const compressed = !!compressedFormatMap[source2.format];
+        for (let i = 0; i < source2.resource.length; i++) {
+          const levelBuffer = source2.resource[i];
           if (compressed) {
             gl.compressedTexImage2D(
               target,
@@ -35846,8 +29526,8 @@ var init_glUploadCompressedTextureResource = __esm({
 function createGlUploadCubeTextureResource(uploaders) {
   return {
     id: "cube",
-    upload(source3, glTexture, gl, webGLVersion) {
-      const faces = source3.faces;
+    upload(source2, glTexture, gl, webGLVersion) {
+      const faces = source2.faces;
       for (let faceIndex = 0; faceIndex < FACE_ORDER.length; faceIndex++) {
         const key = FACE_ORDER[faceIndex];
         const face = faces[key];
@@ -35866,8 +29546,8 @@ function createGlUploadCubeTextureResource(uploaders) {
         );
         glTexture._layerInitMask |= 1 << faceIndex;
       }
-      glTexture.width = source3.pixelWidth;
-      glTexture.height = source3.pixelHeight;
+      glTexture.width = source2.pixelWidth;
+      glTexture.height = source2.pixelHeight;
     }
   };
 }
@@ -35985,16 +29665,16 @@ var init_glUploadImageResource = __esm({
     "use strict";
     glUploadImageResource = {
       id: "image",
-      upload(source3, glTexture, gl, webGLVersion, targetOverride, forceAllocation = false) {
+      upload(source2, glTexture, gl, webGLVersion, targetOverride, forceAllocation = false) {
         const target = targetOverride || glTexture.target;
-        const textureWidth = source3.pixelWidth;
-        const textureHeight = source3.pixelHeight;
-        const resourceWidth = source3.resourceWidth;
-        const resourceHeight = source3.resourceHeight;
+        const textureWidth = source2.pixelWidth;
+        const textureHeight = source2.pixelHeight;
+        const resourceWidth = source2.resourceWidth;
+        const resourceHeight = source2.resourceHeight;
         const isWebGL2 = webGLVersion === 2;
         const needsAllocation = forceAllocation || glTexture.width !== textureWidth || glTexture.height !== textureHeight;
         const resourceFitsTexture = resourceWidth >= textureWidth && resourceHeight >= textureHeight;
-        const resource = source3.resource;
+        const resource = source2.resource;
         const uploadFunction = isWebGL2 ? uploadImageWebGL2 : uploadImageWebGL1;
         uploadFunction(
           gl,
@@ -36035,8 +29715,8 @@ var init_glUploadVideoResource = __esm({
     defaultForceAllocation = isSafari();
     glUploadVideoResource = {
       id: "video",
-      upload(source3, glTexture, gl, webGLVersion, targetOverride, forceAllocation = defaultForceAllocation) {
-        if (!source3.isValid) {
+      upload(source2, glTexture, gl, webGLVersion, targetOverride, forceAllocation = defaultForceAllocation) {
+        if (!source2.isValid) {
           const target = targetOverride ?? glTexture.target;
           gl.texImage2D(
             target,
@@ -36051,7 +29731,7 @@ var init_glUploadVideoResource = __esm({
           );
           return;
         }
-        glUploadImageResource.upload(source3, glTexture, gl, webGLVersion, targetOverride, forceAllocation);
+        glUploadImageResource.upload(source2, glTexture, gl, webGLVersion, targetOverride, forceAllocation);
       }
     };
   }
@@ -36485,15 +30165,15 @@ var init_GlTextureSystem = __esm({
        * @param source - The texture source to initialize.
        * @returns The initialized texture source.
        */
-      initSource(source3) {
-        this.bind(source3);
+      initSource(source2) {
+        this.bind(source2);
       }
       bind(texture, location = 0) {
-        const source3 = texture.source;
+        const source2 = texture.source;
         if (texture) {
-          this.bindSource(source3, location);
+          this.bindSource(source2, location);
           if (this._useSeparateSamplers) {
-            this._bindSampler(source3.style, location);
+            this._bindSampler(source2.style, location);
           }
         } else {
           this.bindSource(null, location);
@@ -36502,14 +30182,14 @@ var init_GlTextureSystem = __esm({
           }
         }
       }
-      bindSource(source3, location = 0) {
+      bindSource(source2, location = 0) {
         const gl = this._gl;
-        source3._gcLastUsed = this._renderer.gc.now;
-        if (this._boundTextures[location] !== source3) {
-          this._setBoundTexture(location, source3);
+        source2._gcLastUsed = this._renderer.gc.now;
+        if (this._boundTextures[location] !== source2) {
+          this._setBoundTexture(location, source2);
           this._activateLocation(location);
-          source3 || (source3 = Texture.EMPTY.source);
-          const glTexture = this.getGlSource(source3);
+          source2 || (source2 = Texture.EMPTY.source);
+          const glTexture = this.getGlSource(source2);
           gl.bindTexture(glTexture.target, glTexture.texture);
         }
       }
@@ -36542,11 +30222,11 @@ var init_GlTextureSystem = __esm({
        * @param location - The texture unit.
        * @param source - The source now bound there, or null.
        */
-      _setBoundTexture(location, source3) {
-        this._boundTextures[location] = source3;
+      _setBoundTexture(location, source2) {
+        this._boundTextures[location] = source2;
         if (location < 0 || location > 31) return;
-        if (!source3 || source3.viewDimension !== "2d") return;
-        if (isIntegerFormat(source3.format)) {
+        if (!source2 || source2.viewDimension !== "2d") return;
+        if (isIntegerFormat(source2.format)) {
           this._integerUnits |= 1 << location;
         } else {
           this._integerUnits &= ~(1 << location);
@@ -36566,13 +30246,13 @@ var init_GlTextureSystem = __esm({
         }
       }
       unbind(texture) {
-        const source3 = texture.source;
+        const source2 = texture.source;
         const boundTextures = this._boundTextures;
         const gl = this._gl;
         for (let i = 0; i < boundTextures.length; i++) {
-          if (boundTextures[i] === source3) {
+          if (boundTextures[i] === source2) {
             this._activateLocation(i);
-            const glTexture = this.getGlSource(source3);
+            const glTexture = this.getGlSource(source2);
             gl.bindTexture(glTexture.target, null);
             this._setBoundTexture(i, null);
           }
@@ -36584,112 +30264,112 @@ var init_GlTextureSystem = __esm({
           this._gl.activeTexture(this._gl.TEXTURE0 + location);
         }
       }
-      _initSource(source3) {
+      _initSource(source2) {
         const gl = this._gl;
         const glTexture = new GlTexture(gl.createTexture());
-        glTexture.type = this._mapFormatToType[source3.format];
-        glTexture.internalFormat = this._mapFormatToInternalFormat[source3.format];
-        glTexture.format = this._mapFormatToFormat[source3.format];
-        glTexture.target = this._mapViewDimensionToGlTarget[source3.viewDimension];
+        glTexture.type = this._mapFormatToType[source2.format];
+        glTexture.internalFormat = this._mapFormatToInternalFormat[source2.format];
+        glTexture.format = this._mapFormatToFormat[source2.format];
+        glTexture.target = this._mapViewDimensionToGlTarget[source2.viewDimension];
         if (glTexture.target === null) {
-          throw new Error(`Unsupported view dimension: ${source3.viewDimension} with this webgl version: ${this._renderer.context.webGLVersion}`);
+          throw new Error(`Unsupported view dimension: ${source2.viewDimension} with this webgl version: ${this._renderer.context.webGLVersion}`);
         }
-        if (source3.autoGenerateMipmaps && (this._renderer.context.supports.nonPowOf2mipmaps || source3.isPowerOfTwo)) {
-          const biggestDimension = Math.max(source3.width, source3.height, source3.depth);
-          source3.mipLevelCount = Math.floor(Math.log2(biggestDimension)) + 1;
+        if (source2.autoGenerateMipmaps && (this._renderer.context.supports.nonPowOf2mipmaps || source2.isPowerOfTwo)) {
+          const biggestDimension = Math.max(source2.width, source2.height, source2.depth);
+          source2.mipLevelCount = Math.floor(Math.log2(biggestDimension)) + 1;
         }
-        source3._gpuData[this._renderer.uid] = glTexture;
-        const added = this._managedTextures.add(source3);
+        source2._gpuData[this._renderer.uid] = glTexture;
+        const added = this._managedTextures.add(source2);
         if (added) {
-          source3.on("update", this.onSourceUpdate, this);
-          source3.on("resize", this.onSourceUpdate, this);
-          source3.on("styleChange", this.onStyleChange, this);
-          source3.on("updateMipmaps", this.onUpdateMipmaps, this);
+          source2.on("update", this.onSourceUpdate, this);
+          source2.on("resize", this.onSourceUpdate, this);
+          source2.on("styleChange", this.onStyleChange, this);
+          source2.on("updateMipmaps", this.onUpdateMipmaps, this);
         }
-        this.onSourceUpdate(source3);
-        this.updateStyle(source3, false);
+        this.onSourceUpdate(source2);
+        this.updateStyle(source2, false);
         return glTexture;
       }
-      onStyleChange(source3) {
-        this.updateStyle(source3, false);
+      onStyleChange(source2) {
+        this.updateStyle(source2, false);
       }
-      updateStyle(source3, firstCreation) {
+      updateStyle(source2, firstCreation) {
         const gl = this._gl;
-        const glTexture = this.getGlSource(source3);
+        const glTexture = this.getGlSource(source2);
         gl.bindTexture(glTexture.target, glTexture.texture);
-        this._setBoundTexture(this._activeTextureLocation, source3);
+        this._setBoundTexture(this._activeTextureLocation, source2);
         applyStyleParams(
-          source3.style,
+          source2.style,
           gl,
-          source3.mipLevelCount > 1,
+          source2.mipLevelCount > 1,
           this._renderer.context.extensions.anisotropicFiltering,
           "texParameteri",
           glTexture.target,
           // will force a clamp to edge if the texture is not a power of two
-          !this._renderer.context.supports.nonPowOf2wrapping && !source3.isPowerOfTwo,
+          !this._renderer.context.supports.nonPowOf2wrapping && !source2.isPowerOfTwo,
           firstCreation
         );
       }
-      onSourceUnload(source3, contextLost = false) {
-        const glTexture = source3._gpuData[this._renderer.uid];
+      onSourceUnload(source2, contextLost = false) {
+        const glTexture = source2._gpuData[this._renderer.uid];
         if (!glTexture) return;
         if (!contextLost) {
-          this.unbind(source3);
+          this.unbind(source2);
           this._gl.deleteTexture(glTexture.texture);
           if (glTexture.msaaRenderBuffer) this._gl.deleteRenderbuffer(glTexture.msaaRenderBuffer);
         }
-        source3.off("update", this.onSourceUpdate, this);
-        source3.off("resize", this.onSourceUpdate, this);
-        source3.off("styleChange", this.onStyleChange, this);
-        source3.off("updateMipmaps", this.onUpdateMipmaps, this);
+        source2.off("update", this.onSourceUpdate, this);
+        source2.off("resize", this.onSourceUpdate, this);
+        source2.off("styleChange", this.onStyleChange, this);
+        source2.off("updateMipmaps", this.onUpdateMipmaps, this);
       }
-      onSourceUpdate(source3) {
+      onSourceUpdate(source2) {
         const gl = this._gl;
-        const glTexture = this.getGlSource(source3);
+        const glTexture = this.getGlSource(source2);
         gl.bindTexture(glTexture.target, glTexture.texture);
-        this._setBoundTexture(this._activeTextureLocation, source3);
-        const premultipliedAlpha = source3.alphaMode === "premultiply-alpha-on-upload" && !isIntegerFormat(source3.format) && glTexture.target !== gl.TEXTURE_3D && glTexture.target !== gl.TEXTURE_2D_ARRAY;
+        this._setBoundTexture(this._activeTextureLocation, source2);
+        const premultipliedAlpha = source2.alphaMode === "premultiply-alpha-on-upload" && !isIntegerFormat(source2.format) && glTexture.target !== gl.TEXTURE_3D && glTexture.target !== gl.TEXTURE_2D_ARRAY;
         if (this._premultiplyAlpha !== premultipliedAlpha) {
           this._premultiplyAlpha = premultipliedAlpha;
           gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, premultipliedAlpha);
         }
-        if (this._uploads[source3.uploadMethodId]) {
-          this._uploads[source3.uploadMethodId].upload(source3, glTexture, gl, this._renderer.context.webGLVersion);
+        if (this._uploads[source2.uploadMethodId]) {
+          this._uploads[source2.uploadMethodId].upload(source2, glTexture, gl, this._renderer.context.webGLVersion);
         } else if (glTexture.target === gl.TEXTURE_2D) {
-          this._initEmptyTexture2D(glTexture, source3);
+          this._initEmptyTexture2D(glTexture, source2);
         } else if (glTexture.target === gl.TEXTURE_2D_ARRAY || glTexture.target === gl.TEXTURE_3D) {
-          this._initEmptyTexture3D(glTexture, source3);
+          this._initEmptyTexture3D(glTexture, source2);
         } else if (glTexture.target === gl.TEXTURE_CUBE_MAP) {
-          this._initEmptyTextureCube(glTexture, source3);
+          this._initEmptyTextureCube(glTexture, source2);
         } else {
           throw new Error("[GlTextureSystem] Unsupported texture target for empty allocation.");
         }
-        this._applyMipRange(glTexture, source3);
-        if (source3.autoGenerateMipmaps && source3.mipLevelCount > 1) {
-          this.onUpdateMipmaps(source3, false);
+        this._applyMipRange(glTexture, source2);
+        if (source2.autoGenerateMipmaps && source2.mipLevelCount > 1) {
+          this.onUpdateMipmaps(source2, false);
         }
       }
-      onUpdateMipmaps(source3, bind = true) {
-        if (bind) this.bindSource(source3, 0);
-        const glTexture = this.getGlSource(source3);
+      onUpdateMipmaps(source2, bind = true) {
+        if (bind) this.bindSource(source2, 0);
+        const glTexture = this.getGlSource(source2);
         this._gl.generateMipmap(glTexture.target);
       }
-      _initEmptyTexture2D(glTexture, source3) {
+      _initEmptyTexture2D(glTexture, source2) {
         const gl = this._gl;
         gl.texImage2D(
           gl.TEXTURE_2D,
           0,
           glTexture.internalFormat,
-          source3.pixelWidth,
-          source3.pixelHeight,
+          source2.pixelWidth,
+          source2.pixelHeight,
           0,
           glTexture.format,
           glTexture.type,
           null
         );
-        let w2 = Math.max(source3.pixelWidth >> 1, 1);
-        let h = Math.max(source3.pixelHeight >> 1, 1);
-        for (let level = 1; level < source3.mipLevelCount; level++) {
+        let w2 = Math.max(source2.pixelWidth >> 1, 1);
+        let h = Math.max(source2.pixelHeight >> 1, 1);
+        for (let level = 1; level < source2.mipLevelCount; level++) {
           gl.texImage2D(
             gl.TEXTURE_2D,
             level,
@@ -36711,13 +30391,13 @@ var init_GlTextureSystem = __esm({
        * @param glTexture - The GL texture wrapper.
        * @param source - The texture source describing the size.
        */
-      _initEmptyTexture3D(glTexture, source3) {
+      _initEmptyTexture3D(glTexture, source2) {
         const gl = this._gl;
         const is3D = glTexture.target === gl.TEXTURE_3D;
-        let w2 = source3.pixelWidth;
-        let h = source3.pixelHeight;
-        let d = source3.depthOrArrayLayers;
-        for (let level = 0; level < source3.mipLevelCount; level++) {
+        let w2 = source2.pixelWidth;
+        let h = source2.pixelHeight;
+        let d = source2.depthOrArrayLayers;
+        for (let level = 0; level < source2.mipLevelCount; level++) {
           gl.texImage3D(
             glTexture.target,
             level,
@@ -36735,7 +30415,7 @@ var init_GlTextureSystem = __esm({
           if (is3D) d = Math.max(d >> 1, 1);
         }
       }
-      _initEmptyTextureCube(glTexture, source3) {
+      _initEmptyTextureCube(glTexture, source2) {
         const gl = this._gl;
         const totalCubeFaces = 6;
         for (let face = 0; face < totalCubeFaces; face++) {
@@ -36743,17 +30423,17 @@ var init_GlTextureSystem = __esm({
             gl.TEXTURE_CUBE_MAP_POSITIVE_X + face,
             0,
             glTexture.internalFormat,
-            source3.pixelWidth,
-            source3.pixelHeight,
+            source2.pixelWidth,
+            source2.pixelHeight,
             0,
             glTexture.format,
             glTexture.type,
             null
           );
         }
-        let w2 = Math.max(source3.pixelWidth >> 1, 1);
-        let h = Math.max(source3.pixelHeight >> 1, 1);
-        for (let level = 1; level < source3.mipLevelCount; level++) {
+        let w2 = Math.max(source2.pixelWidth >> 1, 1);
+        let h = Math.max(source2.pixelHeight >> 1, 1);
+        for (let level = 1; level < source2.mipLevelCount; level++) {
           for (let face = 0; face < totalCubeFaces; face++) {
             gl.texImage2D(
               gl.TEXTURE_CUBE_MAP_POSITIVE_X + face,
@@ -36777,11 +30457,11 @@ var init_GlTextureSystem = __esm({
        * @param glTexture - The GL texture wrapper.
        * @param source - The texture source describing mipLevelCount.
        */
-      _applyMipRange(glTexture, source3) {
+      _applyMipRange(glTexture, source2) {
         if (this._renderer.context.webGLVersion !== 2) return;
-        if (source3.mipLevelCount <= 1) return;
+        if (source2.mipLevelCount <= 1) return;
         const gl = this._gl;
-        const maxLevel = Math.max((source3.mipLevelCount | 0) - 1, 0);
+        const maxLevel = Math.max((source2.mipLevelCount | 0) - 1, 0);
         gl.texParameteri(glTexture.target, gl.TEXTURE_BASE_LEVEL, 0);
         gl.texParameteri(glTexture.target, gl.TEXTURE_MAX_LEVEL, maxLevel);
       }
@@ -36804,9 +30484,9 @@ var init_GlTextureSystem = __esm({
       _getGlSampler(sampler) {
         return this._glSamplers[sampler._resourceId] || this._initSampler(sampler);
       }
-      getGlSource(source3) {
-        source3._gcLastUsed = this._renderer.gc.now;
-        return source3._gpuData[this._renderer.uid] || this._initSource(source3);
+      getGlSource(source2) {
+        source2._gcLastUsed = this._renderer.gc.now;
+        return source2._gpuData[this._renderer.uid] || this._initSource(source2);
       }
       /**
        * The multisampled renderbuffer an antialiased texture is drawn into, made on first use, with its storage
@@ -36815,20 +30495,20 @@ var init_GlTextureSystem = __esm({
        * @param source - a colour attachment of an antialiased target, or its depth/stencil texture
        * @returns its multisampled renderbuffer
        */
-      getMsaaRenderBuffer(source3) {
+      getMsaaRenderBuffer(source2) {
         const gl = this._gl;
-        const glTexture = this.getGlSource(source3);
+        const glTexture = this.getGlSource(source2);
         glTexture.msaaRenderBuffer ?? (glTexture.msaaRenderBuffer = gl.createRenderbuffer());
-        if (glTexture.msaaWidth !== source3.pixelWidth || glTexture.msaaHeight !== source3.pixelHeight) {
-          glTexture.msaaWidth = source3.pixelWidth;
-          glTexture.msaaHeight = source3.pixelHeight;
+        if (glTexture.msaaWidth !== source2.pixelWidth || glTexture.msaaHeight !== source2.pixelHeight) {
+          glTexture.msaaWidth = source2.pixelWidth;
+          glTexture.msaaHeight = source2.pixelHeight;
           gl.bindRenderbuffer(gl.RENDERBUFFER, glTexture.msaaRenderBuffer);
           gl.renderbufferStorageMultisample(
             gl.RENDERBUFFER,
             4,
             glTexture.internalFormat,
-            source3.pixelWidth,
-            source3.pixelHeight
+            source2.pixelWidth,
+            source2.pixelHeight
           );
         }
         return glTexture.msaaRenderBuffer;
@@ -36919,7 +30599,7 @@ var init_WebGLRenderer = __esm({
     init_GlBatchAdaptor();
     init_AbstractRenderer();
     init_SharedSystems();
-    init_types();
+    init_types2();
     init_GlBufferSystem();
     init_GlContextSystem();
     init_GlGeometrySystem();
@@ -37182,13 +30862,13 @@ var init_CanvasGraphicsAdaptor = __esm({
           if (instruction.action === "texture") {
             const data2 = instruction.data;
             const texture = data2.image;
-            const source3 = texture ? canvasUtils.getCanvasSource(texture) : null;
-            if (!source3) continue;
+            const source2 = texture ? canvasUtils.getCanvasSource(texture) : null;
+            if (!source2) continue;
             const alpha2 = data2.alpha * groupAlpha;
             if (alpha2 <= 0) continue;
             const tint2 = multiplyHexColors(data2.style, groupTint);
             context2.globalAlpha = alpha2;
-            let drawSource = source3;
+            let drawSource = source2;
             if (tint2 !== 16777215) {
               drawSource = canvasUtils.getTintedCanvas({ texture }, tint2);
             }
@@ -37198,7 +30878,7 @@ var init_CanvasGraphicsAdaptor = __esm({
             let sy = frame.y * resolution;
             const sw = frame.width * resolution;
             const sh = frame.height * resolution;
-            if (drawSource !== source3) {
+            if (drawSource !== source2) {
               sx = 0;
               sy = 0;
             }
@@ -37221,8 +30901,8 @@ var init_CanvasGraphicsAdaptor = __esm({
               drawSource,
               sx,
               sy,
-              drawSource === source3 ? sw : drawSource.width,
-              drawSource === source3 ? sh : drawSource.height,
+              drawSource === source2 ? sw : drawSource.width,
+              drawSource === source2 ? sh : drawSource.height,
               rotate ? 0 : data2.dx,
               rotate ? 0 : data2.dy,
               data2.dw,
@@ -37364,8 +31044,8 @@ var init_CanvasBatchAdaptor = __esm({
           if (!element.packAsQuad) continue;
           const quad = element;
           const texture = quad.texture;
-          const source3 = texture ? canvasUtils.getCanvasSource(texture) : null;
-          if (!source3) continue;
+          const source2 = texture ? canvasUtils.getCanvasSource(texture) : null;
+          if (!source2) continue;
           const textureStyle = texture.source.style;
           const smoothProperty = contextSystem.smoothProperty;
           const shouldSmooth = textureStyle.scaleMode !== "nearest";
@@ -37440,7 +31120,7 @@ var init_CanvasBatchAdaptor = __esm({
             drawY |= 0;
           }
           if (needsRepeat) {
-            let patternSource = source3;
+            let patternSource = source2;
             const canTint = tint !== 16777215 && !rotate;
             const fitsFrame = frame.width <= texture.source.width && frame.height <= texture.source.height;
             if (canTint && fitsFrame) {
@@ -37474,8 +31154,8 @@ var init_CanvasBatchAdaptor = __esm({
             context2.fillRect(drawX, drawY, drawW, drawH);
           } else {
             const needsProcessing = tint !== 16777215 || rotate;
-            const processedSource = needsProcessing ? canvasUtils.getTintedCanvas({ texture }, tint) : source3;
-            const isProcessed = processedSource !== source3;
+            const processedSource = needsProcessing ? canvasUtils.getTintedCanvas({ texture }, tint) : source2;
+            const isProcessed = processedSource !== source2;
             context2.drawImage(
               processedSource,
               isProcessed ? 0 : sx,
@@ -37571,7 +31251,7 @@ var init_Graphics = __esm({
     init_deprecation();
     init_ViewContainer();
     init_GraphicsContext();
-    init_init7();
+    init_init();
     Graphics = class _Graphics extends ViewContainer {
       /**
        * Creates a new Graphics object.
@@ -39015,15 +32695,15 @@ var init_CanvasRenderTargetAdaptor = __esm({
        */
       destroyGpuRenderTarget(_gpuRenderTarget) {
       }
-      _ensureCanvas(source3) {
-        let canvas = source3.resource;
+      _ensureCanvas(source2) {
+        let canvas = source2.resource;
         if (!canvas || !CanvasSource.test(canvas)) {
-          canvas = DOMAdapter.get().createCanvas(source3.pixelWidth, source3.pixelHeight);
-          source3.resource = canvas;
+          canvas = DOMAdapter.get().createCanvas(source2.pixelWidth, source2.pixelHeight);
+          source2.resource = canvas;
         }
-        if (canvas.width !== source3.pixelWidth || canvas.height !== source3.pixelHeight) {
-          canvas.width = source3.pixelWidth;
-          canvas.height = source3.pixelHeight;
+        if (canvas.width !== source2.pixelWidth || canvas.height !== source2.pixelHeight) {
+          canvas.width = source2.pixelWidth;
+          canvas.height = source2.pixelHeight;
         }
         const context2 = canvas.getContext("2d");
         return { canvas, context: context2 };
@@ -39083,8 +32763,8 @@ var init_CanvasTextureSystem = __esm({
       generateCanvas(texture) {
         const canvas = DOMAdapter.get().createCanvas();
         const context2 = canvas.getContext("2d");
-        const source3 = canvasUtils.getCanvasSource(texture);
-        if (!source3) {
+        const source2 = canvasUtils.getCanvasSource(texture);
+        if (!source2) {
           return canvas;
         }
         const frame = texture.frame;
@@ -39096,7 +32776,7 @@ var init_CanvasTextureSystem = __esm({
         canvas.width = Math.ceil(sw);
         canvas.height = Math.ceil(sh);
         context2.drawImage(
-          source3,
+          source2,
           sx,
           sy,
           sw,
@@ -39156,7 +32836,7 @@ var init_CanvasRenderer = __esm({
     init_BlendModePipe();
     init_AbstractRenderer();
     init_SharedSystems();
-    init_types();
+    init_types2();
     init_CanvasContextSystem();
     init_CanvasLimitsSystem();
     init_CanvasRenderTargetSystem();
@@ -39220,12 +32900,712 @@ var browserExt = {
   },
   test: () => true,
   load: async () => {
-    await Promise.resolve().then(() => (init_browserAll(), browserAll_exports));
+    await Promise.resolve().then(() => __toESM(require_stub_1(), 1));
   }
 };
 
-// pixi-entry.js
-init_init5();
+// node_modules/pixi.js/lib/rendering/init.mjs
+init_Extensions();
+
+// node_modules/pixi.js/lib/rendering/mask/alpha/AlphaMask.mjs
+init_Extensions();
+init_Sprite();
+
+// node_modules/pixi.js/lib/rendering/mask/utils/addMaskBounds.mjs
+init_Bounds();
+init_getGlobalBounds();
+var tempBounds = new Bounds();
+function addMaskBounds(mask, bounds, skipUpdateTransform) {
+  const boundsToMask = tempBounds;
+  mask.measurable = true;
+  getGlobalBounds(mask, skipUpdateTransform, boundsToMask);
+  bounds.addBoundsMask(boundsToMask);
+  mask.measurable = false;
+}
+
+// node_modules/pixi.js/lib/rendering/mask/utils/addMaskLocalBounds.mjs
+init_getLocalBounds();
+init_matrixAndBoundsPool();
+init_warn();
+function addMaskLocalBounds(mask, bounds, localRoot) {
+  const boundsToMask = boundsPool.get();
+  mask.measurable = true;
+  const tempMatrix9 = matrixPool.get().identity();
+  const relativeMask = getMatrixRelativeToParent(mask, localRoot, tempMatrix9);
+  getLocalBounds(mask, boundsToMask, relativeMask);
+  mask.measurable = false;
+  bounds.addBoundsMask(boundsToMask);
+  matrixPool.return(tempMatrix9);
+  boundsPool.return(boundsToMask);
+}
+function getMatrixRelativeToParent(target, root, matrix) {
+  if (!target) {
+    warn("Mask bounds, renderable is not inside the root container");
+    return matrix;
+  }
+  if (target !== root) {
+    getMatrixRelativeToParent(target.parent, root, matrix);
+    target.updateLocalTransform();
+    matrix.append(target.localTransform);
+  }
+  return matrix;
+}
+
+// node_modules/pixi.js/lib/rendering/mask/alpha/AlphaMask.mjs
+var AlphaMask = class {
+  constructor(options) {
+    this.priority = 0;
+    this.inverse = false;
+    this.channel = "red";
+    this.pipe = "alphaMask";
+    if (options?.mask) {
+      this.init(options.mask);
+    }
+  }
+  init(mask) {
+    this.mask = mask;
+    this.renderMaskToTexture = !(mask instanceof Sprite);
+    this.mask.renderable = this.renderMaskToTexture;
+    this.mask.includeInBuild = !this.renderMaskToTexture;
+    this.mask.measurable = false;
+  }
+  reset() {
+    if (this.mask === null) return;
+    this.mask.measurable = true;
+    this.mask = null;
+  }
+  addBounds(bounds, skipUpdateTransform) {
+    if (!this.inverse) {
+      addMaskBounds(this.mask, bounds, skipUpdateTransform);
+    }
+  }
+  addLocalBounds(bounds, localRoot) {
+    addMaskLocalBounds(this.mask, bounds, localRoot);
+  }
+  containsPoint(point, hitTestFn) {
+    const mask = this.mask;
+    return hitTestFn(mask, point);
+  }
+  destroy() {
+    this.reset();
+  }
+  static test(mask) {
+    return mask instanceof Sprite;
+  }
+};
+AlphaMask.extension = ExtensionType.MaskEffect;
+
+// node_modules/pixi.js/lib/rendering/mask/color/ColorMask.mjs
+init_Extensions();
+var ColorMask = class {
+  constructor(options) {
+    this.priority = 0;
+    this.pipe = "colorMask";
+    if (options?.mask) {
+      this.init(options.mask);
+    }
+  }
+  init(mask) {
+    this.mask = mask;
+  }
+  destroy() {
+  }
+  static test(mask) {
+    return typeof mask === "number";
+  }
+};
+ColorMask.extension = ExtensionType.MaskEffect;
+
+// node_modules/pixi.js/lib/rendering/mask/stencil/StencilMask.mjs
+init_Extensions();
+init_Container();
+var StencilMask = class {
+  constructor(options) {
+    this.priority = 0;
+    this.pipe = "stencilMask";
+    if (options?.mask) {
+      this.init(options.mask);
+    }
+  }
+  init(mask) {
+    this.mask = mask;
+    this.mask.includeInBuild = false;
+    this.mask.measurable = false;
+  }
+  reset() {
+    if (this.mask === null) return;
+    this.mask.measurable = true;
+    this.mask.includeInBuild = true;
+    this.mask = null;
+  }
+  addBounds(bounds, skipUpdateTransform) {
+    addMaskBounds(this.mask, bounds, skipUpdateTransform);
+  }
+  addLocalBounds(bounds, localRoot) {
+    addMaskLocalBounds(this.mask, bounds, localRoot);
+  }
+  containsPoint(point, hitTestFn) {
+    const mask = this.mask;
+    return hitTestFn(mask, point);
+  }
+  destroy() {
+    this.reset();
+  }
+  static test(mask) {
+    return mask instanceof Container;
+  }
+};
+StencilMask.extension = ExtensionType.MaskEffect;
+
+// node_modules/pixi.js/lib/rendering/init.mjs
+init_BufferImageSource();
+init_CanvasSource();
+init_ImageSource();
+
+// node_modules/pixi.js/lib/rendering/renderers/shared/texture/sources/VideoSource.mjs
+init_Extensions();
+init_Ticker();
+
+// node_modules/pixi.js/lib/utils/browser/detectVideoAlphaMode.mjs
+init_adapter();
+var promise;
+async function detectVideoAlphaMode() {
+  promise ?? (promise = (async () => {
+    const canvas = DOMAdapter.get().createCanvas(1, 1);
+    const gl = canvas.getContext("webgl");
+    if (!gl) {
+      return "premultiply-alpha-on-upload";
+    }
+    const video = await new Promise((resolve) => {
+      const video2 = document.createElement("video");
+      video2.onloadeddata = () => resolve(video2);
+      video2.onerror = () => resolve(null);
+      video2.autoplay = false;
+      video2.crossOrigin = "anonymous";
+      video2.preload = "auto";
+      video2.src = "data:video/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAHTEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHGTbuMU6uEElTDZ1OsggEXTbuMU6uEHFO7a1OsggG97AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmoCrXsYMPQkBNgIRMYXZmV0GETGF2ZkSJiEBEAAAAAAAAFlSua8yuAQAAAAAAAEPXgQFzxYgAAAAAAAAAAZyBACK1nIN1bmSIgQCGhVZfVlA5g4EBI+ODhAJiWgDglLCBArqBApqBAlPAgQFVsIRVuYEBElTDZ9Vzc9JjwItjxYgAAAAAAAAAAWfInEWjh0VOQ09ERVJEh49MYXZjIGxpYnZweC12cDlnyKJFo4hEVVJBVElPTkSHlDAwOjAwOjAwLjA0MDAwMDAwMAAAH0O2dcfngQCgwqGggQAAAIJJg0IAABAAFgA4JBwYSgAAICAAEb///4r+AAB1oZ2mm+6BAaWWgkmDQgAAEAAWADgkHBhKAAAgIABIQBxTu2uRu4+zgQC3iveBAfGCAXHwgQM=";
+      video2.load();
+    });
+    if (!video) {
+      return "premultiply-alpha-on-upload";
+    }
+    const texture = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    const framebuffer = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+    gl.framebufferTexture2D(
+      gl.FRAMEBUFFER,
+      gl.COLOR_ATTACHMENT0,
+      gl.TEXTURE_2D,
+      texture,
+      0
+    );
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
+    const pixel = new Uint8Array(4);
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+    gl.deleteFramebuffer(framebuffer);
+    gl.deleteTexture(texture);
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return pixel[0] <= pixel[3] ? "premultiplied-alpha" : "premultiply-alpha-on-upload";
+  })());
+  return promise;
+}
+
+// node_modules/pixi.js/lib/rendering/renderers/shared/texture/sources/VideoSource.mjs
+init_TextureSource();
+var _VideoSource = class _VideoSource2 extends TextureSource {
+  constructor(options) {
+    super(options);
+    this.isReady = false;
+    this.uploadMethodId = "video";
+    options = {
+      ..._VideoSource2.defaultOptions,
+      ...options
+    };
+    this._autoUpdate = true;
+    this._isConnectedToTicker = false;
+    this._updateFPS = options.updateFPS || 0;
+    this._msToNextUpdate = 0;
+    this.autoPlay = options.autoPlay !== false;
+    this.alphaMode = options.alphaMode ?? "premultiply-alpha-on-upload";
+    this._videoFrameRequestCallback = this._videoFrameRequestCallback.bind(this);
+    this._videoFrameRequestCallbackHandle = null;
+    this._load = null;
+    this._resolve = null;
+    this._reject = null;
+    this._onCanPlay = this._onCanPlay.bind(this);
+    this._onCanPlayThrough = this._onCanPlayThrough.bind(this);
+    this._onError = this._onError.bind(this);
+    this._onPlayStart = this._onPlayStart.bind(this);
+    this._onPlayStop = this._onPlayStop.bind(this);
+    this._onSeeked = this._onSeeked.bind(this);
+    this._onLoadedMetadata = this._onLoadedMetadata.bind(this);
+    if (options.autoLoad !== false) {
+      void this.load();
+    }
+  }
+  /** Update the video frame if the source is not destroyed and meets certain conditions. */
+  updateFrame() {
+    if (this.destroyed) {
+      return;
+    }
+    if (this._updateFPS) {
+      const elapsedMS = Ticker.shared.elapsedMS * this.resource.playbackRate;
+      this._msToNextUpdate = Math.floor(this._msToNextUpdate - elapsedMS);
+    }
+    if (!this._updateFPS || this._msToNextUpdate <= 0) {
+      this._msToNextUpdate = this._updateFPS ? Math.floor(1e3 / this._updateFPS) : 0;
+    }
+    if (this.isValid) {
+      this.update();
+    }
+  }
+  /** Callback to update the video frame and potentially request the next frame update. */
+  _videoFrameRequestCallback() {
+    this.updateFrame();
+    if (this.destroyed) {
+      this._videoFrameRequestCallbackHandle = null;
+    } else {
+      this._videoFrameRequestCallbackHandle = this.resource.requestVideoFrameCallback(
+        this._videoFrameRequestCallback
+      );
+    }
+  }
+  /**
+   * Checks if the resource has valid dimensions.
+   * @returns {boolean} True if width and height are set, otherwise false.
+   */
+  get isValid() {
+    return !!this.resource.videoWidth && !!this.resource.videoHeight;
+  }
+  /**
+   * Start preloading the video resource.
+   * @returns {Promise<this>} Handle the validate event
+   */
+  async load() {
+    if (this._load) {
+      return this._load;
+    }
+    const source2 = this.resource;
+    const options = this.options;
+    if ((source2.readyState === source2.HAVE_ENOUGH_DATA || source2.readyState === source2.HAVE_FUTURE_DATA) && source2.width && source2.height) {
+      source2.complete = true;
+    }
+    source2.addEventListener("play", this._onPlayStart);
+    source2.addEventListener("pause", this._onPlayStop);
+    source2.addEventListener("seeked", this._onSeeked);
+    if (!this._isSourceReady()) {
+      if (!options.preload) {
+        source2.addEventListener("canplay", this._onCanPlay);
+      }
+      source2.addEventListener("canplaythrough", this._onCanPlayThrough);
+      source2.addEventListener("error", this._onError, true);
+    } else {
+      this._mediaReady();
+    }
+    if (!this.isValid) {
+      source2.addEventListener("loadedmetadata", this._onLoadedMetadata);
+    }
+    this.alphaMode = await detectVideoAlphaMode();
+    this._load = new Promise((resolve, reject) => {
+      if (this.isValid) {
+        resolve(this);
+      } else {
+        this._resolve = resolve;
+        this._reject = reject;
+        if (options.preloadTimeoutMs !== void 0) {
+          this._preloadTimeout = setTimeout(() => {
+            this._onError(new ErrorEvent(`Preload exceeded timeout of ${options.preloadTimeoutMs}ms`));
+          });
+        }
+        source2.load();
+      }
+    });
+    return this._load;
+  }
+  /**
+   * Handle video error events.
+   * @param event - The error event
+   */
+  _onError(event) {
+    this.resource.removeEventListener("error", this._onError, true);
+    this.emit("error", event);
+    if (this._reject) {
+      this._reject(event);
+      this._reject = null;
+      this._resolve = null;
+    }
+  }
+  /**
+   * Checks if the underlying source is playing.
+   * @returns True if playing.
+   */
+  _isSourcePlaying() {
+    const source2 = this.resource;
+    return !source2.paused && !source2.ended;
+  }
+  /**
+   * Checks if the underlying source is ready for playing.
+   * @returns True if ready.
+   */
+  _isSourceReady() {
+    const source2 = this.resource;
+    return source2.readyState > 2;
+  }
+  /** Runs the update loop when the video is ready to play. */
+  _onPlayStart() {
+    this._configureAutoUpdate();
+  }
+  /** Stops the update loop when a pause event is triggered. */
+  _onPlayStop() {
+    this._configureAutoUpdate();
+  }
+  /** Handles behavior when the video completes seeking to the current playback position. */
+  _onSeeked() {
+    if (this._autoUpdate && !this._isSourcePlaying()) {
+      this._msToNextUpdate = 0;
+      this.updateFrame();
+      this._msToNextUpdate = 0;
+    }
+  }
+  /** When intrinsic size becomes known after play / canplay (common with MediaStream). */
+  _onLoadedMetadata() {
+    if (!this.isValid) {
+      return;
+    }
+    this._mediaReady();
+  }
+  _onCanPlay() {
+    const source2 = this.resource;
+    source2.removeEventListener("canplay", this._onCanPlay);
+    this._mediaReady();
+  }
+  _onCanPlayThrough() {
+    const source2 = this.resource;
+    source2.removeEventListener("canplaythrough", this._onCanPlayThrough);
+    if (this._preloadTimeout) {
+      clearTimeout(this._preloadTimeout);
+      this._preloadTimeout = void 0;
+    }
+    this._mediaReady();
+  }
+  /** Fired when the video is loaded and ready to play. */
+  _mediaReady() {
+    const source2 = this.resource;
+    if (this.isValid) {
+      this.isReady = true;
+      this.resize(source2.videoWidth, source2.videoHeight);
+    }
+    this._msToNextUpdate = 0;
+    this.updateFrame();
+    this._msToNextUpdate = 0;
+    if (this._resolve && this.isValid) {
+      this._resolve(this);
+      this._resolve = null;
+      this._reject = null;
+    }
+    if (this._isSourcePlaying()) {
+      this._onPlayStart();
+    } else if (this.autoPlay) {
+      void this.resource.play();
+    }
+  }
+  /** Cleans up resources and event listeners associated with this texture. */
+  destroy() {
+    this._configureAutoUpdate();
+    const source2 = this.resource;
+    if (source2) {
+      source2.removeEventListener("play", this._onPlayStart);
+      source2.removeEventListener("pause", this._onPlayStop);
+      source2.removeEventListener("seeked", this._onSeeked);
+      source2.removeEventListener("canplay", this._onCanPlay);
+      source2.removeEventListener("canplaythrough", this._onCanPlayThrough);
+      source2.removeEventListener("loadedmetadata", this._onLoadedMetadata);
+      source2.removeEventListener("error", this._onError, true);
+      source2.pause();
+      source2.src = "";
+      source2.load();
+    }
+    super.destroy();
+  }
+  /** Should the base texture automatically update itself, set to true by default. */
+  get autoUpdate() {
+    return this._autoUpdate;
+  }
+  set autoUpdate(value) {
+    if (value !== this._autoUpdate) {
+      this._autoUpdate = value;
+      this._configureAutoUpdate();
+    }
+  }
+  /**
+   * How many times a second to update the texture from the video.
+   * Leave at 0 to update at every render.
+   * A lower fps can help performance, as updating the texture at 60fps on a 30ps video may not be efficient.
+   */
+  get updateFPS() {
+    return this._updateFPS;
+  }
+  set updateFPS(value) {
+    if (value !== this._updateFPS) {
+      this._updateFPS = value;
+      this._configureAutoUpdate();
+    }
+  }
+  /**
+   * Configures the updating mechanism based on the current state and settings.
+   *
+   * This method decides between using the browser's native video frame callback or a custom ticker
+   * for updating the video frame. It ensures optimal performance and responsiveness
+   * based on the video's state, playback status, and the desired frames-per-second setting.
+   *
+   * - If `_autoUpdate` is enabled and the video source is playing:
+   *   - It will prefer the native video frame callback if available and no specific FPS is set.
+   *   - Otherwise, it will use a custom ticker for manual updates.
+   * - If `_autoUpdate` is disabled or the video isn't playing, any active update mechanisms are halted.
+   */
+  _configureAutoUpdate() {
+    if (this._autoUpdate && this._isSourcePlaying()) {
+      if (!this._updateFPS && this.resource.requestVideoFrameCallback) {
+        if (this._isConnectedToTicker) {
+          Ticker.shared.remove(this.updateFrame, this);
+          this._isConnectedToTicker = false;
+          this._msToNextUpdate = 0;
+        }
+        if (this._videoFrameRequestCallbackHandle === null) {
+          this._videoFrameRequestCallbackHandle = this.resource.requestVideoFrameCallback(
+            this._videoFrameRequestCallback
+          );
+        }
+      } else {
+        if (this._videoFrameRequestCallbackHandle !== null) {
+          this.resource.cancelVideoFrameCallback(this._videoFrameRequestCallbackHandle);
+          this._videoFrameRequestCallbackHandle = null;
+        }
+        if (!this._isConnectedToTicker) {
+          Ticker.shared.add(this.updateFrame, this);
+          this._isConnectedToTicker = true;
+          this._msToNextUpdate = 0;
+        }
+      }
+    } else {
+      if (this._videoFrameRequestCallbackHandle !== null) {
+        this.resource.cancelVideoFrameCallback(this._videoFrameRequestCallbackHandle);
+        this._videoFrameRequestCallbackHandle = null;
+      }
+      if (this._isConnectedToTicker) {
+        Ticker.shared.remove(this.updateFrame, this);
+        this._isConnectedToTicker = false;
+        this._msToNextUpdate = 0;
+      }
+    }
+  }
+  static test(resource) {
+    return globalThis.HTMLVideoElement && resource instanceof HTMLVideoElement;
+  }
+};
+_VideoSource.extension = ExtensionType.TextureSource;
+_VideoSource.defaultOptions = {
+  ...TextureSource.defaultOptions,
+  /** If true, the video will start loading immediately. */
+  autoLoad: true,
+  /** If true, the video will start playing as soon as it is loaded. */
+  autoPlay: true,
+  /** The number of times a second to update the texture from the video. Leave at 0 to update at every render. */
+  updateFPS: 0,
+  /** If true, the video will be loaded with the `crossorigin` attribute. */
+  crossorigin: true,
+  /** If true, the video will loop when it ends. */
+  loop: false,
+  /** If true, the video will be muted. */
+  muted: true,
+  /** If true, the video will play inline. */
+  playsinline: true,
+  /** If true, the video will be preloaded. */
+  preload: false
+};
+_VideoSource.MIME_TYPES = {
+  ogv: "video/ogg",
+  mov: "video/quicktime",
+  m4v: "video/mp4"
+};
+var VideoSource = _VideoSource;
+
+// node_modules/pixi.js/lib/assets/cache/Cache.mjs
+init_warn();
+
+// node_modules/pixi.js/lib/assets/utils/convertToList.mjs
+var convertToList = (input, transform, forceTransform = false) => {
+  if (!Array.isArray(input)) {
+    input = [input];
+  }
+  if (!transform) {
+    return input;
+  }
+  return input.map((item) => {
+    if (typeof item === "string" || forceTransform) {
+      return transform(item);
+    }
+    return item;
+  });
+};
+
+// node_modules/pixi.js/lib/assets/cache/Cache.mjs
+var CacheClass = class {
+  constructor() {
+    this._parsers = [];
+    this._cache = new Map();
+    this._cacheMap = new Map();
+  }
+  /** Clear all entries. */
+  reset() {
+    this._cacheMap.clear();
+    this._cache.clear();
+  }
+  /**
+   * Check if the key exists
+   * @param key - The key to check
+   */
+  has(key) {
+    return this._cache.has(key);
+  }
+  /**
+   * Fetch entry by key
+   * @param key - The key of the entry to get
+   */
+  get(key) {
+    const result = this._cache.get(key);
+    if (!result) {
+      warn(`[Assets] Asset id ${key} was not found in the Cache`);
+    }
+    return result;
+  }
+  /**
+   * Set a value by key or keys name
+   * @param key - The key or keys to set
+   * @param value - The value to store in the cache or from which cacheable assets will be derived.
+   */
+  set(key, value) {
+    const keys = convertToList(key);
+    let cacheableAssets;
+    for (let i = 0; i < this.parsers.length; i++) {
+      const parser = this.parsers[i];
+      if (parser.test(value)) {
+        cacheableAssets = parser.getCacheableAssets(keys, value);
+        break;
+      }
+    }
+    const cacheableMap = new Map(Object.entries(cacheableAssets || {}));
+    if (!cacheableAssets) {
+      keys.forEach((key2) => {
+        cacheableMap.set(key2, value);
+      });
+    }
+    const cacheKeys = [...cacheableMap.keys()];
+    const cachedAssets = {
+      cacheKeys,
+      keys
+    };
+    keys.forEach((key2) => {
+      this._cacheMap.set(key2, cachedAssets);
+    });
+    cacheKeys.forEach((key2) => {
+      const val = cacheableAssets ? cacheableAssets[key2] : value;
+      if (this._cache.has(key2) && this._cache.get(key2) !== val) {
+        warn("[Cache] already has key:", key2);
+      }
+      this._cache.set(key2, cacheableMap.get(key2));
+    });
+  }
+  /**
+   * Remove entry by key
+   *
+   * This function will also remove any associated alias from the cache also.
+   * @param key - The key of the entry to remove
+   */
+  remove(key) {
+    if (!this._cacheMap.has(key)) {
+      warn(`[Assets] Asset id ${key} was not found in the Cache`);
+      return;
+    }
+    const cacheMap2 = this._cacheMap.get(key);
+    const cacheKeys = cacheMap2.cacheKeys;
+    cacheKeys.forEach((key2) => {
+      this._cache.delete(key2);
+    });
+    cacheMap2.keys.forEach((key2) => {
+      this._cacheMap.delete(key2);
+    });
+  }
+  /**
+   * All loader parsers registered
+   * @advanced
+   */
+  get parsers() {
+    return this._parsers;
+  }
+};
+var Cache = new CacheClass();
+
+// node_modules/pixi.js/lib/rendering/renderers/shared/texture/utils/textureFrom.mjs
+init_Extensions();
+init_TextureSource();
+init_Texture();
+var sources = [];
+extensions.handleByList(ExtensionType.TextureSource, sources);
+function textureSourceFrom(options = {}) {
+  const hasResource = options && options.resource;
+  const res = hasResource ? options.resource : options;
+  const opts = hasResource ? options : { resource: options };
+  for (let i = 0; i < sources.length; i++) {
+    const Source = sources[i];
+    if (Source.test(res)) {
+      return new Source(opts);
+    }
+  }
+  throw new Error(`Could not find a source type for resource: ${opts.resource}`);
+}
+function resourceToTexture(options = {}, skipCache = false) {
+  const hasResource = options && options.resource;
+  const resource = hasResource ? options.resource : options;
+  const opts = hasResource ? options : { resource: options };
+  if (!skipCache && Cache.has(resource)) {
+    return Cache.get(resource);
+  }
+  const texture = new Texture({ source: textureSourceFrom(opts) });
+  texture.on("destroy", () => {
+    if (Cache.has(resource)) {
+      Cache.remove(resource);
+    }
+  });
+  if (!skipCache) {
+    Cache.set(resource, texture);
+  }
+  return texture;
+}
+function textureFrom(id, skipCache = false) {
+  if (typeof id === "string") {
+    return Cache.get(id);
+  } else if (id instanceof TextureSource) {
+    return new Texture({ source: id });
+  }
+  return resourceToTexture(id, skipCache);
+}
+Texture.from = textureFrom;
+TextureSource.from = textureSourceFrom;
+
+// node_modules/pixi.js/lib/rendering/init.mjs
+extensions.add(
+  AlphaMask,
+  ColorMask,
+  StencilMask,
+  VideoSource,
+  ImageSource,
+  CanvasSource,
+  BufferImageSource
+);
 
 // node_modules/pixi.js/lib/app/init.mjs
 init_Extensions();
@@ -39372,7 +33752,7 @@ extensions.add(ResizePlugin);
 extensions.add(TickerPlugin);
 
 // pixi-entry.js
-init_init7();
+init_init();
 
 // node_modules/pixi.js/lib/scene/sprite-tiling/init.mjs
 init_Extensions();
@@ -39474,7 +33854,7 @@ CanvasTilingSpritePipe.extension = {
 init_Extensions();
 init_getAdjustedBlendModeBlend();
 init_State();
-init_types();
+init_types2();
 init_GCManagedHash();
 init_colorToUniform();
 
@@ -41810,7 +36190,7 @@ function getCanvasFillStyle(fillStyle, context2, textMetrics, padding = 0, offse
 }
 
 // node_modules/pixi.js/lib/scene/text/canvas/CanvasTextGenerator.mjs
-var tempRect5 = new Rectangle();
+var tempRect3 = new Rectangle();
 function countSpaces(text) {
   let count2 = 0;
   for (let i = 0; i < text.length; i++) {
@@ -41842,7 +36222,7 @@ var CanvasTextGeneratorClass = class {
     const height = Math.ceil(Math.ceil(Math.max(1, measured.height) + padding * 2) * resolution);
     const canvasAndContext = CanvasPool.getOptimalCanvasAndContext(width, height);
     this._renderTextToCanvas(style, padding, resolution, canvasAndContext, measured);
-    const frame = style.trim ? getCanvasBoundingBox({ canvas: canvasAndContext.canvas, width, height, resolution: 1, output: tempRect5 }) : tempRect5.set(0, 0, width, height);
+    const frame = style.trim ? getCanvasBoundingBox({ canvas: canvasAndContext.canvas, width, height, resolution: 1, output: tempRect3 }) : tempRect3.set(0, 0, width, height);
     return {
       canvasAndContext,
       frame
@@ -42856,8 +37236,34 @@ function convertV7Tov8Style(style) {
   }
 }
 
+// node_modules/pixi.js/lib/scene/text/utils/getPo2TextureFromSource.mjs
+init_TexturePool();
+init_Bounds();
+var tempBounds2 = new Bounds();
+function getPo2TextureFromSource(image, width, height, resolution, autoGenerateMipmaps = false, scaleMode) {
+  const bounds = tempBounds2;
+  bounds.minX = 0;
+  bounds.minY = 0;
+  bounds.maxX = image.width / resolution | 0;
+  bounds.maxY = image.height / resolution | 0;
+  const texture = TexturePool.getOptimalTexture({
+    width: bounds.width,
+    height: bounds.height,
+    resolution,
+    autoGenerateMipmaps,
+    scaleMode
+  });
+  texture.source.uploadMethodId = "image";
+  texture.source.resource = image;
+  texture.source.alphaMode = "premultiply-alpha-on-upload";
+  texture.frame.width = width / resolution;
+  texture.frame.height = height / resolution;
+  texture.source.emit("update", texture.source);
+  texture.updateUvs();
+  return texture;
+}
+
 // node_modules/pixi.js/lib/scene/text/shared/AbstractTextSystem.mjs
-init_getPo2TextureFromSource();
 var AbstractTextSystem = class {
   constructor(renderer, retainCanvasContext) {
     this._activeTextures = {};
@@ -42918,17 +37324,17 @@ var AbstractTextSystem = class {
    * @param texture - The texture to be returned.
    */
   returnTexture(texture) {
-    const source3 = texture.source;
-    const resource = source3.resource;
+    const source2 = texture.source;
+    const resource = source2.resource;
     if (this._retainCanvasContext && resource?.getContext) {
       const context2 = resource.getContext("2d");
       if (context2) {
         CanvasTextGenerator.returnCanvasAndContext({ canvas: resource, context: context2 });
       }
     }
-    source3.resource = null;
-    source3.uploadMethodId = "unknown";
-    source3.alphaMode = "no-premultiply-alpha";
+    source2.resource = null;
+    source2.uploadMethodId = "unknown";
+    source2.alphaMode = "no-premultiply-alpha";
     TexturePool.returnTexture(texture);
   }
   /**
@@ -43142,7 +37548,7 @@ async function autoDetectRenderer(options) {
   for (let i = 0; i < preferredOrder.length; i++) {
     const rendererType = preferredOrder[i];
     if (rendererType === "webgpu" && await isWebGPUSupported()) {
-      const { WebGPURenderer: WebGPURenderer2 } = await Promise.resolve().then(() => (init_webgpu_stub(), webgpu_stub_exports));
+      const { WebGPURenderer: WebGPURenderer2 } = await Promise.resolve().then(() => (init_stub_0(), stub_0_exports));
       RendererClass = WebGPURenderer2;
       finalOptions = { ...options, ...options.webgpu };
       break;
@@ -43854,7 +38260,6 @@ var Text = class extends AbstractText {
 init_Texture();
 
 // node_modules/pixi.js/lib/scene/sprite-tiling/TilingSprite.mjs
-init_Cache();
 init_ObservablePoint();
 init_Texture();
 init_deprecation();
@@ -44062,15 +38467,15 @@ var _TilingSprite = class _TilingSprite2 extends ViewContainer {
    * @see {@link Texture.from} For texture creation details
    * @see {@link Assets} For asset loading and management
    */
-  static from(source3, options = {}) {
-    if (typeof source3 === "string") {
+  static from(source2, options = {}) {
+    if (typeof source2 === "string") {
       return new _TilingSprite2({
-        texture: Cache.get(source3),
+        texture: Cache.get(source2),
         ...options
       });
     }
     return new _TilingSprite2({
-      texture: source3,
+      texture: source2,
       ...options
     });
   }
