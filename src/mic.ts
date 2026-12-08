@@ -9,8 +9,8 @@ export function makeContext(): AudioContext {
   return new Ctor({ latencyHint: 'interactive' });
 }
 
-/** Safari/iOS keep the context suspended until a gesture, and re-suspend it
- *  after the tab is backgrounded. Call from a tap and on visibilitychange. */
+// Safari/iOS keep the context suspended until a gesture, and re-suspend it
+// after the tab is backgrounded. Call from a tap and on visibilitychange.
 export async function unlock(ctx: AudioContext) {
   if (ctx.state !== 'running') {
     // resume() can hang forever with no output device; never let it block the start
@@ -54,7 +54,7 @@ export class Mic {
   private f32: Float32Array<ArrayBuffer> | null = null;
   private u8!: Uint8Array<ArrayBuffer>;
   ready = false;
-  /** smoothed level in dBFS, about -90 (silence) to 0 (clipping) */
+  // smoothed level in dBFS, about -90 (silence) to 0 (clipping)
   db = -90;
   private stream: MediaStream | null = null;
   private src: MediaStreamAudioSourceNode | null = null;
@@ -76,7 +76,7 @@ export class Mic {
     this.stream.getAudioTracks().forEach((t) => t.addEventListener('ended', () => { this.ready = false; }));
   }
 
-  /** Let go of the microphone: stop every track so the browser's mic light goes out. */
+  // Let go of the microphone: stop every track so the browser's mic light goes out.
   stop() {
     this.ready = false;
     this.db = -90;
@@ -85,10 +85,10 @@ export class Mic {
     this.stream?.getTracks().forEach((t) => { try { t.stop(); } catch { /* ignore */ } });
   }
 
-  /** for the test rig: state of the tracks of the last stream */
+  // for the test rig: state of the tracks of the last stream
   trackStates(): string[] { return this.stream ? this.stream.getAudioTracks().map((t) => t.readyState) : []; }
 
-  /** call once per frame */
+  // call once per frame
   sample(): number {
     if (!this.ready) return this.db;
     let sum = 0;

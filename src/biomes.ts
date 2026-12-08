@@ -33,7 +33,7 @@ export const lerpColor = (a: number, b: number, t: number) => {
   return ((ar + (br - ar) * t) << 16) | ((ag + (bg - ag) * t) << 8) | (ab + (bb - ab) * t) | 0;
 };
 
-/** sky colour at an altitude (0..1), blended smoothly between biomes */
+// sky colour at an altitude (0..1), blended smoothly between biomes
 export function skyAt(alt: number): { top: number; bottom: number } {
   const fl = floorsOf(alt);
   let i = 0;

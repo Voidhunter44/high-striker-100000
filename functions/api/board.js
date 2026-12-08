@@ -18,7 +18,7 @@ async function sha(s) {
   return [...new Uint8Array(b)].slice(0, 6).map((x) => x.toString(16).padStart(2, '0')).join('');
 }
 
-/** best effort limiter on the edge cache, so it costs no KV writes */
+// best effort limiter on the edge cache, so it costs no KV writes
 async function limited(ip, kind, seconds, max) {
   const cache = caches.default;
   const key = new Request(`https://limit.invalid/${kind}/${ip}`);
@@ -35,7 +35,7 @@ async function load(kv, key) {
   try { const a = JSON.parse(raw); return Array.isArray(a) ? a : []; } catch { return []; }
 }
 
-/** returns { list, changed, rank } */
+// returns { list, changed, rank }
 function place(list, p, h, s) {
   const i = list.findIndex((e) => e.p === p);
   if (i >= 0) {

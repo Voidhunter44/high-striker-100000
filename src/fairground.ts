@@ -26,8 +26,8 @@ export function plain(txt: string, size: number, fill: number, font = 'Rye', wra
   return t;
 }
 
-/** Lettering. Static words are set glyph by glyph, each a little off in size, slant, baseline and spacing,
- *  like a sign painter working freehand. Dynamic text (empty or wrapped) stays a plain Text. */
+// Lettering. Static words are set glyph by glyph, each a little off in size, slant, baseline and spacing,
+// like a sign painter working freehand. Dynamic text (empty or wrapped) stays a plain Text.
 export function title(txt: string, size: number, fill: number, _font = 'Rye', stroke = INK, sw = 0, wrap = 0): Container {
   const font = 'Rye';
   if (!txt || wrap > 0) {
@@ -238,7 +238,7 @@ function crate(c: Container, x: number, y: number, s: number, seed: number) {
   c.addChild(g);
 }
 
-/** Everything at ground level: distant hills to the foreground crowd. Origin is the ground line, x centred. */
+// Everything at ground level: distant hills to the foreground crowd. Origin is the ground line, x centred.
 export function buildFairground(): Container {
   const c = new Container();
   const r = rng(4242);
@@ -338,11 +338,11 @@ export function buildFairground(): Container {
   return c;
 }
 
-/** the strongman machine itself, base and a tall post with brass plates.
- *  The post is a stack of sawn planks, not one machined extrusion: it narrows a
- *  little toward the top, wanders a hair off plumb, each plank butts the next with
- *  its own step and seam, and the face carries knots, grain that wavers, a worn
- *  rub strip where the puck rides, and a couple of mended repairs. */
+// the strongman machine itself, base and a tall post with brass plates.
+// The post is a stack of sawn planks, not one machined extrusion: it narrows a
+// little toward the top, wanders a hair off plumb, each plank butts the next with
+// its own step and seam, and the face carries knots, grain that wavers, a worn
+// rub strip where the puck rides, and a couple of mended repairs.
 export function buildTower(top: number, marks: { y: number; text: string }[]): Container {
   const c = new Container();
   const H = -top; // post height in px (base at y=0, rising to -H)
@@ -462,7 +462,7 @@ export function buildTower(top: number, marks: { y: number; text: string }[]): C
   return c;
 }
 
-/** arched masthead lettering: each letter placed on an arc with its own bounce, a second ink plate underneath */
+// arched masthead lettering: each letter placed on an arc with its own bounce, a second ink plate underneath
 export function buildSign(): Container {
   const c = new Container();
   const word = 'HIGH STRIKER';

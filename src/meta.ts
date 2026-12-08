@@ -23,7 +23,7 @@ const today = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-/** the same mark for everyone on a given date: a floor count somewhere between a rooftop and the moon */
+// the same mark for everyone on a given date: a floor count somewhere between a rooftop and the moon
 export function dailyMark(): number {
   const s = today();
   let h = 2166136261;
@@ -51,7 +51,7 @@ export function touchStreak(): number {
 export const dailyBeaten = () => { try { return localStorage.getItem('hs-mark-done') === today(); } catch { return false; } };
 export const setDailyBeaten = () => { try { localStorage.setItem('hs-mark-done', today()); } catch { /* private mode */ } };
 
-/** a printed score poster, drawn on a plain canvas but jittered like a hand print */
+// a printed score poster, drawn on a plain canvas but jittered like a hand print
 export async function shareCard(floors: number, bestRank: string, streak: number): Promise<void> {
   try { await document.fonts.load('80px Rye'); } catch { /* fall back */ }
   const W = 900, H = 1200;
@@ -63,7 +63,7 @@ export async function shareCard(floors: number, bestRank: string, streak: number
   const INK = '#2b1a16';
   const poly = (pts: number[][], j = 3) => pts.map(([x, y]) => [x + (R() - 0.5) * j, y + (R() - 0.5) * j]);
   const path = (pts: number[][], close = true) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); if (close) g.closePath(); };
-  /** edges broken into short pieces, each nudged, like a pen that never goes straight */
+  // edges broken into short pieces, each nudged, like a pen that never goes straight
   const loose = (pts: number[][], seg = 22, j = 2.4) => {
     const out: number[][] = [];
     for (let i = 0; i < pts.length; i++) {

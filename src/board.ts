@@ -7,9 +7,9 @@ const LIVE = 'https://high-striker-100000.pages.dev';
 const LIVE_HOST = 'high-striker-100000.pages.dev';
 const base = () => (/pages\.dev$|^localhost$|^127\./.test(location.hostname) ? '' : LIVE);
 
-/** Branch previews on *.pages.dev share this project's production KV binding, so a
- *  preview must never read or write the live board. There it is local-only: the
- *  overlay says so and no request to /api/board leaves the page. */
+// Branch previews on *.pages.dev share this project's production KV binding, so a
+// preview must never read or write the live board. There it is local-only: the
+// overlay says so and no request to /api/board leaves the page.
 export const boardOff = () => /(^|\.)pages\.dev$/.test(location.hostname) && location.hostname !== LIVE_HOST;
 const rnd = (n: number) => Math.floor(Math.random() * n);
 
@@ -43,7 +43,7 @@ export async function fetchBoard(): Promise<Board | null> {
   } catch { return null; }
 }
 
-/** Sends only when the score beats what this device already sent. */
+// Sends only when the score beats what this device already sent.
 export async function submit(floors: number): Promise<Board | null> {
   if (boardOff()) return null;
   try {
