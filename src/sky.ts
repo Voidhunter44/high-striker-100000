@@ -1,7 +1,7 @@
 import { Container, Graphics } from 'pixi.js';
-import { INK, rng } from './art';
-import { PAL, title } from './fairground';
-import { blob, loop, pen, wash } from './sketch';
+import { INK, rng } from './art.js';
+import { PAL, title } from './fairground.js';
+import { blob, loop, pen, wash } from './sketch.js';
 
 // The sky, drawn the way the crowd is: loose pen lines, colour laid down
 // separately and slightly off, no two things built from the same template.

@@ -1,14 +1,14 @@
 import { Application, Container, Culler, Graphics, Texture, TilingSprite, Rectangle } from 'pixi.js';
-import { Mic, makeContext, unlock } from './mic';
-import { Sound } from './sound';
-import { BIOMES, MAX_FLOORS, altOf, biomeAt, floorsOf, skyAt } from './biomes';
-import { WORLD_H, buildWorld, label, INK, yOfAlt } from './world';
-import { PAL, plain } from './fairground';
-import { shape, rng } from './art';
-import { dailyBeaten, dailyMark, rankOf, setDailyBeaten, shareCard, touchStreak } from './meta';
-import { blob, loop, pen, wash } from './sketch';
-import { buildCameos } from './cameos';
-import { boardOff, fetchBoard, myHandle, submit, type Board } from './board';
+import { Mic, makeContext, unlock } from './mic.js';
+import { Sound } from './sound.js';
+import { BIOMES, MAX_FLOORS, altOf, biomeAt, floorsOf, skyAt } from './biomes.js';
+import { WORLD_H, buildWorld, label, INK, yOfAlt } from './world.js';
+import { PAL, plain } from './fairground.js';
+import { shape, rng } from './art.js';
+import { dailyBeaten, dailyMark, rankOf, setDailyBeaten, shareCard, touchStreak } from './meta.js';
+import { blob, loop, pen, wash } from './sketch.js';
+import { buildCameos } from './cameos.js';
+import { boardOff, fetchBoard, myHandle, submit, type Board } from './board.js';
 
 const VW = 720, VH = 1280; // logical portrait stage, scaled to any screen
 

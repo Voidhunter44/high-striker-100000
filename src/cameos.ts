@@ -1,7 +1,7 @@
 import { Container } from 'pixi.js';
-import { blob, loop, pen, wash } from './sketch';
-import { INK } from './art';
-import { PAL } from './fairground';
+import { blob, loop, pen, wash } from './sketch.js';
+import { INK } from './art.js';
+import { PAL } from './fairground.js';
 
 // Extra fairground visitors that turn up once you have climbed high enough.
 // Same pen and wash tools as the rest of the crowd. Feet at (0,0).

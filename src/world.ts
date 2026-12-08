@@ -1,8 +1,8 @@
 import { Container } from 'pixi.js';
-import { BIOMES, altOf } from './biomes';
-import { INK, rng, shape, ellipsePts } from './art';
-import { PAL, buildFairground, buildSign, buildTower, plain, title } from './fairground';
-import { banner, buildSky } from './sky';
+import { BIOMES, altOf } from './biomes.js';
+import { INK, rng, shape, ellipsePts } from './art.js';
+import { PAL, buildFairground, buildSign, buildTower, plain, title } from './fairground.js';
+import { banner, buildSky } from './sky.js';
 
 export { INK };
 export const WORLD_H = 9000; // pixels from the ground to the bell

@@ -1,5 +1,5 @@
 import { Container, Graphics } from 'pixi.js';
-import { INK, rng } from './art';
+import { INK, rng } from './art.js';
 
 // A small pen. Strokes are lists of loose points (x, y), like waypoints a hand
 // would hit. The pen smooths between them, swells and thins with pressure,
