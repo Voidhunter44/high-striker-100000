@@ -1,10 +1,14 @@
 import { Application, Container, Culler, Graphics, Texture, TilingSprite, Rectangle } from 'pixi.js';
 import { Mic, makeContext, unlock } from './mic';
 import { Sound } from './sound';
-import { MAX_FLOORS, altOf, biomeAt, floorsOf, skyAt } from './biomes';
+import { BIOMES, MAX_FLOORS, altOf, biomeAt, floorsOf, skyAt } from './biomes';
 import { WORLD_H, buildWorld, label, INK, yOfAlt } from './world';
 import { PAL, plain } from './fairground';
 import { shape } from './art';
+import { dailyBeaten, dailyMark, rankOf, setDailyBeaten, shareCard, touchStreak } from './meta';
+import { loop, pen, wash } from './sketch';
+import { buildCameos } from './cameos';
+import { fetchBoard, myHandle, submit, type Board } from './board';
 
 const VW = 720, VH = 1280; // logical portrait stage, scaled to any screen
 
@@ -99,9 +103,9 @@ async function boot() {
 
   // ---- HUD ----
   const counter = label('0', 120, 0xfff3d6, INK, 14);
-  counter.position.set(VW / 2, 120);
+  counter.position.set(VW / 2, 120); counter.rotation = -0.022;
   const sub = label('FLOORS', 36, 0xf6d23a, INK, 8);
-  sub.position.set(VW / 2, 200);
+  sub.position.set(VW / 2, 200); sub.rotation = 0.015;
   const biomeTxt = label('', 34, 0xfff3d6, INK, 7);
   biomeTxt.position.set(VW / 2, 250);
   const prompt = plain('', 64, PAL.red, 'Rye', 560);
@@ -130,39 +134,127 @@ async function boot() {
     plate.addChild(prompt, small);
   }
   plate.position.set(VW / 2, PLATE_Y);
-  const best = label('', 30, 0xf6d23a, INK, 6);
+  const best = label('', 25, 0xf6d23a, INK, 6);
   best.position.set(VW / 2, VH - 36);
-  const meterBack = new Graphics();
-  meterBack.roundRect(30, VH - 110, VW - 60, 36, 18).fill(0x3a2620);
-  meterBack.stroke({ width: 5, color: INK });
+  const shareBtn = new Container();
+  {
+    const bp = [-92, -22, 90, -26, 96, 2, 88, 24, -90, 26, -98, 0];
+    shape(shareBtn, bp, PAL.mustard, { seed: 555, amp: 2, w: 4.5, shade: 0x9a6a14, light: 0xfff0b0 });
+    const t = plain('SHARE CARD', 26, PAL.navy, 'Rye', 0, 0xfff3d6, 0);
+    shareBtn.addChild(t);
+    shareBtn.visible = false;
+  }
+  const boardBtn = new Container();
+  {
+    const bp = [-80, -20, 78, -24, 84, 2, 76, 22, -78, 24, -86, 0];
+    shape(boardBtn, bp, PAL.teal, { seed: 777, amp: 2, w: 4.5, shade: 0x0f4a4a, light: 0x9fe0d8 });
+    boardBtn.addChild(plain('BOARD', 26, PAL.cream, 'Rye', 0, INK, 4));
+    boardBtn.visible = false;
+  }
+  // board overlay
+  const boardView = new Container();
+  boardView.visible = false;
+  let boardTab: 'day' | 'all' = 'day', boardData: Board | null = null, boardState: 'load' | 'fail' | 'ok' = 'load';
+  const tabBtns: Container[] = [];
+  function drawBoard() {
+    boardView.removeChildren().forEach((c) => c.destroy({ children: true }));
+    const dim = new Graphics(); dim.rect(-VW, -VH, VW * 3, VH * 3).fill({ color: 0x1a1020, alpha: 0.82 });
+    boardView.addChild(dim);
+    const card = new Container(); card.position.set(VW / 2, VH / 2);
+    { const cp = [-300, -470, 296, -476, 304, 0, 298, 470, -296, 476, -304, 10]; wash(card, cp, PAL.cream, 901, 6); for (let k = 0; k < cp.length; k += 2) { const j = (k + 2) % cp.length; pen(card, [cp[k], cp[k + 1], (cp[k] + cp[j]) / 2 + 2, (cp[k + 1] + cp[j + 1]) / 2 - 2, cp[j], cp[j + 1]], 6, 902 + k); } }
+    card.addChild(Object.assign(plain('TOP SCORES', 50, PAL.red, 'Rye', 0, INK, 5), { y: -410 }));
+    tabBtns.length = 0;
+    (['day', 'all'] as const).forEach((k, i) => {
+      const t = new Container(); t.position.set(i ? 130 : -130, -330);
+      const on = boardTab === k;
+      { const tp = [-110, -22, 108, -26, 114, 2, 106, 24, -108, 26, -116, 0]; wash(t, tp, on ? PAL.mustard : PAL.cream2, 910 + i, 3); for (let k = 0; k < tp.length; k += 2) { const j = (k + 2) % tp.length; pen(t, [tp[k], tp[k + 1], tp[j], tp[j + 1]], on ? 4 : 3, 920 + i * 20 + k); } }
+      t.addChild(plain(k === 'day' ? 'TODAY' : 'ALL TIME', 26, PAL.navy, 'Rye', 0, 0xfff3d6, 0));
+      (t as Container & { k?: string }).k = k;
+      card.addChild(t); tabBtns.push(t);
+    });
+    const rows = boardData ? boardData[boardTab].slice(0, 10) : [];
+    if (boardState !== 'ok' || !rows.length) {
+      card.addChild(Object.assign(plain(boardState === 'load' ? 'LISTENING...' : boardState === 'fail' ? 'CAN\'T REACH THE BOARD.' : 'NO SCORES YET.', 28, PAL.navy, 'Rye', 440, 0xfff3d6, 0), { y: 0 }));
+    }
+    const me = myHandle();
+    rows.forEach((r, i) => {
+      const y = -250 + i * 56 + (i % 2 ? 1 : -1);
+      if (r.h === me) { const hl = new Graphics(); hl.rect(-270, y - 24, 540, 48).fill({ color: 0xf6d23a, alpha: 0.55 }); card.addChild(hl); }
+      const a = plain(`${i + 1}`, 26, PAL.red, 'Rye', 0, INK, 0); a.anchor.set(0, 0.5); a.position.set(-270, y);
+      const b = plain(r.h, 24, PAL.navy, 'Rye', 0, INK, 0); b.anchor.set(0, 0.5); b.position.set(-215, y);
+      const c = plain(r.s.toLocaleString('en-US'), 26, PAL.navy, 'Rye', 0, INK, 0); c.anchor.set(1, 0.5); c.position.set(270, y);
+      card.addChild(a, b, c);
+    });
+    card.addChild(Object.assign(plain('TAP OUTSIDE TO CLOSE', 20, PAL.navy, 'Rye', 0, INK, 0), { y: 430, alpha: 0.7 }));
+    boardView.addChild(card);
+    (boardView as Container & { card?: Container }).card = card;
+  }
+  async function openBoard() {
+    boardView.visible = true; boardState = 'load'; boardData = null; drawBoard();
+    const d = await fetchBoard();
+    if (!boardView.visible) return;
+    boardData = d; boardState = d ? 'ok' : 'fail'; drawBoard();
+  }
+  const hitC = (c: Container, e: PointerEvent, pad = 14) => { const b = c.getBounds(); return c.visible && e.clientX > b.x - pad && e.clientX < b.x + b.width + pad && e.clientY > b.y - pad && e.clientY < b.y + b.height + pad; };
+  const meterBack = new Container();
+  {
+    const mp = [30, VH - 112, VW / 2, VH - 109, VW - 31, VH - 113, VW - 28, VH - 92, VW - 32, VH - 73, VW / 2 + 40, VH - 76, 33, VH - 72, 27, VH - 92];
+    wash(meterBack, mp, 0x3a2620, 41, 2);
+    for (let k = 0; k < mp.length; k += 2) { const j = (k + 2) % mp.length; pen(meterBack, [mp[k], mp[k + 1], mp[j], mp[j + 1]], 5, 60 + k); }
+  }
   const meter = new Graphics();
-  hud.addChild(counter, sub, biomeTxt, plate, best, meterBack, meter);
+  hud.addChild(counter, sub, biomeTxt, plate, best, shareBtn, boardBtn, meterBack, meter, boardView);
 
   // ---- state ----
   let state: State = 'start';
   let ctx: AudioContext | null = null;
   let snd: Sound | null = null;
+  let lastBi = -1;
   const mic = new Mic();
   let micOk = false;
-  let held = false; // pointer / space fallback
 
-  let lo = -60, hi = -20; // calibration: whisper-ish floor, scream ceiling (dB)
-  let calibStep = 0, calibT = 0, calibPeak = -90;
-  const calibPeaks: number[] = [];
-  const CAL = [
-    { say: 'WHISPER', secs: 1.8 },
-    { say: 'TALK', secs: 1.8 },
-    { say: 'SCREAM', secs: 2.2 },
-  ];
+  // Fixed scale, no calibration. Loudness is read straight off the mic (raw, no noise
+  // suppression or auto gain), so a scream scores the same in a quiet room or a loud one.
+  // The room level is only tracked to tell when a scream starts and stops.
+  const lo = -46, hi = -6; // dBFS: a loud talk is near the floor, only a near-clipping scream tops it out
+  let settleT = 0; // brief first listen: learn the room before the first scream can start
+  let ambient = -70; // slow-moving room level in dB, frozen while you scream
+  localStorage.removeItem('hs-cal');
+  const heard = () => mic.db > ambient + 6;
 
   let bestFloors = Number(localStorage.getItem('hs-best') || 0);
-  const refreshBest = () => { best.text = bestFloors ? `BEST: ${bestFloors.toLocaleString('en-US')} FLOORS` : ''; };
+  const streak = touchStreak();
+  const mark = dailyMark();
+  const refreshBest = () => {
+    const mk = dailyBeaten() ? 'TODAY\'S MARK BEATEN' : `TODAY\'S MARK ${mark.toLocaleString('en-US')}`;
+    best.text = (bestFloors ? `BEST ${bestFloors.toLocaleString('en-US')}. ` : '') + mk + (streak > 1 ? `. DAY ${streak}` : '');
+    flag.visible = bestFloors > 0;
+    for (const cm of cameos) cm.node.visible = bestFloors >= cm.at;
+    flag.y = yOfAlt(altOf(bestFloors)) - 120;
+  };
+  const cameos = buildCameos();
+  cameos.forEach((cm) => world.addChild(cm.node));
+  // personal best: a little pennant planted on the pole
+  const flag = new Container();
+  {
+    const fl = new Container();
+    pen(fl, [0, 0, 1, -50, -1, -100], 4, 91);
+    const pn = [2, -100, 70, -88, 56, -76, 72, -62, 2, -56];
+    wash(fl, pn, PAL.red, 92, 3); loop(fl, pn, 3, 93);
+    const t = plain('BEST', 22, 0xfff3d6, 'Rye', 0, INK, 5);
+    t.position.set(32, -78);
+    t.rotation = 0.06;
+    fl.addChild(t);
+    fl.position.set(26, 0);
+    flag.addChild(fl);
+    world.addChild(flag);
+  }
   refreshBest();
 
   let effort = 0, tAbove = 0, quietT = 0, chargeT = 0;
   let floors = 0, shownFloors = 0, altNow = 0, camAlt = 0, hangT = 0, fallT = 0, fallFrom = 0;
   let level = 0; // 0..1 normalized current loudness
-  let whooshed = false, shake = 0;
+  let whooshed = false, shake = 0, lastResult = 0;
 
   const norm = (db: number) => Math.max(0, Math.min(1.15, (db - lo) / (hi - lo)));
   const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
@@ -174,49 +266,82 @@ async function boot() {
     state = 'ready';
     effort = tAbove = quietT = chargeT = 0;
     floors = 0; altNow = 0; fallT = 0; whooshed = false;
-    setText(micOk ? 'SCREAM' : 'HOLD TO SCREAM', micOk ? 'LOUDER GOES HIGHER. LONGER GOES FARTHER.' : 'NO MIC. HOLD A TAP OR THE SPACE BAR.');
+    setText('GO', 'YELL INTO THE MIC. HOLD IT.');
   }
+
+  // The mic is only open while a run is live. It is let go the moment the run ends,
+  // or the tab is hidden or left, and asked for again at the next run.
+  let micReleased = false, lastCtx: AudioContext | null = null, closeTimer = 0;
+  function releaseMic(closeNow: boolean) {
+    mic.stop();
+    if (micOk) micReleased = true;
+    const c = ctx;
+    if (!c) return;
+    lastCtx = c;
+    const shut = () => { if (ctx === c && micReleased) { ctx = null; snd = null; } void c.close().catch(() => {}); };
+    clearTimeout(closeTimer);
+    if (closeNow) shut(); else closeTimer = window.setTimeout(shut, 4500); // let the bell finish ringing
+  }
+  function leave() {
+    if (asking || !micOk || micReleased) return;
+    if (state === 'ready' || state === 'charge' || state === 'hang' || state === 'fall') {
+      // abandon a run in progress: a half-finished scream is not a score
+      state = 'start'; floors = 0; shownFloors = 0; altNow = 0; fallFrom = 0; hangT = 0; fallT = 0;
+      setText('TAP TO START', 'ALLOW THE MIC, THEN YELL.');
+    }
+    releaseMic(true);
+  }
+  window.addEventListener('pagehide', leave);
+  window.addEventListener('blur', leave);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); });
 
   let asking = false;
   async function begin() {
     if (asking) return;
     asking = true;
+    clearTimeout(closeTimer);
+    if (ctx && micReleased) { const old = ctx; ctx = null; snd = null; void old.close().catch(() => {}); }
     if (!ctx) { ctx = makeContext(); snd = new Sound(ctx); }
     await unlock(ctx);
     try {
       setText('ALLOW THE MIC', 'YOUR BROWSER WILL ASK. TAP ALLOW.');
       await Promise.race([mic.start(ctx), new Promise((_, rej) => setTimeout(() => rej(new Error('mic timeout')), 15000))]);
       micOk = true;
-      state = 'calib'; calibStep = 0; calibT = 0; calibPeak = -90;
-      setText(CAL[0].say, 'STEP 1 OF 3');
+      micReleased = false; ambient = -70; settleT = 0.8;
+      toReady();
     } catch {
       micOk = false;
-      setText('NO MIC', 'TAP AGAIN TO PLAY BY HOLDING');
       state = 'start';
-      small.text = 'MIC BLOCKED. TAP AGAIN TO HOLD INSTEAD.';
-      // second tap goes straight to play
-      (begin as unknown as { noMic?: boolean }).noMic = true;
+      setText('NO MIC', 'THIS GAME RUNS ON YOUR VOICE. ALLOW THE MIC, THEN TAP.');
     } finally {
       asking = false;
     }
   }
 
-  function press() {
-    held = true;
-    if (state === 'start') {
-      if ((begin as unknown as { noMic?: boolean }).noMic) { if (!ctx) { ctx = makeContext(); snd = new Sound(ctx); } void unlock(ctx!); toReady(); }
-      else void begin();
-    } else if (state === 'result') toReady();
+  function press(e?: PointerEvent) {
+    if (boardView.visible) {
+      if (e) {
+        const hit = tabBtns.find((t) => hitC(t, e));
+        if (hit) { boardTab = (hit as Container & { k?: string }).k as 'day' | 'all'; drawBoard(); return; }
+        const cb = (boardView as Container & { card?: Container }).card!.getBounds();
+        if (e.clientX > cb.x && e.clientX < cb.x + cb.width && e.clientY > cb.y && e.clientY < cb.y + cb.height) return;
+      }
+      boardView.visible = false; return;
+    }
+    if ((state === 'result' || state === 'start') && e && hitC(boardBtn, e)) { void openBoard(); return; }
+    if (state === 'result' && e && shareBtn.visible && (() => { const b = shareBtn.getBounds(); return e.clientX > b.x - 14 && e.clientX < b.x + b.width + 14 && e.clientY > b.y - 14 && e.clientY < b.y + b.height + 14; })()) {
+      void shareCard(lastResult, rankOf(lastResult), streak);
+      return;
+    }
+    // a tap only starts a run. Score comes from the microphone and nothing else.
+    if (state === 'start') void begin();
+    else if (state === 'result') { if (micReleased) void begin(); else toReady(); }
   }
-  const release = () => { held = false; };
-  window.addEventListener('pointerdown', press);
-  window.addEventListener('pointerup', release);
-  window.addEventListener('pointercancel', release);
-  window.addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); if (!held) press(); held = true; } });
-  window.addEventListener('keyup', (e) => { if (e.code === 'Space') release(); });
+  window.addEventListener('pointerdown', (e) => press(e));
+  window.addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) press(); } });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx) void unlock(ctx); });
 
-  setText('TAP TO START', 'SCREAM TO RING THE BELL.');
+  setText('TAP TO START', 'ALLOW THE MIC, THEN YELL.');
   prompt.style.fontSize = 60;
   counter.visible = false; sub.visible = false;
 
@@ -233,6 +358,9 @@ async function boot() {
     wroot.scale.set(sw);
     wroot.x = W / 2;
     wroot.y = W / VW < H / Hv ? (H - VH * sw) / 2 + VH * 0.66 * sw : H * (0.66 + 0.16 * t);
+    // keep the masthead on screen when a wide window pushes the scene down
+    const sg = (world as unknown as { sign?: Container }).sign;
+    if (sg) sg.y = Math.max(-790, (78 - wroot.y) / sw);
     // the prompt plate rides low on tall windows and moves up into the sky on wide ones
     plate.y = (H * (1 - 0.2 - 0.4 * t) - root.y) / s;
     best.y = (H - 30 * s - root.y) / s;
@@ -273,28 +401,19 @@ async function boot() {
 
     // input level
     if (micOk && mic.ready) level = norm(mic.sample());
-    else if (state !== 'start') level = held ? Math.min(1, level + dt / 1.6) : Math.max(0, level - dt * 3);
-    else level = 0;
-    if (micOk && !mic.ready && state !== 'start') { micOk = false; }
-
-    if (state === 'calib') {
-      // raw dB capture during calibration (norm isn't set yet)
-      calibT += dt;
-      calibPeak = Math.max(calibPeak, mic.db);
-      if (calibT >= CAL[calibStep].secs) {
-        calibPeaks.push(calibPeak);
-        calibStep++; calibT = 0; calibPeak = -90;
-        if (calibStep >= CAL.length) {
-          lo = Math.min(calibPeaks[0] + 3, calibPeaks[1] - 4);
-          hi = Math.max(calibPeaks[2], lo + 24);
-          localStorage.setItem('hs-cal', JSON.stringify({ lo, hi }));
-          toReady();
-        } else setText(CAL[calibStep].say, calibStep === 2 ? 'STEP 3 OF 3. AS LOUD AS YOU CAN' : 'STEP 2 OF 3. NORMAL VOICE');
-      }
-      level = Math.max(0, Math.min(1, (mic.db + 70) / 60));
+    else level = 0; // no mic, no score: touch and keys never move the meter
+    if (micOk && !mic.ready && state !== 'start' && !micReleased) {
+      micOk = false; state = 'start'; floors = 0; shownFloors = 0; altNow = 0;
+      setText('MIC LOST', 'PLUG IT IN OR ALLOW IT, THEN TAP.');
     }
 
-    if (state === 'ready' && level > 0.22) {
+    if (micOk && mic.ready && state !== 'charge' && state !== 'hang' && state !== 'fall') {
+      // falls quickly to a quiet room, creeps up to a loud one, never chases a scream
+      const d = mic.db;
+      if (settleT > 0) { settleT -= dt; ambient = settleT > 0.5 ? Math.min(-18, d) : Math.min(-18, d < ambient ? d : ambient + Math.min(d - ambient, 20 * dt)); } else ambient = d < ambient ? ambient + (d - ambient) * Math.min(1, dt * 3) : Math.min(-18, ambient + Math.min(d - ambient, 3 * dt));
+    }
+
+    if (state === 'ready' && settleT <= 0 && level > 0.2 && micOk && heard()) {
       state = 'charge'; chargeT = 0; tAbove = 0; quietT = 0; effort = 0;
       setText('', '');
       snd?.whoosh(3.2, 0.9); whooshed = true;
@@ -302,16 +421,21 @@ async function boot() {
 
     if (state === 'charge') {
       chargeT += dt;
-      if (level > 0.18) { tAbove += dt; quietT = 0; } else quietT += dt;
+      if (level > 0.18 && micOk && heard()) { tAbove += dt; quietT = 0; } else quietT += dt;
       const sustain = Math.min(1, tAbove / 1.8);
       const e = Math.min(1.1, level * 0.72 + level * sustain * 0.28 + (level > 1 ? (level - 1) * 0.4 : 0));
       effort = Math.max(effort, e);
       const target = Math.min(MAX_FLOORS, Math.max(0, floorsOf(Math.min(1, effort)) - 1));
       floors = Math.max(floors, target);
       altNow += (altOf(floors) - altNow) * Math.min(1, dt * 7);
+      snd?.climb(altNow, true);
+      const bi = BIOMES.indexOf(biomeAt(floors));
+      if (bi !== lastBi) { if (bi > lastBi && lastBi >= 0) snd?.chime(bi); lastBi = bi; }
       if (quietT > 0.35 || chargeT > 3.2) { state = 'hang'; hangT = 0; }
     }
 
+    if (state !== 'charge') snd?.climb(0, false);
+    if (state === 'ready') lastBi = -1;
     if (state === 'hang') {
       hangT += dt;
       altNow += (altOf(floors) - altNow) * Math.min(1, dt * 7);
@@ -321,7 +445,7 @@ async function boot() {
           bestFloors = Math.max(bestFloors, floors);
           localStorage.setItem('hs-best', String(bestFloors)); refreshBest();
           state = 'result';
-          setText('DING', 'YOU RANG THE BELL AT 100,000. TAP TO GO AGAIN.');
+          setText('THE BELL', 'YOU HIT 100,000. TAP TO GO AGAIN.');
         } else {
           state = 'fall'; fallT = 0; fallFrom = altNow; snd?.fall();
         }
@@ -337,7 +461,12 @@ async function boot() {
         if (f > bestFloors) { bestFloors = f; localStorage.setItem('hs-best', String(f)); refreshBest(); }
         const b = biomeAt(f);
         state = 'result';
-        setText(`${fmt(f)}`, `${b.name.toUpperCase()}. TAP TO TRY AGAIN.`);
+        let extra = '';
+        if (f >= mark && !dailyBeaten()) { setDailyBeaten(); refreshBest(); extra = 'TODAY\'S MARK BEATEN. '; }
+        setText(`${fmt(f)}`, `${extra}${rankOf(f)}. TAP TO TRY AGAIN.`);
+        lastResult = f; void b;
+        if (micOk) releaseMic(false);
+        void submit(f).then((d) => { if (d) { boardData = d; boardState = 'ok'; if (boardView.visible) drawBoard(); } });
         setSize(84);
       }
     }
@@ -350,15 +479,34 @@ async function boot() {
     if (counter.text !== ct) counter.text = ct;
     if (state !== 'result') setSize(state === 'start' ? 60 : 56);
 
+    // painted ribbons slide out of the way of the big counter and the mic meter
+    {
+      const cb = counter.getBounds(), sb = sub.getBounds(), mb = meterBack.getBounds();
+      const bands: [number, number][] = [];
+      if (counter.visible) bands.push([cb.y - 30, Math.max(cb.y + cb.height, sb.y + sb.height) + 30]);
+      if (meterBack.visible) bands.push([mb.y - 26, mb.y + mb.height + 26]);
+      for (const ch of world.children) {
+        if (ch.label !== 'banner') continue;
+        const gy = ch.getGlobalPosition().y;
+        let d = 99;
+        for (const [t, bt] of bands) d = Math.min(d, gy < t ? t - gy : gy > bt ? gy - bt : 0);
+        ch.alpha = Math.max(0, Math.min(1, (d - 4) / 10));
+      }
+    }
+    shareBtn.visible = state === 'result';
+    plate.pivot.y = state === 'ready' ? 56 : 0; // lift the plate clear of the meter
+    shareBtn.position.set(VW / 2, plate.y + 188);
+    boardBtn.visible = (state === 'result' || state === 'start') && !boardView.visible;
+    boardBtn.position.set(VW / 2, plate.y + (state === 'result' ? 252 : 162));
     layoutPlate();
     plate.visible = prompt.text !== '' && state !== 'charge' && state !== 'hang' && state !== 'fall';
     // meter
     meter.clear();
-    const showMeter = state === 'ready' || state === 'charge' || state === 'calib' || state === 'hang';
+    const showMeter = state === 'ready' || state === 'charge' || state === 'hang';
     if (showMeter) {
       const w = (VW - 80) * Math.min(1, level);
       const col = level > 0.85 ? 0xd9534f : level > 0.5 ? 0xf6d23a : 0x58b368;
-      if (w > 4) meter.roundRect(40, VH - 104, w, 24, 12).fill(col);
+      if (w > 4) { const x1 = 40 + w; meter.poly([40, VH - 103, x1 * 0.5 + 20, VH - 105, x1, VH - 102, x1 + 2, VH - 92, x1 - 1, VH - 82, x1 * 0.5 + 18, VH - 80, 41, VH - 81, 38, VH - 92]).fill(col); }
     }
     meterBack.visible = showMeter;
 
@@ -377,15 +525,15 @@ async function boot() {
 
   // ?demo=<floors> jumps straight to a mid-flight state (used for screenshots)
   const demo = Number(new URLSearchParams(location.search).get('demo'));
-  if (demo > 0) {
+  if (demo > 0 && location.hostname === 'localhost') { // screenshots only, never on the live site
     state = 'hang'; hangT = -999; floors = demo; shownFloors = demo; altNow = camAlt = altOf(demo);
     setText('', ''); micOk = false;
   }
 
   // test hooks (used by automated checks, harmless in production)
   (window as unknown as { __hs: unknown }).__hs = {
-    get state() { return state; }, get floors() { return floors; }, get micOk() { return micOk; }, get level() { return level; }, get step() { return calibStep; },
-    app, world, hud, bg,
+    get state() { return state; }, get floors() { return floors; }, get micOk() { return micOk; }, get level() { return level; }, get step() { return 0; }, get ambient() { return ambient; }, micInfo: () => ({ tracks: mic.trackStates(), ctx: ctx ? ctx.state : lastCtx ? lastCtx.state : 'none', released: micReleased }),
+    app, world, hud, bg, share: () => shareCard(98765, rankOf(98765), 3),
     count() { let n = 0, g = 0, m = 0; const w = (c: Container) => { n++; if (c instanceof Graphics) g++; if (c.mask) m++; c.children.forEach((k) => w(k as Container)); }; w(app.stage); return { n, g, m }; },
   };
 }

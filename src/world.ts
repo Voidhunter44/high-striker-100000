@@ -21,15 +21,17 @@ export function buildWorld(): Container {
   w.addChild(buildTower(TOP, marks));
   const sign = buildSign();
   sign.position.set(0, -790);
+  (w as unknown as { sign: Container }).sign = sign;
   w.addChild(sign);
 
   w.addChild(buildSky(yOfAlt, altOf));
 
   // biome banners: painted ribbons across the tower
-  BIOMES.forEach((b) => {
+  BIOMES.forEach((b, bi) => {
     if (b.from === 0) return;
-    const bn = banner(b.name);
+    const bn = banner(b.name, bi - 1);
     bn.position.set(0, yOfAlt(altOf(b.from)));
+    bn.label = 'banner';
     w.addChild(bn);
   });
 
