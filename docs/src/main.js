@@ -107,8 +107,11 @@ async function boot() {
     const streak = touchStreak();
     const mark = dailyMark();
     const refreshBest = () => {
-        const mk = dailyBeaten() ? 'TODAY\'S MARK BEATEN' : `TODAY\'S MARK ${mark.toLocaleString('en-US')}`;
-        best.text = (bestFloors ? `BEST ${bestFloors.toLocaleString('en-US')}. ` : '') + mk + (streak > 1 ? `. DAY ${streak}` : '');
+        const mk = dailyBeaten() ? "TODAY'S MARK BEATEN" : `TODAY\'S MARK ${mark.toLocaleString('en-US')}`;
+        best.text =
+            (bestFloors ? `BEST ${bestFloors.toLocaleString('en-US')}. ` : '') +
+                mk +
+                (streak > 1 ? `. DAY ${streak}` : '');
         flag.visible = bestFloors > 0;
         for (const cm of cameos)
             cm.node.visible = bestFloors >= cm.at;
@@ -145,10 +148,13 @@ async function boot() {
         if (!c)
             return;
         lastCtx = c;
-        const shut = () => { if (ctx === c && micReleased) {
-            ctx = null;
-            snd = null;
-        } void c.close().catch(() => { }); };
+        const shut = () => {
+            if (ctx === c && micReleased) {
+                ctx = null;
+                snd = null;
+            }
+            void c.close().catch(() => { });
+        };
         clearTimeout(closeTimer);
         if (closeNow)
             shut();
@@ -173,8 +179,10 @@ async function boot() {
     }
     window.addEventListener('pagehide', leave);
     window.addEventListener('blur', leave);
-    document.addEventListener('visibilitychange', () => { if (document.hidden)
-        leave(); });
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden)
+            leave();
+    });
     let asking = false;
     async function begin() {
         if (asking)
@@ -194,7 +202,10 @@ async function boot() {
         await unlock(ctx);
         try {
             setText('ALLOW THE MIC', 'YOUR BROWSER WILL ASK. TAP ALLOW.');
-            await Promise.race([mic.start(ctx), new Promise((_, rej) => setTimeout(() => rej(new Error('mic timeout')), MIC_TIMEOUT_MS))]);
+            await Promise.race([
+                mic.start(ctx),
+                new Promise((_, rej) => setTimeout(() => rej(new Error('mic timeout')), MIC_TIMEOUT_MS)),
+            ]);
             micOk = true;
             micReleased = false;
             ambient = NO_AMBIENT_DB;
@@ -219,7 +230,16 @@ async function boot() {
             void boardOverlay.open();
             return;
         }
-        if (state === 'result' && e && shareBtn.visible && (() => { const b = shareBtn.getBounds(); return e.clientX > b.x - 14 && e.clientX < b.x + b.width + 14 && e.clientY > b.y - 14 && e.clientY < b.y + b.height + 14; })()) {
+        if (state === 'result' &&
+            e &&
+            shareBtn.visible &&
+            (() => {
+                const b = shareBtn.getBounds();
+                return (e.clientX > b.x - 14 &&
+                    e.clientX < b.x + b.width + 14 &&
+                    e.clientY > b.y - 14 &&
+                    e.clientY < b.y + b.height + 14);
+            })()) {
             void shareCard(lastResult, rankOf(lastResult), streak);
             return;
         }
@@ -234,13 +254,17 @@ async function boot() {
         }
     }
     window.addEventListener('pointerdown', (e) => press(e));
-    window.addEventListener('keydown', (e) => { if (e.code === 'Space') {
-        e.preventDefault();
-        if (!e.repeat)
-            press();
-    } });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx)
-        void unlock(ctx); });
+    window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') {
+            e.preventDefault();
+            if (!e.repeat)
+                press();
+        }
+    });
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && ctx)
+            void unlock(ctx);
+    });
     setText('TAP TO START', 'ALLOW THE MIC, THEN YELL.');
     prompt.style.fontSize = 60;
     counter.visible = false;
@@ -297,10 +321,16 @@ async function boot() {
             const d = mic.db;
             if (settleT > 0) {
                 settleT -= dt;
-                ambient = settleT > 0.5 ? Math.min(MAX_AMBIENT_DB, d) : Math.min(MAX_AMBIENT_DB, d < ambient ? d : ambient + Math.min(d - ambient, 20 * dt));
+                ambient =
+                    settleT > 0.5
+                        ? Math.min(MAX_AMBIENT_DB, d)
+                        : Math.min(MAX_AMBIENT_DB, d < ambient ? d : ambient + Math.min(d - ambient, 20 * dt));
             }
             else
-                ambient = d < ambient ? ambient + (d - ambient) * Math.min(1, dt * 3) : Math.min(MAX_AMBIENT_DB, ambient + Math.min(d - ambient, 3 * dt));
+                ambient =
+                    d < ambient
+                        ? ambient + (d - ambient) * Math.min(1, dt * 3)
+                        : Math.min(MAX_AMBIENT_DB, ambient + Math.min(d - ambient, 3 * dt));
         }
         if (state === 'ready' && settleT <= 0 && level > START_LEVEL && micOk && heard()) {
             state = 'charge';
@@ -379,14 +409,16 @@ async function boot() {
                 if (f >= mark && !dailyBeaten()) {
                     setDailyBeaten();
                     refreshBest();
-                    extra = 'TODAY\'S MARK BEATEN. ';
+                    extra = "TODAY'S MARK BEATEN. ";
                 }
                 setText(`${fmt(f)}`, `${extra}${rankOf(f)}. TAP TO TRY AGAIN.`);
                 lastResult = f;
                 if (micOk)
                     releaseMic(false);
-                void submit(f).then((d) => { if (d)
-                    boardOverlay.show(d); });
+                void submit(f).then((d) => {
+                    if (d)
+                        boardOverlay.show(d);
+                });
                 setSize(84);
             }
         }
@@ -424,7 +456,8 @@ async function boot() {
     });
     // ?demo=<floors> jumps straight to a mid-flight state (used for screenshots)
     const demo = Number(new URLSearchParams(location.search).get('demo'));
-    if (demo > 0 && location.hostname === 'localhost') { // screenshots only, never on the live site
+    if (demo > 0 && location.hostname === 'localhost') {
+        // screenshots only, never on the live site
         state = 'hang';
         hangT = -999;
         floors = demo;
@@ -435,11 +468,44 @@ async function boot() {
     }
     // test hooks (used by automated checks, harmless in production)
     window.__hs = {
-        get state() { return state; }, get floors() { return floors; }, get micOk() { return micOk; }, get level() { return level; }, get ambient() { return ambient; }, micInfo: () => ({ tracks: mic.trackStates(), ctx: ctx ? ctx.state : lastCtx ? lastCtx.state : 'none', released: micReleased }),
-        app, world, hud: hud.view, bg, share: () => shareCard(98765, rankOf(98765), 3),
-        count() { let n = 0, g = 0, m = 0; const w = (c) => { n++; if (c instanceof Graphics)
-            g++; if (c.mask)
-            m++; c.children.forEach((k) => w(k)); }; w(app.stage); return { n, g, m }; },
+        get state() {
+            return state;
+        },
+        get floors() {
+            return floors;
+        },
+        get micOk() {
+            return micOk;
+        },
+        get level() {
+            return level;
+        },
+        get ambient() {
+            return ambient;
+        },
+        micInfo: () => ({
+            tracks: mic.trackStates(),
+            ctx: ctx ? ctx.state : lastCtx ? lastCtx.state : 'none',
+            released: micReleased,
+        }),
+        app,
+        world,
+        hud: hud.view,
+        bg,
+        share: () => shareCard(98765, rankOf(98765), 3),
+        count() {
+            let n = 0, g = 0, m = 0;
+            const w = (c) => {
+                n++;
+                if (c instanceof Graphics)
+                    g++;
+                if (c.mask)
+                    m++;
+                c.children.forEach((k) => w(k));
+            };
+            w(app.stage);
+            return { n, g, m };
+        },
     };
     app.start();
     const sp = document.getElementById('splash');

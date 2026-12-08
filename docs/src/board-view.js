@@ -7,7 +7,11 @@ import { VH, VW } from './stage.js';
 // True when a pointer event lands on a container, with a little slack around it.
 export function hits(c, e, pad = 14) {
     const b = c.getBounds();
-    return c.visible && e.clientX > b.x - pad && e.clientX < b.x + b.width + pad && e.clientY > b.y - pad && e.clientY < b.y + b.height + pad;
+    return (c.visible &&
+        e.clientX > b.x - pad &&
+        e.clientX < b.x + b.width + pad &&
+        e.clientY > b.y - pad &&
+        e.clientY < b.y + b.height + pad);
 }
 // The leaderboard overlay: a dimmed screen with a printed card of the top scores.
 export class BoardView {
@@ -19,7 +23,9 @@ export class BoardView {
         this.tabButtons = [];
         this.view.visible = false;
     }
-    get visible() { return this.view.visible; }
+    get visible() {
+        return this.view.visible;
+    }
     draw() {
         this.view.removeChildren().forEach((c) => c.destroy({ children: true }));
         const dim = new Graphics();
@@ -56,7 +62,13 @@ export class BoardView {
         });
         const rows = this.data ? this.data[this.tab].slice(0, 10) : [];
         if (this.status !== 'ok' || !rows.length) {
-            card.addChild(Object.assign(plain(this.status === 'load' ? 'LISTENING...' : this.status === 'off' ? 'PRACTICE BUILD. SCORES STAY ON THIS DEVICE.' : this.status === 'fail' ? 'CAN\'T REACH THE BOARD.' : 'NO SCORES YET.', 28, PAL.navy, 'Rye', 440, 0xfff3d6, 0), { y: 0 }));
+            card.addChild(Object.assign(plain(this.status === 'load'
+                ? 'LISTENING...'
+                : this.status === 'off'
+                    ? 'PRACTICE BUILD. SCORES STAY ON THIS DEVICE.'
+                    : this.status === 'fail'
+                        ? "CAN'T REACH THE BOARD."
+                        : 'NO SCORES YET.', 28, PAL.navy, 'Rye', 440, 0xfff3d6, 0), { y: 0 }));
         }
         const me = myHandle();
         rows.forEach((r, i) => {

@@ -266,7 +266,9 @@ function geese(c, x, y, n, seed) {
     for (let i = 0; i < n; i++) {
         const side = i % 2 ? 1 : -1, k = Math.ceil(i / 2);
         const px = x + side * k * (28 + r() * 14), py = y + k * (16 + r() * 12), s = 0.7 + r() * 0.6;
-        g.moveTo(px - 16 * s, py + 3 * s).quadraticCurveTo(px - 8 * s, py - 14 * s - r() * 4, px, py - 1).quadraticCurveTo(px + 8 * s, py - 12 * s, px + 17 * s, py + 4 * s);
+        g.moveTo(px - 16 * s, py + 3 * s)
+            .quadraticCurveTo(px - 8 * s, py - 14 * s - r() * 4, px, py - 1)
+            .quadraticCurveTo(px + 8 * s, py - 12 * s, px + 17 * s, py + 4 * s);
     }
     g.stroke({ width: 3.2, color: INK, cap: 'round', join: 'round' });
     c.addChild(g);
@@ -368,7 +370,12 @@ function ufo(c, x, y, s, seed) {
     scrib(g, -60, 40, 120, 200, 0xfff3a8, seed + 30, 5, 0.5);
     inked(g, [-28, -4, -22, -34, 6, -42, 30, -26, 30, -2], 0x8fd3c8, seed, 3, PALE);
     inked(g, [-86, 8, -44, -6, 44, -8, 90, 10, 50, 26, -50, 24], 0xb8b2a2, seed + 1, 3.4, PALE);
-    for (const [lx, c2] of [[-48, PAL.red], [-10, PAL.mustard], [24, PAL.red], [56, PAL.mustard]]) {
+    for (const [lx, c2] of [
+        [-48, PAL.red],
+        [-10, PAL.mustard],
+        [24, PAL.red],
+        [56, PAL.mustard],
+    ]) {
         const d = new Graphics();
         d.circle(lx, 11, 4.2 + (lx % 3)).fill(c2);
         g.addChild(d);
@@ -509,9 +516,9 @@ export function banner(txt, variant = 0) {
     }
     const t = title(txt, [34, 38, 32, 36, 40, 26, 30][variant % 7], tcol, 'Rye');
     t.rotation = (variant % 2 ? 1 : -1) * 0.025;
-    t.position.set((variant % 3 - 1) * 4, 2);
+    t.position.set(((variant % 3) - 1) * 4, 2);
     c.addChild(t);
-    c.rotation = ((variant * 37) % 9 - 4) * 0.008;
+    c.rotation = (((variant * 37) % 9) - 4) * 0.008;
     return c;
 }
 export function buildSky(yOf, altOf) {
@@ -538,7 +545,9 @@ export function buildSky(yOf, altOf) {
     pig(c, -120, Y(2150), 1, 1, 390);
     cloud(c, 230, Y(2400), 1.1, 306, 0xf6dde0);
     cloud(c, -290, Y(2750), 0.7, 307);
-    function grumpy(cc) { cloud(cc, 120, Y(720), 1.3, 303, 0xd8dbe8, 0x8a8aa6, 'grumpy'); }
+    function grumpy(cc) {
+        cloud(cc, 120, Y(720), 1.3, 303, 0xd8dbe8, 0x8a8aa6, 'grumpy');
+    }
     // jet lane: 3000 .. 10000
     contrail(c, -150, Y(3300), 520, 1, 401);
     biplane(c, -210, Y(3300), 0.95, 1, 410);
@@ -563,7 +572,9 @@ export function buildSky(yOf, altOf) {
     // the moon: 40000 .. 70000
     moonDisc(c, -120, Y(52000), 270);
     const fl = new Graphics();
-    fl.moveTo(128, Y(52000) - 262).lineTo(134, Y(52000) - 420).stroke({ width: 6, color: 0x3a3a46, cap: 'round' });
+    fl.moveTo(128, Y(52000) - 262)
+        .lineTo(134, Y(52000) - 420)
+        .stroke({ width: 6, color: 0x3a3a46, cap: 'round' });
     c.addChild(fl);
     inked(c, [134, Y(52000) - 420, 212, Y(52000) - 404, 196, Y(52000) - 386, 214, Y(52000) - 370, 133, Y(52000) - 366], PAL.red, 600, 3, 0x3a3a46);
     // deep nothing: things that should not be here

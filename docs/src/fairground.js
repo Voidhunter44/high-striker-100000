@@ -3,17 +3,37 @@ import { drawFolk } from './folk.js';
 import { INK, dots, ellipsePts, line, rectPts, rng, shape } from './art.js';
 import { blob, loop, pen, wash } from './sketch.js';
 export const PAL = {
-    cream: 0xf3e3bf, cream2: 0xe6cf9c, red: 0xb8412f, red2: 0x8e2f24, mustard: 0xe3a72f, teal: 0x2f7f7a,
-    navy: 0x24365e, grass: 0x7f8f4a, grass2: 0x65763a, dirt: 0xb98a58, dirt2: 0x946a42, wood: 0x8a5a36, wood2: 0x6b4226,
-    brass: 0xd9a441, hillA: 0xd8a98b, hillB: 0xc58f78, hillC: 0xad7a6a,
+    cream: 0xf3e3bf,
+    cream2: 0xe6cf9c,
+    red: 0xb8412f,
+    red2: 0x8e2f24,
+    mustard: 0xe3a72f,
+    teal: 0x2f7f7a,
+    navy: 0x24365e,
+    grass: 0x7f8f4a,
+    grass2: 0x65763a,
+    dirt: 0xb98a58,
+    dirt2: 0x946a42,
+    wood: 0x8a5a36,
+    wood2: 0x6b4226,
+    brass: 0xd9a441,
+    hillA: 0xd8a98b,
+    hillB: 0xc58f78,
+    hillC: 0xad7a6a,
 };
 function oneText(txt, size, fill, font, stroke, sw, wrap) {
     return new Text({
         text: txt,
         style: {
-            fontFamily: `"${font}", Georgia, serif`, fontSize: size, fill,
+            fontFamily: `"${font}", Georgia, serif`,
+            fontSize: size,
+            fill,
             stroke: sw ? { color: stroke, width: sw, join: 'round' } : undefined,
-            align: 'center', wordWrap: wrap > 0, wordWrapWidth: wrap, letterSpacing: 1, lineHeight: size * 1.1,
+            align: 'center',
+            wordWrap: wrap > 0,
+            wordWrapWidth: wrap,
+            letterSpacing: 1,
+            lineHeight: size * 1.1,
         },
     });
 }
@@ -61,7 +81,11 @@ function tent(c, x, w, h, a, b, seed) {
         const ws = Array.from({ length: n }, () => 0.6 + r() * 0.9);
         const sum = ws.reduce((p, q) => p + q, 0);
         let acc = 0;
-        return ws.map((q) => { const o = acc; acc += q / sum; return [o, acc]; });
+        return ws.map((q) => {
+            const o = acc;
+            acc += q / sum;
+            return [o, acc];
+        });
     };
     const n = 6;
     // wall stripes, not even, and one gone off colour
@@ -72,12 +96,28 @@ function tent(c, x, w, h, a, b, seed) {
     });
     // doorway, a bit off centre and crooked
     const dx = (r() - 0.3) * w * 0.12;
-    shape(g, [dx - w * 0.1, 0, dx - w * 0.09, -bodyH * 0.62, dx + 2, -bodyH * 0.8, dx + w * 0.11, -bodyH * 0.6, dx + w * 0.1, 0], PAL.navy, { seed: seed + 20, amp: 2, w: 4 });
+    shape(g, [
+        dx - w * 0.1,
+        0,
+        dx - w * 0.09,
+        -bodyH * 0.62,
+        dx + 2,
+        -bodyH * 0.8,
+        dx + w * 0.11,
+        -bodyH * 0.6,
+        dx + w * 0.1,
+        0,
+    ], PAL.navy, { seed: seed + 20, amp: 2, w: 4 });
     // roof wedges
     const apex = (r() - 0.5) * 10;
     cuts(n).forEach(([u0, u1], i) => {
         const x0 = -w / 2 - 12 + (w + 24) * u0, x1 = -w / 2 - 12 + (w + 24) * u1;
-        shape(g, [x0, -bodyH, x1, -bodyH, apex, -h], i % 2 ? PAL.cream2 : b, { seed: seed + 40 + i, amp: 1.6 + r() * 2, w: 2.4 + r() * 2, shade: INK });
+        shape(g, [x0, -bodyH, x1, -bodyH, apex, -h], i % 2 ? PAL.cream2 : b, {
+            seed: seed + 40 + i,
+            amp: 1.6 + r() * 2,
+            w: 2.4 + r() * 2,
+            shade: INK,
+        });
     });
     // scalloped valance, widths and depths all different, one flag missing
     const sc = 8;
@@ -91,11 +131,19 @@ function tent(c, x, w, h, a, b, seed) {
             pts.push(x0 + sw / 2 - Math.cos(a2) * (sw / 2), -bodyH + Math.sin(a2) * dep);
         }
         pts.push(x0 + sw, -bodyH);
-        shape(g, pts, i === 5 ? PAL.teal : r() > 0.5 ? PAL.mustard : PAL.red, { seed: seed + 60 + i, amp: 1.2, w: 2.4 + r() * 1.6 });
+        shape(g, pts, i === 5 ? PAL.teal : r() > 0.5 ? PAL.mustard : PAL.red, {
+            seed: seed + 60 + i,
+            amp: 1.2,
+            w: 2.4 + r() * 1.6,
+        });
     });
     // finial + pennant
     line(g, apex, -h, apex + 3, -h - 50 - r() * 14, 5, INK, seed);
-    shape(g, [apex + 3, -h - 56, apex + 3 + 30 + r() * 26, -h - 42 + r() * 8, apex + 3, -h - 28], PAL.red, { seed: seed + 90, amp: 2, w: 3.5 });
+    shape(g, [apex + 3, -h - 56, apex + 3 + 30 + r() * 26, -h - 42 + r() * 8, apex + 3, -h - 28], PAL.red, {
+        seed: seed + 90,
+        amp: 2,
+        w: 3.5,
+    });
     g.position.set(x, 0);
     c.addChild(g);
 }
@@ -105,8 +153,16 @@ function ferris(c, x, r, seed) {
     const cy = -r - 70;
     const hx = 5, hy = cy + 4; // hub sits a little off the rim's centre
     // legs: uneven, one with a prop beam, a brace that is not level
-    shape(g, [-r * 0.7, 0, -r * 0.52, 0, hx + 4, hy + 6, hx - 11, hy + 4], PAL.wood2, { seed, amp: 2.4, w: 4.5 });
-    shape(g, [r * 0.55, 0, r * 0.42, 0, hx + 11, hy + 8, hx - 3, hy + 6], PAL.wood2, { seed: seed + 1, amp: 2, w: 3.6 });
+    shape(g, [-r * 0.7, 0, -r * 0.52, 0, hx + 4, hy + 6, hx - 11, hy + 4], PAL.wood2, {
+        seed,
+        amp: 2.4,
+        w: 4.5,
+    });
+    shape(g, [r * 0.55, 0, r * 0.42, 0, hx + 11, hy + 8, hx - 3, hy + 6], PAL.wood2, {
+        seed: seed + 1,
+        amp: 2,
+        w: 3.6,
+    });
     line(g, -r * 0.46, -r * 0.5, r * 0.4, -r * 0.38, 4, PAL.wood2, seed + 2);
     line(g, r * 0.2, 0, hx + 4, hy + 30, 3, PAL.wood2, seed + 3);
     // rim: slightly squashed, drawn in three sweeps that overlap and miss
@@ -133,7 +189,7 @@ function ferris(c, x, r, seed) {
     let a0 = 0.15;
     for (let i = 0; i < 11; i++) {
         angs.push(a0);
-        a0 += (Math.PI * 2 / 11) * (0.55 + rr() * 0.9);
+        a0 += ((Math.PI * 2) / 11) * (0.55 + rr() * 0.9);
         if (a0 > Math.PI * 2 + 0.15)
             break;
     }
@@ -153,7 +209,11 @@ function ferris(c, x, r, seed) {
         line(gc, 0, 0, w2 * 0.8, 22 + rr() * 5, 2 + rr(), INK, seed + 40 + i);
         shape(gc, [-w2, 22, w2, 22 + rr() * 3, w2 - 3, 22 + h2, -w2 + 2, 22 + h2 + rr() * 4], cols[(i * 5 + 2) % 7], { seed: seed + 60 + i, amp: 1.6, w: 2.6 + rr() * 1.4 });
         if (rr() > 0.35)
-            shape(gc, [-w2 - 4, 22, 0, 10 + rr() * 6, w2 + 4, 22], rr() > 0.5 ? PAL.cream2 : PAL.mustard, { seed: seed + 80 + i, amp: 1.2, w: 2.8 });
+            shape(gc, [-w2 - 4, 22, 0, 10 + rr() * 6, w2 + 4, 22], rr() > 0.5 ? PAL.cream2 : PAL.mustard, {
+                seed: seed + 80 + i,
+                amp: 1.2,
+                w: 2.8,
+            });
         gc.position.set(px, py);
         gc.rotation = (rr() - 0.5) * 0.7;
         g.addChild(gc);
@@ -211,10 +271,21 @@ function person(c, p, seed) {
     else if (!p.kind && p.h < 70)
         k = seed % 2 ? 0 : 1;
     const skins = [0xd9a98a, 0xc58b66, 0x9a6444, 0xe8bf9f];
-    const g = drawFolk({ kind: k, shirt: p.col, skin: skins[seed % 4], hat: p.hat === 1 ? PAL.navy : p.hat === 2 ? PAL.wood2 : p.hat === 3 ? PAL.mustard : PAL.red2, seed });
+    const g = drawFolk({
+        kind: k,
+        shirt: p.col,
+        skin: skins[seed % 4],
+        hat: p.hat === 1 ? PAL.navy : p.hat === 2 ? PAL.wood2 : p.hat === 3 ? PAL.mustard : PAL.red2,
+        seed,
+    });
     if (p.kind === 'balloon') {
         line(g, 6, -40, 22, -120, 2, INK, seed + 5);
-        shape(g, ellipsePts(24, -142, 19, 24, 14), PAL.red, { seed: seed + 6, amp: 1.4, w: 3.2, light: 0xffffff });
+        shape(g, ellipsePts(24, -142, 19, 24, 14), PAL.red, {
+            seed: seed + 6,
+            amp: 1.4,
+            w: 3.2,
+            light: 0xffffff,
+        });
     }
     g.position.set(p.x, p.y);
     g.scale.set((p.h / 65) * (p.flip === -1 ? -1 : 1), p.h / 65);
@@ -222,7 +293,13 @@ function person(c, p, seed) {
 }
 function hay(c, x, y, s, seed) {
     const g = new Container();
-    shape(g, [-44, 0, -46, -44, 44, -44, 46, 0], 0xd8b24a, { seed, amp: 2.2, w: 4, shade: INK, light: 0xfff0b0 });
+    shape(g, [-44, 0, -46, -44, 44, -44, 46, 0], 0xd8b24a, {
+        seed,
+        amp: 2.2,
+        w: 4,
+        shade: INK,
+        light: 0xfff0b0,
+    });
     for (let i = -3; i <= 3; i++)
         line(g, i * 12, -4, i * 12 + 4, -40, 2, INK, seed + i);
     g.position.set(x, y);
@@ -268,7 +345,13 @@ export function buildFairground() {
     topPts.push(1800, 700, -1800, 700);
     shape(gr, topPts, PAL.grass, { seed: 7, amp: 2, w: 5, shade: PAL.grass2, off: 0 });
     // dirt path
-    shape(gr, [-90, 4, 90, 4, 260, 400, -260, 400], PAL.dirt, { seed: 8, amp: 4, w: 4, shade: PAL.dirt2, off: 0 });
+    shape(gr, [-90, 4, 90, 4, 260, 400, -260, 400], PAL.dirt, {
+        seed: 8,
+        amp: 4,
+        w: 4,
+        shade: PAL.dirt2,
+        off: 0,
+    });
     dots(gr, -240, 40, 480, 320, PAL.dirt2, 16, 0.35, 11);
     // grass tufts
     for (let i = 0; i < 100; i++) {
@@ -306,8 +389,18 @@ export function buildFairground() {
     hay(c, 1050, 60, 0.9, 1050);
     crate(c, 1250, 50, 1, 1060);
     crate(c, -1230, 56, 0.9, 1070);
-    [[-920, 140, 80, PAL.red, 1], [-880, 150, 60, PAL.teal, 0], [-1180, 190, 88, PAL.mustard, 2], [-700, 180, 74, PAL.navy, 3], [-1450, 150, 70, PAL.cream2, 0],
-        [900, 150, 82, PAL.teal, 2], [950, 160, 58, PAL.red, 0], [760, 200, 90, PAL.navy, 1], [1200, 170, 76, PAL.mustard, 3], [1480, 140, 68, PAL.red, 0]].forEach((q, i) => person(c, { x: q[0], y: q[1], h: q[2], w: 17, col: q[3], hat: q[4], flip: i % 2 ? -1 : 1 }, 3300 + i * 17));
+    [
+        [-920, 140, 80, PAL.red, 1],
+        [-880, 150, 60, PAL.teal, 0],
+        [-1180, 190, 88, PAL.mustard, 2],
+        [-700, 180, 74, PAL.navy, 3],
+        [-1450, 150, 70, PAL.cream2, 0],
+        [900, 150, 82, PAL.teal, 2],
+        [950, 160, 58, PAL.red, 0],
+        [760, 200, 90, PAL.navy, 1],
+        [1200, 170, 76, PAL.mustard, 3],
+        [1480, 140, 68, PAL.red, 0],
+    ].forEach((q, i) => person(c, { x: q[0], y: q[1], h: q[2], w: 17, col: q[3], hat: q[4], flip: i % 2 ? -1 : 1 }, 3300 + i * 17));
     // props
     hay(c, -420, 60, 1, 1000);
     person(c, { x: 425, y: 60, h: 66, w: 16, col: PAL.red, hat: 3 }, 2920);
@@ -438,12 +531,24 @@ export function buildTower(top, marks) {
         c.addChild(g);
     }
     // repairs: two patches screwed over old cracks
-    for (const [fy, col, sd] of [[0.23, PAL.wood2, 3500], [0.61, PAL.brass, 3510]]) {
+    for (const [fy, col, sd] of [
+        [0.23, PAL.wood2, 3500],
+        [0.61, PAL.brass, 3510],
+    ]) {
         const y = H * fy, x = bend(y) + (r() - 0.5) * 10;
         pen(c, [x - 4, -y + 26, x + 2, -y + 4, x - 3, -y - 18], 1.8, sd, INK, { over: 0 });
-        shape(c, [x - 15, -y - 8, x + 14, -y - 10, x + 16, -y + 9, x - 14, -y + 8], col, { seed: sd, amp: 1.4, w: 2.6 });
+        shape(c, [x - 15, -y - 8, x + 14, -y - 10, x + 16, -y + 9, x - 14, -y + 8], col, {
+            seed: sd,
+            amp: 1.4,
+            w: 2.6,
+        });
         const d = new Graphics();
-        for (const [sx, sy] of [[-10, -4], [10, -5], [-9, 5], [11, 4]])
+        for (const [sx, sy] of [
+            [-10, -4],
+            [10, -5],
+            [-9, 5],
+            [11, 4],
+        ])
             d.circle(x + sx, -y + sy, 1.5).fill(INK);
         c.addChild(d);
     }
@@ -464,7 +569,13 @@ export function buildTower(top, marks) {
         c.addChild(d);
     }
     // base: big painted cabinet
-    shape(c, rectPts(-110, -140, 220, 140), PAL.red, { seed: 35, amp: 2.6, w: 6, shade: PAL.red2, light: 0xffc9a0 });
+    shape(c, rectPts(-110, -140, 220, 140), PAL.red, {
+        seed: 35,
+        amp: 2.6,
+        w: 6,
+        shade: PAL.red2,
+        light: 0xffc9a0,
+    });
     shape(c, rectPts(-92, -118, 184, 96), PAL.cream, { seed: 36, amp: 2, w: 4 });
     const t1 = title('STRIKE', 36, PAL.red, 'Rye');
     t1.position.set(0, -92);
@@ -477,7 +588,13 @@ export function buildTower(top, marks) {
     marks.forEach((m, i) => {
         const y = m.y;
         line(c, 27, y, 68, y, 6, PAL.wood2, 95 + i);
-        shape(c, [48, y - 22, 172, y - 22, 180, y, 172, y + 22, 48, y + 22, 40, y], PAL.brass, { seed: 90 + i, amp: 1.2, w: 4.5, light: 0xffffff, shade: 0x8a5a20 });
+        shape(c, [48, y - 22, 172, y - 22, 180, y, 172, y + 22, 48, y + 22, 40, y], PAL.brass, {
+            seed: 90 + i,
+            amp: 1.2,
+            w: 4.5,
+            light: 0xffffff,
+            shade: 0x8a5a20,
+        });
         const t = title(m.text, 30, INK, 'Bowlby One');
         t.position.set(110, y);
         c.addChild(t);
@@ -491,8 +608,11 @@ export function buildSign() {
     const R = 900;
     const r = rng(91);
     const adv = 0.058;
-    const start = -adv * (word.length - 1) / 2;
-    [{ dx: 5, dy: 5, col: PAL.red }, { dx: 0, dy: 0, col: PAL.navy }].forEach((pass) => {
+    const start = (-adv * (word.length - 1)) / 2;
+    [
+        { dx: 5, dy: 5, col: PAL.red },
+        { dx: 0, dy: 0, col: PAL.navy },
+    ].forEach((pass) => {
         for (let i = 0; i < word.length; i++) {
             if (word[i] === ' ')
                 continue;
@@ -501,13 +621,18 @@ export function buildSign() {
             const t = title(word[i], sz, pass.col, 'Rye');
             const bounce = Math.sin(i * 1.7) * 5;
             t.position.set(Math.sin(a) * R + pass.dx, -Math.cos(a) * R + R - 40 + bounce + pass.dy);
-            t.rotation = a + (Math.sin(i * 2.3) * 0.04);
+            t.rotation = a + Math.sin(i * 2.3) * 0.04;
             c.addChild(t);
         }
     });
     void r;
     // ribbon underneath
-    shape(c, [-190, 118, 190, 108, 176, 140, 190, 170, -190, 176, -178, 144], PAL.red, { seed: 61, amp: 2, w: 4.5, shade: PAL.red2 });
+    shape(c, [-190, 118, 190, 108, 176, 140, 190, 170, -190, 176, -178, 144], PAL.red, {
+        seed: 61,
+        amp: 2,
+        w: 4.5,
+        shade: PAL.red2,
+    });
     const rt = title('100,000 FLOORS', 26, PAL.cream, 'Bowlby One');
     rt.position.set(0, 142);
     rt.rotation = -0.012;

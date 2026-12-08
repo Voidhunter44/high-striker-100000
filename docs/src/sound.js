@@ -48,8 +48,16 @@ export class Sound {
         out.connect(wet).connect(this.room());
         // [ratio to the bell's pitch, level, ring time in s]
         const parts = [
-            [0.5, 0.35, 3.2], [1, 1, 2.6], [1.19, 0.55, 2.1], [1.5, 0.3, 1.6], [2, 0.5, 1.5],
-            [2.53, 0.28, 1.0], [3.01, 0.22, 0.8], [4.16, 0.16, 0.5], [5.43, 0.12, 0.34], [6.8, 0.07, 0.22],
+            [0.5, 0.35, 3.2],
+            [1, 1, 2.6],
+            [1.19, 0.55, 2.1],
+            [1.5, 0.3, 1.6],
+            [2, 0.5, 1.5],
+            [2.53, 0.28, 1.0],
+            [3.01, 0.22, 0.8],
+            [4.16, 0.16, 0.5],
+            [5.43, 0.12, 0.34],
+            [6.8, 0.07, 0.22],
         ];
         for (const [r, lv, ring] of parts) {
             // each partial is two slightly mistuned voices, which makes the slow shimmer a real bell has

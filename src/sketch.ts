@@ -13,10 +13,21 @@ function smooth(p: number[], per = 6): number[] {
   const g = (i: number, k: number) => p[Math.max(0, Math.min(n - 1, i)) * 2 + k];
   for (let i = 0; i < n - 1; i++) {
     for (let j = 0; j < per; j++) {
-      const t = j / per, t2 = t * t, t3 = t2 * t;
+      const t = j / per,
+        t2 = t * t,
+        t3 = t2 * t;
       for (let k = 0; k < 2; k++) {
-        const p0 = g(i - 1, k), p1 = g(i, k), p2 = g(i + 1, k), p3 = g(i + 2, k);
-        out.push(0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3));
+        const p0 = g(i - 1, k),
+          p1 = g(i, k),
+          p2 = g(i + 1, k),
+          p3 = g(i + 2, k);
+        out.push(
+          0.5 *
+            (2 * p1 +
+              (-p0 + p2) * t +
+              (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 +
+              (-p0 + 3 * p1 - 3 * p2 + p3) * t3),
+        );
       }
     }
   }
@@ -24,14 +35,22 @@ function smooth(p: number[], per = 6): number[] {
   return out;
 }
 
-export function pen(parent: Container, stroke: Stroke, w: number, seed: number, color = INK, opts: { over?: number; shake?: number } = {}) {
+export function pen(
+  parent: Container,
+  stroke: Stroke,
+  w: number,
+  seed: number,
+  color = INK,
+  opts: { over?: number; shake?: number } = {},
+) {
   const r = rng(seed * 31 + 7);
   const shake = opts.shake ?? 0.9;
   let pts = smooth(stroke);
   // overshoot the last segment a little
   const n = pts.length / 2;
   if (n > 3) {
-    const dx = pts[n * 2 - 2] - pts[n * 2 - 6], dy = pts[n * 2 - 1] - pts[n * 2 - 5];
+    const dx = pts[n * 2 - 2] - pts[n * 2 - 6],
+      dy = pts[n * 2 - 1] - pts[n * 2 - 5];
     const l = Math.hypot(dx, dy) || 1;
     const o = (opts.over ?? 2.5) * (0.4 + r());
     pts.push(pts[n * 2 - 2] + (dx / l) * o, pts[n * 2 - 1] + (dy / l) * o);
@@ -43,7 +62,8 @@ export function pen(parent: Container, stroke: Stroke, w: number, seed: number, 
     const t = i / (m - 1);
     const press = Math.sin(Math.PI * Math.min(1, t * 1.15)) * 0.55 + 0.45; // light at the ends
     const ww = w * (0.55 + 0.7 * press) * (0.88 + 0.24 * Math.sin(ph + i * 0.35));
-    const jx = (r() - 0.5) * shake, jy = (r() - 0.5) * shake;
+    const jx = (r() - 0.5) * shake,
+      jy = (r() - 0.5) * shake;
     g.moveTo(pts[i * 2] + jx, pts[i * 2 + 1] + jy).lineTo(pts[i * 2 + 2] + jx, pts[i * 2 + 3] + jy);
     g.stroke({ width: ww, color, cap: 'round', join: 'round' });
   }
@@ -55,7 +75,8 @@ export function pen(parent: Container, stroke: Stroke, w: number, seed: number, 
 export function wash(parent: Container, poly: number[], color: number, seed: number, off = 3) {
   const r = rng(seed * 17 + 3);
   const a = r() * Math.PI * 2;
-  const dx = Math.cos(a) * off * (0.6 + r() * 0.8), dy = Math.sin(a) * off * (0.6 + r() * 0.8);
+  const dx = Math.cos(a) * off * (0.6 + r() * 0.8),
+    dy = Math.sin(a) * off * (0.6 + r() * 0.8);
   const g = new Graphics();
   g.poly(poly.map((v, i) => v + (i % 2 ? dy : dx))).fill(color);
   parent.addChild(g);

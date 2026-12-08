@@ -25,7 +25,10 @@ function ident() {
         return null;
     }
 }
-export const myHandle = () => { const i = ident(); return i ? handleOf(i.a, i.b, i.n) : ''; };
+export const myHandle = () => {
+    const i = ident();
+    return i ? handleOf(i.a, i.b, i.n) : '';
+};
 export async function fetchBoard() {
     if (boardOff())
         return null;

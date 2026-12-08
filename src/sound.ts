@@ -2,7 +2,14 @@
 export class Sound {
   constructor(private ctx: AudioContext) {}
 
-  private tone(freq: number, t0: number, dur: number, gain: number, type: OscillatorType = 'sine', detune = 0) {
+  private tone(
+    freq: number,
+    t0: number,
+    dur: number,
+    gain: number,
+    type: OscillatorType = 'sine',
+    detune = 0,
+  ) {
     const o = this.ctx.createOscillator();
     const g = this.ctx.createGain();
     o.type = type;
@@ -20,7 +27,8 @@ export class Sound {
   // a small room tail, built once from decaying noise, so the bell is not bone dry
   private room(): ConvolverNode {
     if (this.verb) return this.verb;
-    const sr = this.ctx.sampleRate, len = Math.floor(sr * 1.1);
+    const sr = this.ctx.sampleRate,
+      len = Math.floor(sr * 1.1);
     const ir = this.ctx.createBuffer(2, len, sr);
     for (let c = 0; c < 2; c++) {
       const d = ir.getChannelData(c);
@@ -44,8 +52,16 @@ export class Sound {
     out.connect(wet).connect(this.room());
     // [ratio to the bell's pitch, level, ring time in s]
     const parts: [number, number, number][] = [
-      [0.5, 0.35, 3.2], [1, 1, 2.6], [1.19, 0.55, 2.1], [1.5, 0.3, 1.6], [2, 0.5, 1.5],
-      [2.53, 0.28, 1.0], [3.01, 0.22, 0.8], [4.16, 0.16, 0.5], [5.43, 0.12, 0.34], [6.8, 0.07, 0.22],
+      [0.5, 0.35, 3.2],
+      [1, 1, 2.6],
+      [1.19, 0.55, 2.1],
+      [1.5, 0.3, 1.6],
+      [2, 0.5, 1.5],
+      [2.53, 0.28, 1.0],
+      [3.01, 0.22, 0.8],
+      [4.16, 0.16, 0.5],
+      [5.43, 0.12, 0.34],
+      [6.8, 0.07, 0.22],
     ];
     for (const [r, lv, ring] of parts) {
       // each partial is two slightly mistuned voices, which makes the slow shimmer a real bell has
@@ -169,7 +185,9 @@ export class Sound {
       lp.connect(g).connect(this.ctx.destination);
       o.start();
       o2.start();
-      this.climbO = o; this.climbO2 = o2; this.climbG = g;
+      this.climbO = o;
+      this.climbO2 = o2;
+      this.climbG = g;
     }
     if (!this.climbO || !this.climbG) return;
     if (on) {
@@ -180,7 +198,8 @@ export class Sound {
       this.climbG.gain.setTargetAtTime(0.09 * (1 - alt * 0.7), t, 0.04);
     } else {
       this.climbG.gain.setTargetAtTime(0.0001, t, 0.06);
-      const o = this.climbO, o2 = this.climbO2!;
+      const o = this.climbO,
+        o2 = this.climbO2!;
       this.climbO = this.climbO2 = null;
       this.climbG = null;
       o.stop(t + 0.4);

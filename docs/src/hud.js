@@ -14,7 +14,24 @@ const COLOR_QUIET = 0x58b368;
 // a hand-cut wooden trough for the loudness meter: uneven stain, nailed down
 function buildTrough() {
     const trough = new Container();
-    const outline = [30, VH - 112, VW / 2, VH - 109, VW - 31, VH - 113, VW - 28, VH - 92, VW - 32, VH - 73, VW / 2 + 40, VH - 76, 33, VH - 72, 27, VH - 92];
+    const outline = [
+        30,
+        VH - 112,
+        VW / 2,
+        VH - 109,
+        VW - 31,
+        VH - 113,
+        VW - 28,
+        VH - 92,
+        VW - 32,
+        VH - 73,
+        VW / 2 + 40,
+        VH - 76,
+        33,
+        VH - 72,
+        27,
+        VH - 92,
+    ];
     shape(trough, outline, 0x3a2620, { seed: 41, amp: 3.4, w: 6, shade: 0x201210, light: 0x6a4a3a, off: 2 });
     const r = rng(43);
     const details = new Graphics();
@@ -73,8 +90,10 @@ export class Hud {
         if (key === this.plateKey)
             return;
         this.plateKey = key;
-        plate.removeChildren().forEach((c) => { if (c !== prompt && c !== small)
-            c.destroy({ children: true }); });
+        plate.removeChildren().forEach((c) => {
+            if (c !== prompt && c !== small)
+                c.destroy({ children: true });
+        });
         if (!prompt.text)
             return;
         const ph = prompt.height, sh = small.text ? small.height : 0;
@@ -99,7 +118,26 @@ export class Hud {
             const col = level > LOUD_LEVEL ? COLOR_LOUD : level > MEDIUM_LEVEL ? COLOR_MEDIUM : COLOR_QUIET;
             if (w > 4) {
                 const x1 = METER_LEFT + w;
-                meter.poly([40, VH - 103, x1 * 0.5 + 20, VH - 105, x1, VH - 102, x1 + 2, VH - 92, x1 - 1, VH - 82, x1 * 0.5 + 18, VH - 80, 41, VH - 81, 38, VH - 92]).fill(col);
+                meter
+                    .poly([
+                    40,
+                    VH - 103,
+                    x1 * 0.5 + 20,
+                    VH - 105,
+                    x1,
+                    VH - 102,
+                    x1 + 2,
+                    VH - 92,
+                    x1 - 1,
+                    VH - 82,
+                    x1 * 0.5 + 18,
+                    VH - 80,
+                    41,
+                    VH - 81,
+                    38,
+                    VH - 92,
+                ])
+                    .fill(col);
             }
         }
         this.meterBack.visible = show;

@@ -6,7 +6,7 @@ const CREAM = 0xfff3d6;
 export function buildStars(): Graphics {
   const STAR_COUNT = 160;
   let seed = 99;
-  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const stars = new Graphics();
   for (let i = 0; i < STAR_COUNT; i++) {
     stars.circle(random() * 1600 - 440, random() * 2400 - 560, 1 + random() * 3).fill(CREAM);

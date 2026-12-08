@@ -21,8 +21,10 @@ export function wobble(pts: number[], amp: number, r: () => number, seg = 26, cl
   const n = pts.length / 2;
   const last = closed ? n : n - 1;
   for (let i = 0; i < last; i++) {
-    const x0 = pts[i * 2], y0 = pts[i * 2 + 1];
-    const x1 = pts[((i + 1) % n) * 2], y1 = pts[((i + 1) % n) * 2 + 1];
+    const x0 = pts[i * 2],
+      y0 = pts[i * 2 + 1];
+    const x1 = pts[((i + 1) % n) * 2],
+      y1 = pts[((i + 1) % n) * 2 + 1];
     const len = Math.hypot(x1 - x0, y1 - y0);
     const k = Math.max(1, Math.round(len / seg));
     for (let j = 0; j < k; j++) {
@@ -67,12 +69,13 @@ let uid = 1;
 
 // One illustrated shape: offset flat fill, hatch shade, ink outline.
 export function shape(parent: Container, pts: number[], fill: number, o: ShapeOpts = {}): Container {
-  const r = rng((o.seed ?? 0) + (uid++ * 7919));
+  const r = rng((o.seed ?? 0) + uid++ * 7919);
   const amp = o.amp ?? 3;
   const w = o.w ?? 5;
   const ang = r() * Math.PI * 2;
   const mag = o.off ?? 2 + r() * 4;
-  const ox = Math.cos(ang) * mag, oy = Math.sin(ang) * mag;
+  const ox = Math.cos(ang) * mag,
+    oy = Math.sin(ang) * mag;
   const j = wobble(pts, amp, r);
   const c = new Container();
 
@@ -80,10 +83,15 @@ export function shape(parent: Container, pts: number[], fill: number, o: ShapeOp
   fillG.poly(j.map((v, i) => v + (i % 2 ? oy : ox))).fill(fill);
   c.addChild(fillG);
 
-  let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+  let minX = 1e9,
+    minY = 1e9,
+    maxX = -1e9,
+    maxY = -1e9;
   for (let i = 0; i < j.length; i += 2) {
-    minX = Math.min(minX, j[i]); maxX = Math.max(maxX, j[i]);
-    minY = Math.min(minY, j[i + 1]); maxY = Math.max(maxY, j[i + 1]);
+    minX = Math.min(minX, j[i]);
+    maxX = Math.max(maxX, j[i]);
+    minY = Math.min(minY, j[i + 1]);
+    maxY = Math.max(maxY, j[i + 1]);
   }
 
   if (o.shade !== undefined || o.light !== undefined) {
@@ -97,7 +105,8 @@ export function shape(parent: Container, pts: number[], fill: number, o: ShapeOp
       const span = maxX - minX + (maxY - minY);
       const gap = Math.max(7, Math.min(13, (maxX - minX) / 14));
       for (let d = 0; d < span; d += gap) {
-        const x0 = minX + d, y0 = maxY;
+        const x0 = minX + d,
+          y0 = maxY;
         tex.moveTo(x0 + (r() - 0.5) * 2, y0).lineTo(x0 - (maxY - minY) * slope, y0 - (maxY - minY) * 0.9);
       }
       tex.stroke({ width: 2.2, color: o.shade, alpha: 0.5 });
@@ -112,7 +121,10 @@ export function shape(parent: Container, pts: number[], fill: number, o: ShapeOp
     }
     if (o.light !== undefined) {
       const lg = new Graphics();
-      lg.poly(j.map((v, i) => (i % 2 ? minY + (v - minY) * 0.5 : minX + (v - minX) * 0.55) - 2)).fill({ color: o.light, alpha: 0.5 });
+      lg.poly(j.map((v, i) => (i % 2 ? minY + (v - minY) * 0.5 : minX + (v - minX) * 0.55) - 2)).fill({
+        color: o.light,
+        alpha: 0.5,
+      });
       tex.addChild(lg);
     }
     c.addChild(tex);
@@ -139,7 +151,9 @@ export function shape(parent: Container, pts: number[], fill: number, o: ShapeOp
     }
     c.addChild(ink);
     const ink2 = new Graphics();
-    ink2.poly(wobble(pts, amp * 1.2, r), o.closed ?? true).stroke({ width: Math.max(1.5, w * 0.35), color: o.ink ?? INK, alpha: 0.5, join: 'round' });
+    ink2
+      .poly(wobble(pts, amp * 1.2, r), o.closed ?? true)
+      .stroke({ width: Math.max(1.5, w * 0.35), color: o.ink ?? INK, alpha: 0.5, join: 'round' });
     c.addChild(ink2);
   }
   parent.addChild(c);
@@ -147,7 +161,16 @@ export function shape(parent: Container, pts: number[], fill: number, o: ShapeOp
 }
 
 // a loose hand-drawn line
-export function line(parent: Container, x0: number, y0: number, x1: number, y1: number, w = 4, color = INK, seed = 1) {
+export function line(
+  parent: Container,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  w = 4,
+  color = INK,
+  seed = 1,
+) {
   const g = new Graphics();
   const r = rng(seed + uid++);
   const p = wobble([x0, y0, x1, y1], 2.2, r, 30, false);
@@ -156,7 +179,17 @@ export function line(parent: Container, x0: number, y0: number, x1: number, y1: 
   return g;
 }
 
-export function dots(parent: Container, x: number, y: number, w: number, h: number, color: number, gap: number, alpha = 0.35, seed = 5) {
+export function dots(
+  parent: Container,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  color: number,
+  gap: number,
+  alpha = 0.35,
+  seed = 5,
+) {
   const g = new Graphics();
   const r = rng(seed);
   for (let yy = y; yy < y + h; yy += gap) {
