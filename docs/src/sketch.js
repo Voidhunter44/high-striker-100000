@@ -11,7 +11,11 @@ function smooth(p, per = 6) {
             const t = j / per, t2 = t * t, t3 = t2 * t;
             for (let k = 0; k < 2; k++) {
                 const p0 = g(i - 1, k), p1 = g(i, k), p2 = g(i + 1, k), p3 = g(i + 2, k);
-                out.push(0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3));
+                out.push(0.5 *
+                    (2 * p1 +
+                        (-p0 + p2) * t +
+                        (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 +
+                        (-p0 + 3 * p1 - 3 * p2 + p3) * t3));
             }
         }
     }

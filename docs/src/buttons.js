@@ -5,7 +5,13 @@ import { shape } from './art.js';
 // A hand-cut button: a lopsided painted plate with its caption on top. Starts hidden.
 function plateButton(outline, paint, caption) {
     const button = new Container();
-    shape(button, outline, paint.fill, { seed: paint.seed, amp: 2, w: 4.5, shade: paint.shade, light: paint.light });
+    shape(button, outline, paint.fill, {
+        seed: paint.seed,
+        amp: 2,
+        w: 4.5,
+        shade: paint.shade,
+        light: paint.light,
+    });
     button.addChild(caption);
     button.visible = false;
     return button;

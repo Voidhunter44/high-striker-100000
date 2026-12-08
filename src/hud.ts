@@ -16,7 +16,24 @@ const COLOR_QUIET = 0x58b368;
 // a hand-cut wooden trough for the loudness meter: uneven stain, nailed down
 function buildTrough(): Container {
   const trough = new Container();
-  const outline = [30, VH - 112, VW / 2, VH - 109, VW - 31, VH - 113, VW - 28, VH - 92, VW - 32, VH - 73, VW / 2 + 40, VH - 76, 33, VH - 72, 27, VH - 92];
+  const outline = [
+    30,
+    VH - 112,
+    VW / 2,
+    VH - 109,
+    VW - 31,
+    VH - 113,
+    VW - 28,
+    VH - 92,
+    VW - 32,
+    VH - 73,
+    VW / 2 + 40,
+    VH - 76,
+    33,
+    VH - 72,
+    27,
+    VH - 92,
+  ];
   shape(trough, outline, 0x3a2620, { seed: 41, amp: 3.4, w: 6, shade: 0x201210, light: 0x6a4a3a, off: 2 });
   const r = rng(43);
   const details = new Graphics();
@@ -26,7 +43,8 @@ function buildTrough(): Container {
   }
   // a couple of grain streaks along the trough
   for (let i = 0; i < 6; i++) {
-    const x = 60 + r() * (VW - 140), y = VH - 108 + r() * 30;
+    const x = 60 + r() * (VW - 140),
+      y = VH - 108 + r() * 30;
     details.moveTo(x, y).lineTo(x + 30 + r() * 60, y + (r() - 0.5) * 5);
   }
   details.stroke({ width: 1.4, color: 0x201210, alpha: 0.8, cap: 'round' });
@@ -85,18 +103,41 @@ export class Hud {
     const key = prompt.text + '|' + small.text + '|' + prompt.style.fontSize;
     if (key === this.plateKey) return;
     this.plateKey = key;
-    plate.removeChildren().forEach((c) => { if (c !== prompt && c !== small) c.destroy({ children: true }); });
+    plate.removeChildren().forEach((c) => {
+      if (c !== prompt && c !== small) c.destroy({ children: true });
+    });
     if (!prompt.text) return;
-    const ph = prompt.height, sh = small.text ? small.height : 0;
+    const ph = prompt.height,
+      sh = small.text ? small.height : 0;
     const h = ph + sh + (sh ? 56 : 40);
     const w = Math.max(360, Math.min(640, Math.max(prompt.width, small.width) + 96));
     const top = -h / 2;
     // ticket with notched sides
     const n = 14;
     const pts = [-w / 2, top, w / 2, top, w / 2, -n + top + h / 2 - 8];
-    pts.push(w / 2 - n, top + h / 2, w / 2, top + h / 2 + 8, w / 2, top + h, -w / 2, top + h, -w / 2, top + h / 2 + 8, -w / 2 + n, top + h / 2, -w / 2, top + h / 2 - 8);
+    pts.push(
+      w / 2 - n,
+      top + h / 2,
+      w / 2,
+      top + h / 2 + 8,
+      w / 2,
+      top + h,
+      -w / 2,
+      top + h,
+      -w / 2,
+      top + h / 2 + 8,
+      -w / 2 + n,
+      top + h / 2,
+      -w / 2,
+      top + h / 2 - 8,
+    );
     shape(plate, pts, PAL.cream, { seed: 321, amp: 2.4, w: 6, shade: 0x8a6a3a, light: 0xffffff });
-    shape(plate, [-w / 2 + 14, top + 12, w / 2 - 14, top + 12, w / 2 - 14, top + h - 12, -w / 2 + 14, top + h - 12], PAL.cream, { seed: 322, amp: 1.2, w: 2.2, off: 0 });
+    shape(
+      plate,
+      [-w / 2 + 14, top + 12, w / 2 - 14, top + 12, w / 2 - 14, top + h - 12, -w / 2 + 14, top + h - 12],
+      PAL.cream,
+      { seed: 322, amp: 1.2, w: 2.2, off: 0 },
+    );
     prompt.position.set(0, top + 22 + ph / 2);
     small.position.set(0, top + 22 + ph + 14 + sh / 2);
     plate.addChild(prompt, small);
@@ -110,7 +151,26 @@ export class Hud {
       const col = level > LOUD_LEVEL ? COLOR_LOUD : level > MEDIUM_LEVEL ? COLOR_MEDIUM : COLOR_QUIET;
       if (w > 4) {
         const x1 = METER_LEFT + w;
-        meter.poly([40, VH - 103, x1 * 0.5 + 20, VH - 105, x1, VH - 102, x1 + 2, VH - 92, x1 - 1, VH - 82, x1 * 0.5 + 18, VH - 80, 41, VH - 81, 38, VH - 92]).fill(col);
+        meter
+          .poly([
+            40,
+            VH - 103,
+            x1 * 0.5 + 20,
+            VH - 105,
+            x1,
+            VH - 102,
+            x1 + 2,
+            VH - 92,
+            x1 - 1,
+            VH - 82,
+            x1 * 0.5 + 18,
+            VH - 80,
+            41,
+            VH - 81,
+            38,
+            VH - 92,
+          ])
+          .fill(col);
       }
     }
     this.meterBack.visible = show;
@@ -119,7 +179,9 @@ export class Hud {
   // painted ribbons slide out of the way of the big counter and the mic meter
   clearBanners(world: Container) {
     const { counter, sub, meterBack } = this;
-    const cb = counter.getBounds(), sb = sub.getBounds(), mb = meterBack.getBounds();
+    const cb = counter.getBounds(),
+      sb = sub.getBounds(),
+      mb = meterBack.getBounds();
     const bands: [number, number][] = [];
     if (counter.visible) bands.push([cb.y - 30, Math.max(cb.y + cb.height, sb.y + sb.height) + 30]);
     if (meterBack.visible) bands.push([mb.y - 26, mb.y + mb.height + 26]);

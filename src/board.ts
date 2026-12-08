@@ -17,7 +17,9 @@ function ident() {
   try {
     let pid = localStorage.getItem('hs-pid') || '';
     if (!/^[0-9a-f]{16,32}$/.test(pid)) {
-      pid = Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => x.toString(16).padStart(2, '0')).join('');
+      pid = Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) =>
+        x.toString(16).padStart(2, '0'),
+      ).join('');
       localStorage.setItem('hs-pid', pid);
     }
     let id = JSON.parse(localStorage.getItem('hs-handle') || 'null');
@@ -31,7 +33,10 @@ function ident() {
   }
 }
 
-export const myHandle = () => { const i = ident(); return i ? handleOf(i.a, i.b, i.n) : ''; };
+export const myHandle = () => {
+  const i = ident();
+  return i ? handleOf(i.a, i.b, i.n) : '';
+};
 
 export async function fetchBoard(): Promise<Board | null> {
   if (boardOff()) return null;
@@ -40,7 +45,9 @@ export async function fetchBoard(): Promise<Board | null> {
     if (!r.ok) return null;
     const j = await r.json();
     return { day: j.day || [], all: j.all || [] };
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }
 
 // Sends only when the score beats what this device already sent.
@@ -60,5 +67,7 @@ export async function submit(floors: number): Promise<Board | null> {
     localStorage.setItem('hs-sent', String(Math.floor(floors)));
     const j = await r.json();
     return { day: j.day || [], all: j.all || [] };
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }

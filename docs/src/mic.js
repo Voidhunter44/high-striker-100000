@@ -14,7 +14,9 @@ export async function unlock(ctx) {
         try {
             await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 700))]);
         }
-        catch { /* retried on the next gesture */ }
+        catch {
+            /* retried on the next gesture */
+        }
     }
     // iOS quirk: a silent one-sample buffer played inside the gesture wakes output
     try {
@@ -24,12 +26,16 @@ export async function unlock(ctx) {
         s.connect(ctx.destination);
         s.start(0);
     }
-    catch { /* ignore */ }
+    catch {
+        /* ignore */
+    }
 }
 async function getStream() {
     const md = navigator.mediaDevices;
     const legacy = navigator;
-    const raw = { audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } };
+    const raw = {
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+    };
     if (md && md.getUserMedia) {
         try {
             return await md.getUserMedia(raw);
@@ -59,7 +65,7 @@ export class Mic {
     async start(ctx) {
         this.ctx = ctx;
         this.stream = await getStream();
-        const src = this.src = ctx.createMediaStreamSource(this.stream);
+        const src = (this.src = ctx.createMediaStreamSource(this.stream));
         this.analyser = ctx.createAnalyser();
         this.analyser.fftSize = 1024;
         this.analyser.smoothingTimeConstant = 0;
@@ -70,7 +76,9 @@ export class Mic {
         src.connect(this.analyser); // not connected to the speakers, so no feedback
         this.ready = true;
         // if the mic is unplugged or permission is revoked, fall back cleanly
-        this.stream.getAudioTracks().forEach((t) => t.addEventListener('ended', () => { this.ready = false; }));
+        this.stream.getAudioTracks().forEach((t) => t.addEventListener('ended', () => {
+            this.ready = false;
+        }));
     }
     // Let go of the microphone: stop every track so the browser's mic light goes out.
     stop() {
@@ -79,15 +87,23 @@ export class Mic {
         try {
             this.src?.disconnect();
         }
-        catch { /* already gone */ }
-        this.src = null;
-        this.stream?.getTracks().forEach((t) => { try {
-            t.stop();
+        catch {
+            /* already gone */
         }
-        catch { /* ignore */ } });
+        this.src = null;
+        this.stream?.getTracks().forEach((t) => {
+            try {
+                t.stop();
+            }
+            catch {
+                /* ignore */
+            }
+        });
     }
     // for the test rig: state of the tracks of the last stream
-    trackStates() { return this.stream ? this.stream.getAudioTracks().map((t) => t.readyState) : []; }
+    trackStates() {
+        return this.stream ? this.stream.getAudioTracks().map((t) => t.readyState) : [];
+    }
     // call once per frame
     sample() {
         if (!this.ready)

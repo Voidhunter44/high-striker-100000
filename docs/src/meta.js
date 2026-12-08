@@ -51,33 +51,48 @@ export function touchStreak() {
         return 1;
     }
 }
-export const dailyBeaten = () => { try {
-    return localStorage.getItem('hs-mark-done') === today();
-}
-catch {
-    return false;
-} };
-export const setDailyBeaten = () => { try {
-    localStorage.setItem('hs-mark-done', today());
-}
-catch { /* private mode */ } };
+export const dailyBeaten = () => {
+    try {
+        return localStorage.getItem('hs-mark-done') === today();
+    }
+    catch {
+        return false;
+    }
+};
+export const setDailyBeaten = () => {
+    try {
+        localStorage.setItem('hs-mark-done', today());
+    }
+    catch {
+        /* private mode */
+    }
+};
 // a printed score poster, drawn on a plain canvas but jittered like a hand print
 export async function shareCard(floors, bestRank, streak) {
     try {
         await document.fonts.load('80px Rye');
     }
-    catch { /* fall back */ }
+    catch {
+        /* fall back */
+    }
     const W = 900, H = 1200;
     const c = document.createElement('canvas');
     c.width = W;
     c.height = H;
     const g = c.getContext('2d');
     let seed = Math.round(floors) * 7 + 13;
-    const R = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    const R = () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+    };
     const INK = '#2b1a16';
     const poly = (pts, j = 3) => pts.map(([x, y]) => [x + (R() - 0.5) * j, y + (R() - 0.5) * j]);
-    const path = (pts, close = true) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); if (close)
-        g.closePath(); };
+    const path = (pts, close = true) => {
+        g.beginPath();
+        pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+        if (close)
+            g.closePath();
+    };
     // edges broken into short pieces, each nudged, like a pen that never goes straight
     const loose = (pts, seg = 22, j = 2.4) => {
         const out = [];
@@ -117,7 +132,12 @@ export async function shareCard(floors, bestRank, streak) {
     const Yf = (fl) => 880 - Math.min(1, Math.log10(1 + fl) / 5) * 740;
     for (let k = 0; k < 7; k++) {
         const yb = k === 0 ? 884 : Yf(froms[k]), yt = k === 6 ? 90 : Yf(froms[k + 1]);
-        block([[68, yt + (k === 6 ? 0 : 3)], [822, yt - 2], [828, yb + 2], [64, yb]], skies[k], k === 6 ? 6 : 2.5);
+        block([
+            [68, yt + (k === 6 ? 0 : 3)],
+            [822, yt - 2],
+            [828, yb + 2],
+            [64, yb],
+        ], skies[k], k === 6 ? 6 : 2.5);
     }
     if (floors > 10000) {
         g.fillStyle = '#fff3d6';
@@ -140,7 +160,12 @@ export async function shareCard(floors, bestRank, streak) {
     }
     // tower
     const px = 450 + (R() - 0.5) * 6;
-    block([[px - 24, 150], [px + 22, 146], [px + 26, 880], [px - 28, 884]], '#8a5a2b', 5);
+    block([
+        [px - 24, 150],
+        [px + 22, 146],
+        [px + 26, 880],
+        [px - 28, 884],
+    ], '#8a5a2b', 5);
     g.strokeStyle = 'rgba(43,26,22,0.45)';
     g.lineWidth = 2;
     for (let i = 0; i < 9; i++) {
@@ -165,7 +190,12 @@ export async function shareCard(floors, bestRank, streak) {
     g.textAlign = 'center';
     g.fillText('*', px + 1, py + 14);
     // ground strip
-    block([[40, 940], [860, 930], [866, 1160], [34, 1168]], '#d9a06a', 6);
+    block([
+        [40, 940],
+        [860, 930],
+        [866, 1160],
+        [34, 1168],
+    ], '#d9a06a', 6);
     const letters = (txt, cx, y, size, fill, rot, outline = 0) => {
         g.save();
         g.translate(cx, y);
@@ -211,7 +241,13 @@ export async function shareCard(floors, bestRank, streak) {
     g.strokeStyle = INK;
     g.lineWidth = 6;
     g.lineCap = 'round';
-    const fr = poly([[26, 26], [W - 28, 24], [W - 24, H - 28], [28, H - 24], [27, 40]], 4);
+    const fr = poly([
+        [26, 26],
+        [W - 28, 24],
+        [W - 24, H - 28],
+        [28, H - 24],
+        [27, 40],
+    ], 4);
     g.beginPath();
     fr.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
     g.stroke();
@@ -226,7 +262,9 @@ export async function shareCard(floors, bestRank, streak) {
             return;
         }
     }
-    catch { /* cancelled, fall through to download */ }
+    catch {
+        /* cancelled, fall through to download */
+    }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'high-striker-score.png';

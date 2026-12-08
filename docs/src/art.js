@@ -46,7 +46,7 @@ export function rectPts(x, y, w, h) {
 let uid = 1;
 // One illustrated shape: offset flat fill, hatch shade, ink outline.
 export function shape(parent, pts, fill, o = {}) {
-    const r = rng((o.seed ?? 0) + (uid++ * 7919));
+    const r = rng((o.seed ?? 0) + uid++ * 7919);
     const amp = o.amp ?? 3;
     const w = o.w ?? 5;
     const ang = r() * Math.PI * 2;
@@ -90,7 +90,10 @@ export function shape(parent, pts, fill, o = {}) {
         }
         if (o.light !== undefined) {
             const lg = new Graphics();
-            lg.poly(j.map((v, i) => (i % 2 ? minY + (v - minY) * 0.5 : minX + (v - minX) * 0.55) - 2)).fill({ color: o.light, alpha: 0.5 });
+            lg.poly(j.map((v, i) => (i % 2 ? minY + (v - minY) * 0.5 : minX + (v - minX) * 0.55) - 2)).fill({
+                color: o.light,
+                alpha: 0.5,
+            });
             tex.addChild(lg);
         }
         c.addChild(tex);
@@ -117,7 +120,9 @@ export function shape(parent, pts, fill, o = {}) {
         }
         c.addChild(ink);
         const ink2 = new Graphics();
-        ink2.poly(wobble(pts, amp * 1.2, r), o.closed ?? true).stroke({ width: Math.max(1.5, w * 0.35), color: o.ink ?? INK, alpha: 0.5, join: 'round' });
+        ink2
+            .poly(wobble(pts, amp * 1.2, r), o.closed ?? true)
+            .stroke({ width: Math.max(1.5, w * 0.35), color: o.ink ?? INK, alpha: 0.5, join: 'round' });
         c.addChild(ink2);
     }
     parent.addChild(c);
