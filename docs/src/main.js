@@ -1,4 +1,4 @@
-import { Application, Container, Culler, Graphics, Texture, TilingSprite, Rectangle } from 'pixi.js';
+import { Application, Container, Culler, Graphics, Rectangle } from 'pixi.js';
 import { Mic, makeContext, unlock } from './mic.js';
 import { Sound } from './sound.js';
 import { BIOMES, MAX_FLOORS, altOf, biomeAt, floorsOf, skyAt } from './biomes.js';
@@ -6,8 +6,10 @@ import { WORLD_H, buildWorld, label, INK, yOfAlt } from './world.js';
 import { PAL, plain } from './fairground.js';
 import { shape, rng } from './art.js';
 import { dailyBeaten, dailyMark, rankOf, setDailyBeaten, shareCard, touchStreak } from './meta.js';
-import { blob, loop, pen, wash } from './sketch.js';
+import { loop, pen, wash } from './sketch.js';
 import { buildCameos } from './cameos.js';
+import { buildPuck } from './puck.js';
+import { addPaperGrain, buildStars } from './grain.js';
 import { boardOff, fetchBoard, myHandle, submit } from './board.js';
 const VW = 720, VH = 1280; // logical portrait stage, scaled to any screen
 async function boot() {
@@ -53,72 +55,15 @@ async function boot() {
     if (location.search.includes('bake'))
         world.children.forEach((k) => { if (k instanceof Container && k.children.length > 8)
             bake(k); });
-    // stars (screen-space, fade in with altitude)
-    const starG = new Graphics();
-    let sr = 99;
-    const rnd = () => ((sr = (sr * 16807) % 2147483647) / 2147483647);
-    for (let i = 0; i < 160; i++)
-        starG.circle(rnd() * 1600 - 440, rnd() * 2400 - 560, 1 + rnd() * 3).fill(0xfff3d6);
+    const starG = buildStars();
     stars.addChild(starG);
     stars.alpha = 0;
-    // grain: noise tile over everything so flat colour reads painted
-    const nc = document.createElement('canvas');
-    nc.width = nc.height = 192;
-    const nx = nc.getContext('2d');
-    const img = nx.createImageData(192, 192);
-    for (let i = 0; i < img.data.length; i += 4) {
-        const v = 90 + Math.random() * 120;
-        img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
-        img.data[i + 3] = 255;
-    }
-    nx.putImageData(img, 0, 0);
-    const grain = new TilingSprite({ texture: Texture.from(nc), width: 10, height: 10 });
-    grain.alpha = 0.09;
-    grain.blendMode = 'multiply';
-    app.stage.addChild(grain);
-    const bc = document.createElement('canvas');
-    bc.width = bc.height = 64;
-    const bx = bc.getContext('2d');
-    const bimg = bx.createImageData(64, 64);
-    for (let i = 0; i < bimg.data.length; i += 4) {
-        const v = 150 + Math.random() * 105;
-        bimg.data[i] = bimg.data[i + 1] = bimg.data[i + 2] = v;
-        bimg.data[i + 3] = 255;
-    }
-    bx.putImageData(bimg, 0, 0);
-    const blot = new TilingSprite({ texture: Texture.from(bc), width: 10, height: 10 });
-    blot.tileScale.set(7);
-    blot.alpha = 0.1;
-    blot.blendMode = 'multiply';
-    app.stage.addChild(blot);
+    const [grain, blot] = addPaperGrain(app.stage);
     if (location.search.includes('nograin')) {
         grain.visible = false;
         blot.visible = false;
     }
-    // puck: a stamped brass washer, not a machined coin. Off-round, ink laid
-    // a hair off the colour, star stamped a touch off centre with uneven points.
-    const puck = new Container();
-    {
-        const shg = new Graphics();
-        shg.poly(blob(5, 7, 34, 33, 11, 14)).fill({ color: INK, alpha: 0.35 });
-        puck.addChild(shg);
-        const outer = blob(0, 0, 34, 33.2, 12, 16);
-        wash(puck, outer, 0xdc9d2c, 13, 2);
-        loop(puck, outer, 7, 14);
-        const inner = blob(0.5, -0.5, 22, 21.2, 15, 14);
-        wash(puck, inner, 0xf0c04a, 16, 1.5);
-        loop(puck, inner, 3.5, 17);
-        const rr = rng(18);
-        const st = [];
-        for (let i = 0; i < 10; i++) {
-            const a = -Math.PI / 2 + (i / 10) * Math.PI * 2 + (rr() - 0.5) * 0.09;
-            const rad = (i % 2 ? 6 : 14) * (0.85 + rr() * 0.3);
-            st.push(1 + Math.cos(a) * rad, -0.5 + Math.sin(a) * rad);
-        }
-        wash(puck, st, 0xb8412f, 19, 1);
-        loop(puck, st, 3, 20);
-        pen(puck, [-19, 12, -24, 2, -21, -10, -13, -18], 3, 21, 0xfff2b8, { over: 0 });
-    }
+    const puck = buildPuck();
     world.addChild(puck);
     // hud
     const counter = label('0', 120, 0xfff3d6, INK, 14);
