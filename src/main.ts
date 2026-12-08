@@ -4,9 +4,9 @@ import { Sound } from './sound';
 import { BIOMES, MAX_FLOORS, altOf, biomeAt, floorsOf, skyAt } from './biomes';
 import { WORLD_H, buildWorld, label, INK, yOfAlt } from './world';
 import { PAL, plain } from './fairground';
-import { shape } from './art';
+import { shape, rng } from './art';
 import { dailyBeaten, dailyMark, rankOf, setDailyBeaten, shareCard, touchStreak } from './meta';
-import { loop, pen, wash } from './sketch';
+import { blob, loop, pen, wash } from './sketch';
 import { buildCameos } from './cameos';
 import { fetchBoard, myHandle, submit, type Board } from './board';
 
@@ -87,18 +87,30 @@ async function boot() {
   app.stage.addChild(blot);
   if (location.search.includes('nograin')) { grain.visible = false; blot.visible = false; }
 
-  // ---- puck ----
+  // ---- puck: a stamped brass washer, not a machined coin. Off-round, ink laid
+  // a hair off the colour, star stamped a touch off centre with uneven points.
   const puck = new Container();
-  const pg = new Graphics();
-  pg.circle(5, 7, 34).fill({ color: INK, alpha: 0.35 });
-  pg.circle(0, 0, 34).fill(0xdc9d2c);
-  pg.circle(0, 0, 34).stroke({ width: 7, color: INK });
-  pg.circle(0, 0, 22).fill(0xf0c04a);
-  pg.circle(0, 0, 22).stroke({ width: 3.5, color: INK });
-  const st: number[] = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i / 10) * Math.PI * 2; const rad = i % 2 ? 6 : 14; st.push(Math.cos(a) * rad, Math.sin(a) * rad); }
-  pg.poly(st).fill(0xb8412f); pg.poly(st).stroke({ width: 3, color: INK, join: 'round' });
-  pg.arc(0, 0, 28, 3.6, 4.5).stroke({ width: 3, color: 0xfff2b8, cap: 'round' });
-  puck.addChild(pg);
+  {
+    const shg = new Graphics();
+    shg.poly(blob(5, 7, 34, 33, 11, 14)).fill({ color: INK, alpha: 0.35 });
+    puck.addChild(shg);
+    const outer = blob(0, 0, 34, 33.2, 12, 16);
+    wash(puck, outer, 0xdc9d2c, 13, 2);
+    loop(puck, outer, 7, 14);
+    const inner = blob(0.5, -0.5, 22, 21.2, 15, 14);
+    wash(puck, inner, 0xf0c04a, 16, 1.5);
+    loop(puck, inner, 3.5, 17);
+    const rr = rng(18);
+    const st: number[] = [];
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i / 10) * Math.PI * 2 + (rr() - 0.5) * 0.09;
+      const rad = (i % 2 ? 6 : 14) * (0.85 + rr() * 0.3);
+      st.push(1 + Math.cos(a) * rad, -0.5 + Math.sin(a) * rad);
+    }
+    wash(puck, st, 0xb8412f, 19, 1);
+    loop(puck, st, 3, 20);
+    pen(puck, [-19, 12, -24, 2, -21, -10, -13, -18], 3, 21, 0xfff2b8, { over: 0 });
+  }
   world.addChild(puck);
 
   // ---- HUD ----
@@ -198,9 +210,22 @@ async function boot() {
   const hitC = (c: Container, e: PointerEvent, pad = 14) => { const b = c.getBounds(); return c.visible && e.clientX > b.x - pad && e.clientX < b.x + b.width + pad && e.clientY > b.y - pad && e.clientY < b.y + b.height + pad; };
   const meterBack = new Container();
   {
+    // a hand-cut wooden trough for the loudness meter: uneven stain, nailed down
     const mp = [30, VH - 112, VW / 2, VH - 109, VW - 31, VH - 113, VW - 28, VH - 92, VW - 32, VH - 73, VW / 2 + 40, VH - 76, 33, VH - 72, 27, VH - 92];
-    wash(meterBack, mp, 0x3a2620, 41, 2);
-    for (let k = 0; k < mp.length; k += 2) { const j = (k + 2) % mp.length; pen(meterBack, [mp[k], mp[k + 1], mp[j], mp[j + 1]], 5, 60 + k); }
+    shape(meterBack, mp, 0x3a2620, { seed: 41, amp: 3.4, w: 6, shade: 0x201210, light: 0x6a4a3a, off: 2 });
+    const r41 = rng(43);
+    const d = new Graphics();
+    for (const nx of [46 + r41() * 8, VW - 52 + r41() * 8]) {
+      d.circle(nx, VH - 92 + (r41() - 0.5) * 6, 3).fill(0x180c0a);
+      d.circle(nx - 0.8, VH - 92.8, 3).stroke({ width: 1.1, color: 0x6a4a3a });
+    }
+    // a couple of grain streaks along the trough
+    for (let i = 0; i < 6; i++) {
+      const x0 = 60 + r41() * (VW - 140), y0 = VH - 108 + r41() * 30;
+      d.moveTo(x0, y0).lineTo(x0 + 30 + r41() * 60, y0 + (r41() - 0.5) * 5);
+    }
+    d.stroke({ width: 1.4, color: 0x201210, alpha: 0.8, cap: 'round' });
+    meterBack.addChild(d);
   }
   const meter = new Graphics();
   hud.addChild(counter, sub, biomeTxt, plate, best, shareBtn, boardBtn, meterBack, meter, boardView);
@@ -384,7 +409,7 @@ async function boot() {
       const c = ((r1 + (r2 - r1) * t) << 16) | ((g1 + (g2 - g1) * t) << 8) | (b1 + (b2 - b1) * t) | 0;
       const y0 = (H / N) * i;
       const pts: number[] = [0, i === 0 ? -40 : y0];
-      for (let x = 0; x <= W + 40; x += 40) pts.push(x, (i === 0 ? -40 : y0) + Math.sin(x * 0.013 + i * 2.1) * 9 + Math.sin(x * 0.041 + i) * 4);
+      for (let x = 0; x <= W + 40; x += 40) pts.push(x, (i === 0 ? -40 : y0) + Math.sin(x * 0.013 + i * 2.1) * (5.5 + ((i * 2.3) % 6)) + Math.sin(x * (0.031 + i * 0.005) + i) * 4);
       pts.push(W + 40, H + 10, 0, H + 10);
       bg.poly(pts).fill(c);
     }

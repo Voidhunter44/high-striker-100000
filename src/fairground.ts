@@ -1,6 +1,7 @@
 import { Container, Graphics, Text } from 'pixi.js';
 import { drawFolk } from './folk';
 import { INK, dots, ellipsePts, line, rectPts, rng, shape } from './art';
+import { blob, loop, pen, wash } from './sketch';
 
 export const PAL = {
   cream: 0xf3e3bf, cream2: 0xe6cf9c, red: 0xb8412f, red2: 0x8e2f24, mustard: 0xe3a72f, teal: 0x2f7f7a,
@@ -337,25 +338,108 @@ export function buildFairground(): Container {
   return c;
 }
 
-/** the strongman machine itself, base and a tall post with brass plates */
+/** the strongman machine itself, base and a tall post with brass plates.
+ *  The post is a stack of sawn planks, not one machined extrusion: it narrows a
+ *  little toward the top, wanders a hair off plumb, each plank butts the next with
+ *  its own step and seam, and the face carries knots, grain that wavers, a worn
+ *  rub strip where the puck rides, and a couple of mended repairs. */
 export function buildTower(top: number, marks: { y: number; text: string }[]): Container {
   const c = new Container();
-  const w = 54;
-  // post
-  shape(c, rectPts(-w / 2, top, w, -top), PAL.wood, { seed: 31, amp: 2, w: 6, shade: PAL.wood2, light: 0xffe2b0 });
-  // wood grain
-  const grain = new Graphics();
-  const r = rng(77);
-  for (let i = 0; i < 90; i++) {
-    const x = -w / 2 + 6 + r() * (w - 12);
-    const y = top + r() * -top;
-    grain.moveTo(x, y).lineTo(x + (r() - 0.5) * 3, y + 30 + r() * 120);
+  const H = -top; // post height in px (base at y=0, rising to -H)
+  const r = rng(31);
+  const bend = (y: number) => 4.6 * Math.sin(y * 0.00092) + 2.6 * Math.sin(y * 0.00023 + 2.1);
+  const hwAt = (y: number) => 27 - (y / H) * 4.5; // half width: 54 at the base to 45 at the top
+  // uneven plank heights
+  const nPl = 14;
+  const seams: number[] = [0];
+  {
+    let acc = 0;
+    for (let i = 0; i < nPl - 1; i++) { acc += (H / nPl) * (0.82 + r() * 0.36); seams.push(acc); }
+    seams.push(H);
   }
-  grain.stroke({ width: 1.8, color: PAL.wood2, alpha: 0.7 });
-  c.addChild(grain);
-  // brass rails
-  shape(c, rectPts(-w / 2 + 11, top, 6, -top), PAL.brass, { seed: 32, amp: 1, w: 2.5, noInk: false });
-  shape(c, rectPts(w / 2 - 17, top, 6, -top), PAL.brass, { seed: 33, amp: 1, w: 2.5 });
+  // saw-cut width steps at each butt joint, fixed per plank
+  const stepAt = (y: number) => {
+    let s = 0;
+    for (let i = 1; i < seams.length - 1; i++) if (y >= seams[i]) s = (((i * 37) % 5) - 2) * 0.9;
+    return s;
+  };
+  // post outline: up the left edge, down the right
+  const outline: number[] = [];
+  const N = 110;
+  for (let i = 0; i <= N; i++) { const y = (H * i) / N; outline.push(bend(y) - hwAt(y) - stepAt(y), -y); }
+  for (let i = N; i >= 0; i--) { const y = (H * i) / N; outline.push(bend(y) + hwAt(y) + stepAt(y), -y); }
+  shape(c, outline, PAL.wood, { seed: 31, amp: 2.6, w: 6, shade: PAL.wood2, light: 0xffe2b0 });
+  // per-plank stain variation and butt seams with nail heads
+  for (let i = 0; i < nPl; i++) {
+    const y0 = seams[i], y1 = seams[i + 1];
+    if (i % 3 !== 1) {
+      const g = new Graphics();
+      const dark = r() < 0.5;
+      const pts: number[] = [];
+      for (let k = 0; k <= 8; k++) { const y = y0 + ((y1 - y0) * k) / 8; pts.push(bend(y) - hwAt(y) - stepAt(y) + 2, -y); }
+      for (let k = 8; k >= 0; k--) { const y = y0 + ((y1 - y0) * k) / 8; pts.push(bend(y) + hwAt(y) + stepAt(y) - 2, -y); }
+      g.poly(pts).fill({ color: dark ? 0x4a2c16 : 0xd89a58, alpha: 0.05 + r() * 0.05 });
+      c.addChild(g);
+    }
+    if (i > 0) {
+      const x0 = bend(y0) - hwAt(y0) - stepAt(y0) + 1, x1 = bend(y0) + hwAt(y0) + stepAt(y0) - 1;
+      pen(c, [x0, -y0, (x0 + x1) / 2 + (r() - 0.5) * 6, -y0 + (r() - 0.5) * 4, x1, -y0 + (r() - 0.5) * 3], 2.2, 3100 + i, PAL.wood2, { over: 1 });
+      if (r() > 0.25) {
+        const d = new Graphics();
+        for (const nx of [x0 + 8 + r() * 4, x1 - 8 - r() * 4]) d.circle(nx, -y0 - 7 + (r() - 0.5) * 5, 1.7 + r() * 0.7).fill(INK);
+        c.addChild(d);
+      }
+    }
+  }
+  // wood grain: streaks that waver and taper, clustered, a few doubled up
+  for (let i = 0; i < 100; i++) {
+    const y0 = 40 + r() * (H - 120);
+    const len = 40 + r() * 140;
+    const x0 = bend(y0) + (r() - 0.5) * (hwAt(y0) * 2 - 18);
+    pen(c, [x0, -y0, x0 + (r() - 0.5) * 6, -(y0 + len * 0.5), x0 + (r() - 0.5) * 8, -(y0 + len)], 1.3 + r() * 1.3, 3300 + i, PAL.wood2, { over: 0, shake: 0.5 });
+  }
+  // knots, each with a dark heart
+  for (let i = 0; i < 9; i++) {
+    const y = 120 + r() * (H - 300);
+    const x = bend(y) + (r() - 0.5) * (hwAt(y) - 9) * 1.5;
+    const k = blob(x, -y, 3.6 + r() * 3, 5 + r() * 4, 3400 + i, 9);
+    wash(c, k, PAL.wood2, 3410 + i, 1.5);
+    loop(c, k, 1.8, 3420 + i, INK);
+    wash(c, blob(x, -y, 1.5, 2.1, 3430 + i, 7), INK, 3440 + i, 0.5);
+  }
+  // the rub strip: the puck has polished a wandering line up the face
+  {
+    const g = new Graphics();
+    const pts: number[] = [];
+    for (let i = 0; i <= 60; i++) { const y = (H * i) / 60; pts.push(bend(y) + Math.sin(y * 0.004 + 1) * 2.5, -y); }
+    g.poly(pts, false).stroke({ width: 9, color: 0xffe2b0, alpha: 0.13, cap: 'round', join: 'round' });
+    c.addChild(g);
+  }
+  // repairs: two patches screwed over old cracks
+  for (const [fy, col, sd] of [[0.23, PAL.wood2, 3500], [0.61, PAL.brass, 3510]] as [number, number, number][]) {
+    const y = H * fy, x = bend(y) + (r() - 0.5) * 10;
+    pen(c, [x - 4, -y + 26, x + 2, -y + 4, x - 3, -y - 18], 1.8, sd, INK, { over: 0 });
+    shape(c, [x - 15, -y - 8, x + 14, -y - 10, x + 16, -y + 9, x - 14, -y + 8], col, { seed: sd, amp: 1.4, w: 2.6 });
+    const d = new Graphics();
+    for (const [sx, sy] of [[-10, -4], [10, -5], [-9, 5], [11, 4]]) d.circle(x + sx, -y + sy, 1.5).fill(INK);
+    c.addChild(d);
+  }
+  // brass strapping: follows the post, screwed on, not one machined strip
+  for (const side of [-1, 1]) {
+    const g = new Graphics();
+    const pts: number[] = [];
+    for (let i = 0; i <= 90; i++) {
+      const y = (H * i) / 90;
+      pts.push(bend(y) + side * (hwAt(y) + stepAt(y) - 13) + Math.sin(y * 0.0021 + side * 4) * 1.2, -y);
+    }
+    g.poly(pts, false).stroke({ width: 5.5, color: PAL.brass, alpha: 0.92, cap: 'round', join: 'round' });
+    c.addChild(g);
+    const d = new Graphics();
+    for (let y = 130; y < H - 60; y += 480 + ((y * 7) % 170)) {
+      d.circle(bend(y) + side * (hwAt(y) + stepAt(y) - 13) + Math.sin(y * 0.0021 + side * 4) * 1.2, -y, 1.8).fill(0x8a5a20);
+    }
+    c.addChild(d);
+  }
   // base: big painted cabinet
   shape(c, rectPts(-110, -140, 220, 140), PAL.red, { seed: 35, amp: 2.6, w: 6, shade: PAL.red2, light: 0xffc9a0 });
   shape(c, rectPts(-92, -118, 184, 96), PAL.cream, { seed: 36, amp: 2, w: 4 });
