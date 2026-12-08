@@ -8,11 +8,12 @@ import { shape, rng } from './art.js';
 import { dailyBeaten, dailyMark, rankOf, setDailyBeaten, shareCard, touchStreak } from './meta.js';
 import { loop, pen, wash } from './sketch.js';
 import { buildCameos } from './cameos.js';
+import { VH, VW } from './stage.js';
+import { BoardView, hits as hitC } from './board-view.js';
 import { buildBoardButton, buildShareButton } from './buttons.js';
 import { buildPuck } from './puck.js';
 import { addPaperGrain, buildStars } from './grain.js';
-import { boardOff, fetchBoard, myHandle, submit } from './board.js';
-const VW = 720, VH = 1280; // logical portrait stage, scaled to any screen
+import { submit } from './board.js';
 async function boot() {
     // fonts download while the renderer starts up; the scene waits for them below
     const fontsReady = Promise.race([
@@ -108,90 +109,7 @@ async function boot() {
     best.position.set(VW / 2, VH - 36);
     const shareBtn = buildShareButton();
     const boardBtn = buildBoardButton();
-    // board overlay
-    const boardView = new Container();
-    boardView.visible = false;
-    let boardTab = 'day', boardData = null, boardState = 'load';
-    const tabBtns = [];
-    function drawBoard() {
-        boardView.removeChildren().forEach((c) => c.destroy({ children: true }));
-        const dim = new Graphics();
-        dim.rect(-VW, -VH, VW * 3, VH * 3).fill({ color: 0x1a1020, alpha: 0.82 });
-        boardView.addChild(dim);
-        const card = new Container();
-        card.position.set(VW / 2, VH / 2);
-        {
-            const cp = [-300, -470, 296, -476, 304, 0, 298, 470, -296, 476, -304, 10];
-            wash(card, cp, PAL.cream, 901, 6);
-            for (let k = 0; k < cp.length; k += 2) {
-                const j = (k + 2) % cp.length;
-                pen(card, [cp[k], cp[k + 1], (cp[k] + cp[j]) / 2 + 2, (cp[k + 1] + cp[j + 1]) / 2 - 2, cp[j], cp[j + 1]], 6, 902 + k);
-            }
-        }
-        card.addChild(Object.assign(plain('TOP SCORES', 50, PAL.red, 'Rye', 0, INK, 5), { y: -410 }));
-        tabBtns.length = 0;
-        ['day', 'all'].forEach((k, i) => {
-            const t = new Container();
-            t.position.set(i ? 130 : -130, -330);
-            const on = boardTab === k;
-            {
-                const tp = [-110, -22, 108, -26, 114, 2, 106, 24, -108, 26, -116, 0];
-                wash(t, tp, on ? PAL.mustard : PAL.cream2, 910 + i, 3);
-                for (let k = 0; k < tp.length; k += 2) {
-                    const j = (k + 2) % tp.length;
-                    pen(t, [tp[k], tp[k + 1], tp[j], tp[j + 1]], on ? 4 : 3, 920 + i * 20 + k);
-                }
-            }
-            t.addChild(plain(k === 'day' ? 'TODAY' : 'ALL TIME', 26, PAL.navy, 'Rye', 0, 0xfff3d6, 0));
-            t.k = k;
-            card.addChild(t);
-            tabBtns.push(t);
-        });
-        const rows = boardData ? boardData[boardTab].slice(0, 10) : [];
-        if (boardState !== 'ok' || !rows.length) {
-            card.addChild(Object.assign(plain(boardState === 'load' ? 'LISTENING...' : boardState === 'off' ? 'PRACTICE BUILD. SCORES STAY ON THIS DEVICE.' : boardState === 'fail' ? 'CAN\'T REACH THE BOARD.' : 'NO SCORES YET.', 28, PAL.navy, 'Rye', 440, 0xfff3d6, 0), { y: 0 }));
-        }
-        const me = myHandle();
-        rows.forEach((r, i) => {
-            const y = -250 + i * 56 + (i % 2 ? 1 : -1);
-            if (r.h === me) {
-                const hl = new Graphics();
-                hl.rect(-270, y - 24, 540, 48).fill({ color: 0xf6d23a, alpha: 0.55 });
-                card.addChild(hl);
-            }
-            const a = plain(`${i + 1}`, 26, PAL.red, 'Rye', 0, INK, 0);
-            a.anchor.set(0, 0.5);
-            a.position.set(-270, y);
-            const b = plain(r.h, 24, PAL.navy, 'Rye', 0, INK, 0);
-            b.anchor.set(0, 0.5);
-            b.position.set(-215, y);
-            const c = plain(r.s.toLocaleString('en-US'), 26, PAL.navy, 'Rye', 0, INK, 0);
-            c.anchor.set(1, 0.5);
-            c.position.set(270, y);
-            card.addChild(a, b, c);
-        });
-        card.addChild(Object.assign(plain('TAP OUTSIDE TO CLOSE', 20, PAL.navy, 'Rye', 0, INK, 0), { y: 430, alpha: 0.7 }));
-        boardView.addChild(card);
-        boardView.card = card;
-    }
-    async function openBoard() {
-        boardView.visible = true;
-        boardData = null;
-        if (boardOff()) {
-            boardState = 'off';
-            drawBoard();
-            return;
-        }
-        boardState = 'load';
-        drawBoard();
-        const d = await fetchBoard();
-        if (!boardView.visible)
-            return;
-        boardData = d;
-        boardState = d ? 'ok' : 'fail';
-        drawBoard();
-    }
-    const hitC = (c, e, pad = 14) => { const b = c.getBounds(); return c.visible && e.clientX > b.x - pad && e.clientX < b.x + b.width + pad && e.clientY > b.y - pad && e.clientY < b.y + b.height + pad; };
+    const boardOverlay = new BoardView();
     const meterBack = new Container();
     {
         // a hand-cut wooden trough for the loudness meter: uneven stain, nailed down
@@ -212,7 +130,7 @@ async function boot() {
         meterBack.addChild(d);
     }
     const meter = new Graphics();
-    hud.addChild(counter, sub, biomeTxt, plate, best, shareBtn, boardBtn, meterBack, meter, boardView);
+    hud.addChild(counter, sub, biomeTxt, plate, best, shareBtn, boardBtn, meterBack, meter, boardOverlay.view);
     // state
     let state = 'start';
     let ctx = null;
@@ -353,23 +271,12 @@ async function boot() {
         }
     }
     function press(e) {
-        if (boardView.visible) {
-            if (e) {
-                const hit = tabBtns.find((t) => hitC(t, e));
-                if (hit) {
-                    boardTab = hit.k;
-                    drawBoard();
-                    return;
-                }
-                const cb = boardView.card.getBounds();
-                if (e.clientX > cb.x && e.clientX < cb.x + cb.width && e.clientY > cb.y && e.clientY < cb.y + cb.height)
-                    return;
-            }
-            boardView.visible = false;
+        if (boardOverlay.visible) {
+            boardOverlay.press(e);
             return;
         }
         if ((state === 'result' || state === 'start') && e && hitC(boardBtn, e)) {
-            void openBoard();
+            void boardOverlay.open();
             return;
         }
         if (state === 'result' && e && shareBtn.visible && (() => { const b = shareBtn.getBounds(); return e.clientX > b.x - 14 && e.clientX < b.x + b.width + 14 && e.clientY > b.y - 14 && e.clientY < b.y + b.height + 14; })()) {
@@ -561,12 +468,8 @@ async function boot() {
                 void b;
                 if (micOk)
                     releaseMic(false);
-                void submit(f).then((d) => { if (d) {
-                    boardData = d;
-                    boardState = 'ok';
-                    if (boardView.visible)
-                        drawBoard();
-                } });
+                void submit(f).then((d) => { if (d)
+                    boardOverlay.show(d); });
                 setSize(84);
             }
         }
@@ -600,7 +503,7 @@ async function boot() {
         shareBtn.visible = state === 'result';
         plate.pivot.y = state === 'ready' ? 56 : 0; // lift the plate clear of the meter
         shareBtn.position.set(VW / 2, plate.y + 188);
-        boardBtn.visible = (state === 'result' || state === 'start') && !boardView.visible;
+        boardBtn.visible = (state === 'result' || state === 'start') && !boardOverlay.visible;
         boardBtn.position.set(VW / 2, plate.y + (state === 'result' ? 252 : 162));
         layoutPlate();
         plate.visible = prompt.text !== '' && state !== 'charge' && state !== 'hang' && state !== 'fall';
