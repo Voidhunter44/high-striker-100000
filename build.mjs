@@ -8,18 +8,30 @@ rmSync('docs', { recursive: true, force: true });
 execSync('npx tsc -p tsconfig.build.json', { stdio: 'inherit' });
 
 mkdirSync('docs/lib', { recursive: true });
-// The game picks WebGL, so the WebGPU renderer is swapped for an empty stub.
-const skipWebGPU = {
-  name: 'skip-webgpu',
+// Left out of the Pixi bundle: the WebGPU renderer (the game asks for WebGL), and the
+// browser extras the game never touches (pointer events, accessibility, filters,
+// spritesheets, DOM containers).
+const stubs = [
+  [/WebGPURenderer\.mjs$/, 'export class WebGPURenderer {}'],
+  [/browserAll\.mjs$/, ''],
+];
+const leaveOut = {
+  name: 'leave-out',
   setup(b) {
-    b.onResolve({ filter: /WebGPURenderer\.mjs$/ }, () => ({ path: 'webgpu-stub', namespace: 'stub' }));
-    b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'export class WebGPURenderer {}', loader: 'js' }));
+    b.onResolve({ filter: /.*/ }, (args) => {
+      const i = stubs.findIndex(([re]) => re.test(args.path));
+      return i < 0 ? undefined : { path: 'stub-' + i, namespace: 'stub' };
+    });
+    b.onLoad({ filter: /.*/, namespace: 'stub' }, (args) => ({
+      contents: stubs[Number(args.path.slice(5))][1],
+      loader: 'js',
+    }));
   },
 };
 await build({
   entryPoints: ['pixi-entry.js'],
   alias: { PX: process.cwd() + '/node_modules/pixi.js/lib' },
-  plugins: [skipWebGPU],
+  plugins: [leaveOut],
   bundle: true,
   format: 'esm',
   target: 'es2020',
