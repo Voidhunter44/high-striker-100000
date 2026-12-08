@@ -212,12 +212,11 @@ async function boot() {
   let lastBi = -1;
   const mic = new Mic();
   let micOk = false;
-  let held = false; // pointer / space fallback
 
   // Fixed scale, no calibration. Loudness is read straight off the mic (raw, no noise
   // suppression or auto gain), so a scream scores the same in a quiet room or a loud one.
   // The room level is only tracked to tell when a scream starts and stops.
-  const lo = -52, hi = -12; // dBFS: a firm talk is near the floor, a real yell tops it out
+  const lo = -46, hi = -6; // dBFS: a loud talk is near the floor, only a near-clipping scream tops it out
   let settleT = 0; // brief first listen: learn the room before the first scream can start
   let ambient = -70; // slow-moving room level in dB, frozen while you scream
   localStorage.removeItem('hs-cal');
@@ -267,28 +266,53 @@ async function boot() {
     state = 'ready';
     effort = tAbove = quietT = chargeT = 0;
     floors = 0; altNow = 0; fallT = 0; whooshed = false;
-    setText(micOk ? 'GO' : 'HOLD TO SCREAM', micOk ? 'YELL INTO THE MIC. HOLD IT.' : 'NO MIC. HOLD A TAP OR THE SPACE BAR.');
+    setText('GO', 'YELL INTO THE MIC. HOLD IT.');
   }
+
+  // The mic is only open while a run is live. It is let go the moment the run ends,
+  // or the tab is hidden or left, and asked for again at the next run.
+  let micReleased = false, lastCtx: AudioContext | null = null, closeTimer = 0;
+  function releaseMic(closeNow: boolean) {
+    mic.stop();
+    if (micOk) micReleased = true;
+    const c = ctx;
+    if (!c) return;
+    lastCtx = c;
+    const shut = () => { if (ctx === c && micReleased) { ctx = null; snd = null; } void c.close().catch(() => {}); };
+    clearTimeout(closeTimer);
+    if (closeNow) shut(); else closeTimer = window.setTimeout(shut, 4500); // let the bell finish ringing
+  }
+  function leave() {
+    if (asking || !micOk || micReleased) return;
+    if (state === 'ready' || state === 'charge' || state === 'hang' || state === 'fall') {
+      // abandon a run in progress: a half-finished scream is not a score
+      state = 'start'; floors = 0; shownFloors = 0; altNow = 0; fallFrom = 0; hangT = 0; fallT = 0;
+      setText('TAP TO START', 'ALLOW THE MIC, THEN YELL.');
+    }
+    releaseMic(true);
+  }
+  window.addEventListener('pagehide', leave);
+  window.addEventListener('blur', leave);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); });
 
   let asking = false;
   async function begin() {
     if (asking) return;
     asking = true;
+    clearTimeout(closeTimer);
+    if (ctx && micReleased) { const old = ctx; ctx = null; snd = null; void old.close().catch(() => {}); }
     if (!ctx) { ctx = makeContext(); snd = new Sound(ctx); }
     await unlock(ctx);
     try {
       setText('ALLOW THE MIC', 'YOUR BROWSER WILL ASK. TAP ALLOW.');
       await Promise.race([mic.start(ctx), new Promise((_, rej) => setTimeout(() => rej(new Error('mic timeout')), 15000))]);
       micOk = true;
-      ambient = -70; settleT = 0.8;
+      micReleased = false; ambient = -70; settleT = 0.8;
       toReady();
     } catch {
       micOk = false;
-      setText('NO MIC', 'TAP AGAIN TO PLAY BY HOLDING');
       state = 'start';
-      small.text = 'MIC BLOCKED. TAP AGAIN TO HOLD INSTEAD.';
-      // second tap goes straight to play
-      (begin as unknown as { noMic?: boolean }).noMic = true;
+      setText('NO MIC', 'THIS GAME RUNS ON YOUR VOICE. ALLOW THE MIC, THEN TAP.');
     } finally {
       asking = false;
     }
@@ -304,23 +328,17 @@ async function boot() {
       }
       boardView.visible = false; return;
     }
-    held = true;
-    if ((state === 'result' || state === 'start') && e && hitC(boardBtn, e)) { void openBoard(); held = false; return; }
+    if ((state === 'result' || state === 'start') && e && hitC(boardBtn, e)) { void openBoard(); return; }
     if (state === 'result' && e && shareBtn.visible && (() => { const b = shareBtn.getBounds(); return e.clientX > b.x - 14 && e.clientX < b.x + b.width + 14 && e.clientY > b.y - 14 && e.clientY < b.y + b.height + 14; })()) {
       void shareCard(lastResult, rankOf(lastResult), streak);
       return;
     }
-    if (state === 'start') {
-      if ((begin as unknown as { noMic?: boolean }).noMic) { if (!ctx) { ctx = makeContext(); snd = new Sound(ctx); } void unlock(ctx!); toReady(); }
-      else void begin();
-    } else if (state === 'result') toReady();
+    // a tap only starts a run. Score comes from the microphone and nothing else.
+    if (state === 'start') void begin();
+    else if (state === 'result') { if (micReleased) void begin(); else toReady(); }
   }
-  const release = () => { held = false; };
   window.addEventListener('pointerdown', (e) => press(e));
-  window.addEventListener('pointerup', release);
-  window.addEventListener('pointercancel', release);
-  window.addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); if (!held) press(); held = true; } });
-  window.addEventListener('keyup', (e) => { if (e.code === 'Space') release(); });
+  window.addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) press(); } });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx) void unlock(ctx); });
 
   setText('TAP TO START', 'ALLOW THE MIC, THEN YELL.');
@@ -383,9 +401,11 @@ async function boot() {
 
     // input level
     if (micOk && mic.ready) level = norm(mic.sample());
-    else if (state !== 'start') level = held ? Math.min(1, level + dt / 1.6) : Math.max(0, level - dt * 3);
-    else level = 0;
-    if (micOk && !mic.ready && state !== 'start') { micOk = false; }
+    else level = 0; // no mic, no score: touch and keys never move the meter
+    if (micOk && !mic.ready && state !== 'start' && !micReleased) {
+      micOk = false; state = 'start'; floors = 0; shownFloors = 0; altNow = 0;
+      setText('MIC LOST', 'PLUG IT IN OR ALLOW IT, THEN TAP.');
+    }
 
     if (micOk && mic.ready && state !== 'charge' && state !== 'hang' && state !== 'fall') {
       // falls quickly to a quiet room, creeps up to a loud one, never chases a scream
@@ -393,7 +413,7 @@ async function boot() {
       if (settleT > 0) { settleT -= dt; ambient = settleT > 0.5 ? Math.min(-18, d) : Math.min(-18, d < ambient ? d : ambient + Math.min(d - ambient, 20 * dt)); } else ambient = d < ambient ? ambient + (d - ambient) * Math.min(1, dt * 3) : Math.min(-18, ambient + Math.min(d - ambient, 3 * dt));
     }
 
-    if (state === 'ready' && settleT <= 0 && level > 0.2 && (!micOk || heard())) {
+    if (state === 'ready' && settleT <= 0 && level > 0.2 && micOk && heard()) {
       state = 'charge'; chargeT = 0; tAbove = 0; quietT = 0; effort = 0;
       setText('', '');
       snd?.whoosh(3.2, 0.9); whooshed = true;
@@ -401,7 +421,7 @@ async function boot() {
 
     if (state === 'charge') {
       chargeT += dt;
-      if (level > 0.18 && (!micOk || heard())) { tAbove += dt; quietT = 0; } else quietT += dt;
+      if (level > 0.18 && micOk && heard()) { tAbove += dt; quietT = 0; } else quietT += dt;
       const sustain = Math.min(1, tAbove / 1.8);
       const e = Math.min(1.1, level * 0.72 + level * sustain * 0.28 + (level > 1 ? (level - 1) * 0.4 : 0));
       effort = Math.max(effort, e);
@@ -445,6 +465,7 @@ async function boot() {
         if (f >= mark && !dailyBeaten()) { setDailyBeaten(); refreshBest(); extra = 'TODAY\'S MARK BEATEN. '; }
         setText(`${fmt(f)}`, `${extra}${rankOf(f)}. TAP TO TRY AGAIN.`);
         lastResult = f; void b;
+        if (micOk) releaseMic(false);
         void submit(f).then((d) => { if (d) { boardData = d; boardState = 'ok'; if (boardView.visible) drawBoard(); } });
         setSize(84);
       }
@@ -504,14 +525,14 @@ async function boot() {
 
   // ?demo=<floors> jumps straight to a mid-flight state (used for screenshots)
   const demo = Number(new URLSearchParams(location.search).get('demo'));
-  if (demo > 0) {
+  if (demo > 0 && location.hostname === 'localhost') { // screenshots only, never on the live site
     state = 'hang'; hangT = -999; floors = demo; shownFloors = demo; altNow = camAlt = altOf(demo);
     setText('', ''); micOk = false;
   }
 
   // test hooks (used by automated checks, harmless in production)
   (window as unknown as { __hs: unknown }).__hs = {
-    get state() { return state; }, get floors() { return floors; }, get micOk() { return micOk; }, get level() { return level; }, get step() { return 0; }, get ambient() { return ambient; },
+    get state() { return state; }, get floors() { return floors; }, get micOk() { return micOk; }, get level() { return level; }, get step() { return 0; }, get ambient() { return ambient; }, micInfo: () => ({ tracks: mic.trackStates(), ctx: ctx ? ctx.state : lastCtx ? lastCtx.state : 'none', released: micReleased }),
     app, world, hud, bg, share: () => shareCard(98765, rankOf(98765), 3),
     count() { let n = 0, g = 0, m = 0; const w = (c: Container) => { n++; if (c instanceof Graphics) g++; if (c.mask) m++; c.children.forEach((k) => w(k as Container)); }; w(app.stage); return { n, g, m }; },
   };

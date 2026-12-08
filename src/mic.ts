@@ -57,11 +57,12 @@ export class Mic {
   /** smoothed level in dBFS, about -90 (silence) to 0 (clipping) */
   db = -90;
   private stream: MediaStream | null = null;
+  private src: MediaStreamAudioSourceNode | null = null;
 
   async start(ctx: AudioContext): Promise<void> {
     this.ctx = ctx;
     this.stream = await getStream();
-    const src = ctx.createMediaStreamSource(this.stream);
+    const src = this.src = ctx.createMediaStreamSource(this.stream);
     this.analyser = ctx.createAnalyser();
     this.analyser.fftSize = 1024;
     this.analyser.smoothingTimeConstant = 0;
@@ -74,6 +75,18 @@ export class Mic {
     // if the mic is unplugged or permission is revoked, fall back cleanly
     this.stream.getAudioTracks().forEach((t) => t.addEventListener('ended', () => { this.ready = false; }));
   }
+
+  /** Let go of the microphone: stop every track so the browser's mic light goes out. */
+  stop() {
+    this.ready = false;
+    this.db = -90;
+    try { this.src?.disconnect(); } catch { /* already gone */ }
+    this.src = null;
+    this.stream?.getTracks().forEach((t) => { try { t.stop(); } catch { /* ignore */ } });
+  }
+
+  /** for the test rig: state of the tracks of the last stream */
+  trackStates(): string[] { return this.stream ? this.stream.getAudioTracks().map((t) => t.readyState) : []; }
 
   /** call once per frame */
   sample(): number {
