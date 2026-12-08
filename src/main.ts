@@ -8,6 +8,7 @@ import { shape, rng } from './art.js';
 import { dailyBeaten, dailyMark, rankOf, setDailyBeaten, shareCard, touchStreak } from './meta.js';
 import { blob, loop, pen, wash } from './sketch.js';
 import { buildCameos } from './cameos.js';
+import { buildBoardButton, buildShareButton } from './buttons.js';
 import { buildPuck } from './puck.js';
 import { addPaperGrain, buildStars } from './grain.js';
 import { boardOff, fetchBoard, myHandle, submit, type Board } from './board.js';
@@ -102,21 +103,8 @@ async function boot() {
   plate.position.set(VW / 2, PLATE_Y);
   const best = label('', 25, 0xf6d23a, INK, 6);
   best.position.set(VW / 2, VH - 36);
-  const shareBtn = new Container();
-  {
-    const bp = [-92, -22, 90, -26, 96, 2, 88, 24, -90, 26, -98, 0];
-    shape(shareBtn, bp, PAL.mustard, { seed: 555, amp: 2, w: 4.5, shade: 0x9a6a14, light: 0xfff0b0 });
-    const t = plain('SHARE CARD', 26, PAL.navy, 'Rye', 0, 0xfff3d6, 0);
-    shareBtn.addChild(t);
-    shareBtn.visible = false;
-  }
-  const boardBtn = new Container();
-  {
-    const bp = [-80, -20, 78, -24, 84, 2, 76, 22, -78, 24, -86, 0];
-    shape(boardBtn, bp, PAL.teal, { seed: 777, amp: 2, w: 4.5, shade: 0x0f4a4a, light: 0x9fe0d8 });
-    boardBtn.addChild(plain('BOARD', 26, PAL.cream, 'Rye', 0, INK, 4));
-    boardBtn.visible = false;
-  }
+  const shareBtn = buildShareButton();
+  const boardBtn = buildBoardButton();
   // board overlay
   const boardView = new Container();
   boardView.visible = false;
