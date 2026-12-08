@@ -4,7 +4,13 @@ export type Row = { h: string; s: number };
 export type Board = { day: Row[]; all: Row[] };
 
 const LIVE = 'https://high-striker-100000.pages.dev';
+const LIVE_HOST = 'high-striker-100000.pages.dev';
 const base = () => (/pages\.dev$|^localhost$|^127\./.test(location.hostname) ? '' : LIVE);
+
+/** Branch previews on *.pages.dev share this project's production KV binding, so a
+ *  preview must never read or write the live board. There it is local-only: the
+ *  overlay says so and no request to /api/board leaves the page. */
+export const boardOff = () => /(^|\.)pages\.dev$/.test(location.hostname) && location.hostname !== LIVE_HOST;
 const rnd = (n: number) => Math.floor(Math.random() * n);
 
 function ident() {
@@ -28,6 +34,7 @@ function ident() {
 export const myHandle = () => { const i = ident(); return i ? handleOf(i.a, i.b, i.n) : ''; };
 
 export async function fetchBoard(): Promise<Board | null> {
+  if (boardOff()) return null;
   try {
     const r = await fetch(base() + '/api/board', { cache: 'no-store' });
     if (!r.ok) return null;
@@ -38,6 +45,7 @@ export async function fetchBoard(): Promise<Board | null> {
 
 /** Sends only when the score beats what this device already sent. */
 export async function submit(floors: number): Promise<Board | null> {
+  if (boardOff()) return null;
   try {
     const i = ident();
     if (!i || floors < 1) return null;

@@ -8,7 +8,7 @@ import { shape, rng } from './art';
 import { dailyBeaten, dailyMark, rankOf, setDailyBeaten, shareCard, touchStreak } from './meta';
 import { blob, loop, pen, wash } from './sketch';
 import { buildCameos } from './cameos';
-import { fetchBoard, myHandle, submit, type Board } from './board';
+import { boardOff, fetchBoard, myHandle, submit, type Board } from './board';
 
 const VW = 720, VH = 1280; // logical portrait stage, scaled to any screen
 
@@ -166,7 +166,7 @@ async function boot() {
   // board overlay
   const boardView = new Container();
   boardView.visible = false;
-  let boardTab: 'day' | 'all' = 'day', boardData: Board | null = null, boardState: 'load' | 'fail' | 'ok' = 'load';
+  let boardTab: 'day' | 'all' = 'day', boardData: Board | null = null, boardState: 'load' | 'fail' | 'ok' | 'off' = 'load';
   const tabBtns: Container[] = [];
   function drawBoard() {
     boardView.removeChildren().forEach((c) => c.destroy({ children: true }));
@@ -186,7 +186,7 @@ async function boot() {
     });
     const rows = boardData ? boardData[boardTab].slice(0, 10) : [];
     if (boardState !== 'ok' || !rows.length) {
-      card.addChild(Object.assign(plain(boardState === 'load' ? 'LISTENING...' : boardState === 'fail' ? 'CAN\'T REACH THE BOARD.' : 'NO SCORES YET.', 28, PAL.navy, 'Rye', 440, 0xfff3d6, 0), { y: 0 }));
+      card.addChild(Object.assign(plain(boardState === 'load' ? 'LISTENING...' : boardState === 'off' ? 'PRACTICE BUILD. SCORES STAY ON THIS DEVICE.' : boardState === 'fail' ? 'CAN\'T REACH THE BOARD.' : 'NO SCORES YET.', 28, PAL.navy, 'Rye', 440, 0xfff3d6, 0), { y: 0 }));
     }
     const me = myHandle();
     rows.forEach((r, i) => {
@@ -202,7 +202,9 @@ async function boot() {
     (boardView as Container & { card?: Container }).card = card;
   }
   async function openBoard() {
-    boardView.visible = true; boardState = 'load'; boardData = null; drawBoard();
+    boardView.visible = true; boardData = null;
+    if (boardOff()) { boardState = 'off'; drawBoard(); return; }
+    boardState = 'load'; drawBoard();
     const d = await fetchBoard();
     if (!boardView.visible) return;
     boardData = d; boardState = d ? 'ok' : 'fail'; drawBoard();
