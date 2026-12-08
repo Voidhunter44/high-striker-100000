@@ -1,4 +1,4 @@
-import { handleOf, FIRST, SECOND } from './words';
+import { handleOf, FIRST, SECOND } from './words.js';
 
 export type Row = { h: string; s: number };
 export type Board = { day: Row[]; all: Row[] };

@@ -1,6 +1,6 @@
 import { Container } from 'pixi.js';
-import { INK, rng } from './art';
-import { blob, loop, pen, wash } from './sketch';
+import { INK, rng } from './art.js';
+import { blob, loop, pen, wash } from './sketch.js';
 
 // Fairground folk, each drawn as its own little sketch: loose body outline,
 // colour laid down separately, a few face marks. Feet at (0,0), about 100 tall.

@@ -1,7 +1,7 @@
 import { Container, Graphics, Text } from 'pixi.js';
-import { drawFolk } from './folk';
-import { INK, dots, ellipsePts, line, rectPts, rng, shape } from './art';
-import { blob, loop, pen, wash } from './sketch';
+import { drawFolk } from './folk.js';
+import { INK, dots, ellipsePts, line, rectPts, rng, shape } from './art.js';
+import { blob, loop, pen, wash } from './sketch.js';
 
 export const PAL = {
   cream: 0xf3e3bf, cream2: 0xe6cf9c, red: 0xb8412f, red2: 0x8e2f24, mustard: 0xe3a72f, teal: 0x2f7f7a,
