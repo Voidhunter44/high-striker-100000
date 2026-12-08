@@ -15,9 +15,11 @@ const VW = 720, VH = 1280; // logical portrait stage, scaled to any screen
 type State = 'start' | 'calib' | 'ready' | 'charge' | 'hang' | 'fall' | 'result';
 
 async function boot() {
-  try {
-    await Promise.all([document.fonts.load('48px Rye'), document.fonts.load('48px "Bowlby One"')]);
-  } catch { /* fall back to system fonts */ }
+  // fonts download while the renderer starts up; the scene waits for them below
+  const fontsReady = Promise.race([
+    Promise.all([document.fonts.load('48px Rye'), document.fonts.load('48px "Bowlby One"')]).catch(() => undefined),
+    new Promise((res) => setTimeout(res, 4000)),
+  ]);
   const app = new Application();
   await app.init({
     resizeTo: window,
@@ -26,8 +28,10 @@ async function boot() {
     resolution: Math.min(window.devicePixelRatio || 1, 1.5),
     autoDensity: true,
     preference: 'webgl',
+    autoStart: false, // no frames until the scene is built
   });
   document.getElementById('app')!.appendChild(app.canvas);
+  await fontsReady;
 
   // ---- layers ----
   const bg = new Graphics();
@@ -563,6 +567,7 @@ async function boot() {
     app, world, hud, bg, share: () => shareCard(98765, rankOf(98765), 3),
     count() { let n = 0, g = 0, m = 0; const w = (c: Container) => { n++; if (c instanceof Graphics) g++; if (c.mask) m++; c.children.forEach((k) => w(k as Container)); }; w(app.stage); return { n, g, m }; },
   };
+  app.start();
 }
 
 boot();
