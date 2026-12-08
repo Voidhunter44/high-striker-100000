@@ -15,7 +15,7 @@ export function rng(seed: number) {
   };
 }
 
-/** break each edge into short segments and nudge them, so lines are not ruler straight */
+// break each edge into short segments and nudge them, so lines are not ruler straight
 export function wobble(pts: number[], amp: number, r: () => number, seg = 26, closed = true): number[] {
   const out: number[] = [];
   const n = pts.length / 2;
@@ -52,20 +52,20 @@ export interface ShapeOpts {
   amp?: number;
   w?: number;
   seed?: number;
-  /** darker colour hatched into the lower-right of the shape */
+  // darker colour hatched into the lower-right of the shape
   shade?: number;
-  /** lighter highlight blob toward upper-left */
+  // lighter highlight blob toward upper-left
   light?: number;
   off?: number;
   noInk?: boolean;
   closed?: boolean;
-  /** outline colour, for dark scenes */
+  // outline colour, for dark scenes
   ink?: number;
 }
 
 let uid = 1;
 
-/** One illustrated shape: offset flat fill, hatch shade, ink outline. */
+// One illustrated shape: offset flat fill, hatch shade, ink outline.
 export function shape(parent: Container, pts: number[], fill: number, o: ShapeOpts = {}): Container {
   const r = rng((o.seed ?? 0) + (uid++ * 7919));
   const amp = o.amp ?? 3;
@@ -146,7 +146,7 @@ export function shape(parent: Container, pts: number[], fill: number, o: ShapeOp
   return c;
 }
 
-/** a loose hand-drawn line */
+// a loose hand-drawn line
 export function line(parent: Container, x0: number, y0: number, x1: number, y1: number, w = 4, color = INK, seed = 1) {
   const g = new Graphics();
   const r = rng(seed + uid++);

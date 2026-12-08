@@ -51,7 +51,7 @@ export function pen(parent: Container, stroke: Stroke, w: number, seed: number, 
   return g;
 }
 
-/** a flat colour area that was laid down separately from the line work, so it lands slightly off */
+// a flat colour area that was laid down separately from the line work, so it lands slightly off
 export function wash(parent: Container, poly: number[], color: number, seed: number, off = 3) {
   const r = rng(seed * 17 + 3);
   const a = r() * Math.PI * 2;
@@ -73,7 +73,7 @@ export function blob(cx: number, cy: number, rx: number, ry: number, seed: numbe
   return p;
 }
 
-/** closed loop stroke from a polygon, started at an odd point and not quite closed */
+// closed loop stroke from a polygon, started at an odd point and not quite closed
 export function loop(parent: Container, poly: number[], w: number, seed: number, color = INK) {
   const n = poly.length / 2;
   const r = rng(seed);

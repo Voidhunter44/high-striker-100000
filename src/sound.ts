@@ -17,7 +17,7 @@ export class Sound {
   }
 
   private verb: ConvolverNode | null = null;
-  /** a small room tail, built once from decaying noise, so the bell is not bone dry */
+  // a small room tail, built once from decaying noise, so the bell is not bone dry
   private room(): ConvolverNode {
     if (this.verb) return this.verb;
     const sr = this.ctx.sampleRate, len = Math.floor(sr * 1.1);
@@ -32,8 +32,8 @@ export class Sound {
     return (this.verb = v);
   }
 
-  /** One strike of a brass bell: a click, then inharmonic partials that each die at their own pace.
-   *  Pitch, strength and decay shift a little on every hit, so no two ring the same. */
+  // One strike of a brass bell: a click, then inharmonic partials that each die at their own pace.
+  // Pitch, strength and decay shift a little on every hit, so no two ring the same.
   private strike(t: number, f0: number, vel: number) {
     const R = (a: number, b: number) => a + Math.random() * (b - a);
     const out = this.ctx.createGain();
@@ -82,7 +82,7 @@ export class Sound {
     src.start(t);
   }
 
-  /** Carnival bell. More layers means more strikes, ringing over each other. */
+  // Carnival bell. More layers means more strikes, ringing over each other.
   bell(layers = 0) {
     const t = this.ctx.currentTime;
     const f0 = 784 * Math.pow(2, (Math.random() - 0.5) * 0.04);
@@ -94,7 +94,7 @@ export class Sound {
     }
   }
 
-  /** rising whoosh while the puck flies */
+  // rising whoosh while the puck flies
   whoosh(dur: number, intensity: number) {
     const t = this.ctx.currentTime;
     const len = Math.floor(this.ctx.sampleRate * dur);
@@ -116,7 +116,7 @@ export class Sound {
     src.start(t);
   }
 
-  /** sad trombone-ish drop when the puck falls short */
+  // sad trombone-ish drop when the puck falls short
   fall() {
     const t = this.ctx.currentTime;
     const o = this.ctx.createOscillator();
@@ -143,7 +143,7 @@ export class Sound {
   private climbO2: OscillatorNode | null = null;
   private climbG: GainNode | null = null;
 
-  /** a wobbly sideshow-whistle that follows the puck up the tower */
+  // a wobbly sideshow-whistle that follows the puck up the tower
   climb(alt: number, on: boolean) {
     const t = this.ctx.currentTime;
     if (on && !this.climbO) {
@@ -188,7 +188,7 @@ export class Sound {
     }
   }
 
-  /** small tin ding when the puck crosses into a new biome */
+  // small tin ding when the puck crosses into a new biome
   chime(i: number) {
     const t = this.ctx.currentTime;
     const f = 523 * Math.pow(2, [0, 2, 4, 7, 9, 12, 14, 16][i % 8] / 12);

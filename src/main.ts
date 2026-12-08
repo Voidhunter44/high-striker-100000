@@ -33,7 +33,7 @@ async function boot() {
   document.getElementById('app')!.appendChild(app.canvas);
   await fontsReady;
 
-  // ---- layers ----
+  // layers
   const bg = new Graphics();
   const stars = new Container();
   const root = new Container(); // logical 720x1280 space, centred and scaled
@@ -91,7 +91,7 @@ async function boot() {
   app.stage.addChild(blot);
   if (location.search.includes('nograin')) { grain.visible = false; blot.visible = false; }
 
-  // ---- puck: a stamped brass washer, not a machined coin. Off-round, ink laid
+  // puck: a stamped brass washer, not a machined coin. Off-round, ink laid
   // a hair off the colour, star stamped a touch off centre with uneven points.
   const puck = new Container();
   {
@@ -117,7 +117,7 @@ async function boot() {
   }
   world.addChild(puck);
 
-  // ---- HUD ----
+  // hud
   const counter = label('0', 120, 0xfff3d6, INK, 14);
   counter.position.set(VW / 2, 120); counter.rotation = -0.022;
   const sub = label('FLOORS', 36, 0xf6d23a, INK, 8);
@@ -236,7 +236,7 @@ async function boot() {
   const meter = new Graphics();
   hud.addChild(counter, sub, biomeTxt, plate, best, shareBtn, boardBtn, meterBack, meter, boardView);
 
-  // ---- state ----
+  // state
   let state: State = 'start';
   let ctx: AudioContext | null = null;
   let snd: Sound | null = null;
@@ -376,7 +376,7 @@ async function boot() {
   prompt.style.fontSize = 60;
   counter.visible = false; sub.visible = false;
 
-  // ---- layout ----
+  // layout
   function layout() {
     const s = Math.min(app.screen.width / VW, app.screen.height / VH);
     root.scale.set(s);
@@ -422,7 +422,7 @@ async function boot() {
     stars.alpha = Math.max(0, Math.min(1, (alt - 0.78) / 0.12));
   }
 
-  // ---- main loop ----
+  // loop
   let last = performance.now();
   app.ticker.add(() => {
     if (!location.search.includes('nocull')) Culler.shared.cull(app.stage, new Rectangle(-200, -200, app.screen.width + 400, app.screen.height + 400), false);
@@ -568,6 +568,8 @@ async function boot() {
     count() { let n = 0, g = 0, m = 0; const w = (c: Container) => { n++; if (c instanceof Graphics) g++; if (c.mask) m++; c.children.forEach((k) => w(k as Container)); }; w(app.stage); return { n, g, m }; },
   };
   app.start();
+  const sp = document.getElementById('splash');
+  if (sp) { sp.style.opacity = '0'; setTimeout(() => sp.remove(), 300); }
 }
 
 boot();

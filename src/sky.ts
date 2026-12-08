@@ -13,7 +13,7 @@ function inked(c: Container, poly: number[], fill: number, seed: number, w = 3.4
   loop(c, poly, w, seed + 3, pc);
 }
 
-/** a few loose hatch strokes, random angle and gap, never filling the whole shape */
+// a few loose hatch strokes, random angle and gap, never filling the whole shape
 function scrib(c: Container, x: number, y: number, w: number, h: number, color: number, seed: number, n = 4, a = 0.5) {
   const r = rng(seed);
   const g = new Graphics();
@@ -38,7 +38,7 @@ function place(c: Container, g: Container, x: number, y: number, s = 1, rot = 0)
   g.cacheAsTexture({ resolution: 1.25, antialias: true });
 }
 
-/** one-of-a-kind cloud: lumpy top, sagging belly, a couple of inner curls */
+// one-of-a-kind cloud: lumpy top, sagging belly, a couple of inner curls
 function cloud(c: Container, x: number, y: number, s: number, seed: number, tint = 0xfff6e2, shade = 0xc9bfd8, mood: 'plain' | 'grumpy' = 'plain') {
   const r = rng(seed);
   const g = new Container();
@@ -156,7 +156,7 @@ function washing(c: Container, x: number, y: number, seed: number) {
   place(c, g, x, y, 1, -0.04);
 }
 
-/** a sun drawn with a crayon: lopsided disc, rays of different lengths */
+// a sun drawn with a crayon: lopsided disc, rays of different lengths
 function sun(c: Container, x: number, y: number, s: number, seed: number) {
   const g = new Container();
   const r = rng(seed);
@@ -435,7 +435,7 @@ function door(c: Container, x: number, y: number, s: number) {
   place(c, g, x, y, s, 0.05);
 }
 
-/** hand-lettered biome ribbons: every one cut and painted differently */
+// hand-lettered biome ribbons: every one cut and painted differently
 export function banner(txt: string, variant = 0): Container {
   const c = new Container();
   const t0 = title(txt, [34, 38, 32, 36, 40, 26, 30][variant % 7], PAL.red, 'Rye');
