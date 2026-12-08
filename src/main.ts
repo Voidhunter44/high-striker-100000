@@ -19,6 +19,28 @@ import { addPaperGrain, buildStars } from './grain.js';
 import { boardOff, fetchBoard, myHandle, submit, type Board } from './board.js';
 
 
+// tuning
+const CULL_MARGIN = 200; // px of scenery kept alive outside the window
+const QUIET_DB = -46; // a loud talk sits near here
+const SCREAM_DB = -6; // only a near-clipping scream tops the meter
+const SETTLE_SECONDS = 0.8; // first listen, to learn the room before a scream can start
+const NO_AMBIENT_DB = -70;
+const MAX_AMBIENT_DB = -18;
+const HEARD_MARGIN_DB = 6; // how far above the room counts as a scream
+const START_LEVEL = 0.2; // meter level that starts a charge
+const SUSTAIN_LEVEL = 0.18; // meter level that counts as still screaming
+const SUSTAIN_SECONDS = 1.8; // a scream held this long counts fully
+const END_QUIET_SECONDS = 0.35; // silence that ends the charge
+const MAX_CHARGE_SECONDS = 3.2;
+const HANG_SECONDS = 0.7;
+const FALL_SECONDS = 1.1;
+const MIC_TIMEOUT_MS = 15000;
+const BELL_RING_MS = 4500; // let the bell finish ringing before the audio closes
+const MAX_FRAME = 0.05; // longest time step, in seconds
+const CLIMB_EASE = 7;
+const COUNTER_EASE = 12;
+const CAMERA_EASE = 8;
+
 type State = 'start' | 'calib' | 'ready' | 'charge' | 'hang' | 'fall' | 'result';
 
 async function boot() {
@@ -56,16 +78,11 @@ async function boot() {
     });
   };
   markCull(world, 1);
-  // bake each static prop into a texture once, so the per-frame cost is a sprite not hundreds of masked shapes
-  const bake = (c: Container) => c.children.forEach((k) => { if (k instanceof Container && k.children.length > 1) k.cacheAsTexture({ resolution: 2, antialias: true }); });
-  if (location.search.includes('bake')) world.children.forEach((k) => { if (k instanceof Container && k.children.length > 8) bake(k); });
-
   const starG = buildStars();
   stars.addChild(starG);
   stars.alpha = 0;
 
   const [grain, blot] = addPaperGrain(app.stage);
-  if (location.search.includes('nograin')) { grain.visible = false; blot.visible = false; }
 
   const puck = buildPuck();
   world.addChild(puck);
@@ -94,11 +111,11 @@ async function boot() {
   // Fixed scale, no calibration. Loudness is read straight off the mic (raw, no noise
   // suppression or auto gain), so a scream scores the same in a quiet room or a loud one.
   // The room level is only tracked to tell when a scream starts and stops.
-  const lo = -46, hi = -6; // dBFS: a loud talk is near the floor, only a near-clipping scream tops it out
+  const lo = QUIET_DB, hi = SCREAM_DB; // dBFS: a loud talk is near the floor, only a near-clipping scream tops it out
   let settleT = 0; // brief first listen: learn the room before the first scream can start
-  let ambient = -70; // slow-moving room level in dB, frozen while you scream
+  let ambient = NO_AMBIENT_DB; // slow-moving room level in dB, frozen while you scream
   localStorage.removeItem('hs-cal');
-  const heard = () => mic.db > ambient + 6;
+  const heard = () => mic.db > ambient + HEARD_MARGIN_DB;
 
   let bestFloors = Number(localStorage.getItem('hs-best') || 0);
   const streak = touchStreak();
@@ -120,7 +137,7 @@ async function boot() {
   let effort = 0, tAbove = 0, quietT = 0, chargeT = 0;
   let floors = 0, shownFloors = 0, altNow = 0, camAlt = 0, hangT = 0, fallT = 0, fallFrom = 0;
   let level = 0; // 0..1 normalized current loudness
-  let whooshed = false, shake = 0, lastResult = 0;
+  let shake = 0, lastResult = 0;
 
   const norm = (db: number) => Math.max(0, Math.min(1.15, (db - lo) / (hi - lo)));
   const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
@@ -128,7 +145,7 @@ async function boot() {
   function toReady() {
     state = 'ready';
     effort = tAbove = quietT = chargeT = 0;
-    floors = 0; altNow = 0; fallT = 0; whooshed = false;
+    floors = 0; altNow = 0; fallT = 0;
     setText('GO', 'YELL INTO THE MIC. HOLD IT.');
   }
 
@@ -143,7 +160,7 @@ async function boot() {
     lastCtx = c;
     const shut = () => { if (ctx === c && micReleased) { ctx = null; snd = null; } void c.close().catch(() => {}); };
     clearTimeout(closeTimer);
-    if (closeNow) shut(); else closeTimer = window.setTimeout(shut, 4500); // let the bell finish ringing
+    if (closeNow) shut(); else closeTimer = window.setTimeout(shut, BELL_RING_MS); // let the bell finish ringing
   }
   function leave() {
     if (asking || !micOk || micReleased) return;
@@ -168,9 +185,9 @@ async function boot() {
     await unlock(ctx);
     try {
       setText('ALLOW THE MIC', 'YOUR BROWSER WILL ASK. TAP ALLOW.');
-      await Promise.race([mic.start(ctx), new Promise((_, rej) => setTimeout(() => rej(new Error('mic timeout')), 15000))]);
+      await Promise.race([mic.start(ctx), new Promise((_, rej) => setTimeout(() => rej(new Error('mic timeout')), MIC_TIMEOUT_MS))]);
       micOk = true;
-      micReleased = false; ambient = -70; settleT = 0.8;
+      micReleased = false; ambient = NO_AMBIENT_DB; settleT = SETTLE_SECONDS;
       toReady();
     } catch {
       micOk = false;
@@ -230,9 +247,9 @@ async function boot() {
   // loop
   let last = performance.now();
   app.ticker.add(() => {
-    if (!location.search.includes('nocull')) Culler.shared.cull(app.stage, new Rectangle(-200, -200, app.screen.width + 400, app.screen.height + 400), false);
+    Culler.shared.cull(app.stage, new Rectangle(-CULL_MARGIN, -CULL_MARGIN, app.screen.width + 2 * CULL_MARGIN, app.screen.height + 2 * CULL_MARGIN), false);
     const now = performance.now();
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const dt = Math.min(MAX_FRAME, (now - last) / 1000);
     last = now;
 
     // input level
@@ -246,36 +263,36 @@ async function boot() {
     if (micOk && mic.ready && state !== 'charge' && state !== 'hang' && state !== 'fall') {
       // falls quickly to a quiet room, creeps up to a loud one, never chases a scream
       const d = mic.db;
-      if (settleT > 0) { settleT -= dt; ambient = settleT > 0.5 ? Math.min(-18, d) : Math.min(-18, d < ambient ? d : ambient + Math.min(d - ambient, 20 * dt)); } else ambient = d < ambient ? ambient + (d - ambient) * Math.min(1, dt * 3) : Math.min(-18, ambient + Math.min(d - ambient, 3 * dt));
+      if (settleT > 0) { settleT -= dt; ambient = settleT > 0.5 ? Math.min(MAX_AMBIENT_DB, d) : Math.min(MAX_AMBIENT_DB, d < ambient ? d : ambient + Math.min(d - ambient, 20 * dt)); } else ambient = d < ambient ? ambient + (d - ambient) * Math.min(1, dt * 3) : Math.min(MAX_AMBIENT_DB, ambient + Math.min(d - ambient, 3 * dt));
     }
 
-    if (state === 'ready' && settleT <= 0 && level > 0.2 && micOk && heard()) {
+    if (state === 'ready' && settleT <= 0 && level > START_LEVEL && micOk && heard()) {
       state = 'charge'; chargeT = 0; tAbove = 0; quietT = 0; effort = 0;
       setText('', '');
-      snd?.whoosh(3.2, 0.9); whooshed = true;
+      snd?.whoosh(3.2, 0.9);
     }
 
     if (state === 'charge') {
       chargeT += dt;
-      if (level > 0.18 && micOk && heard()) { tAbove += dt; quietT = 0; } else quietT += dt;
-      const sustain = Math.min(1, tAbove / 1.8);
+      if (level > SUSTAIN_LEVEL && micOk && heard()) { tAbove += dt; quietT = 0; } else quietT += dt;
+      const sustain = Math.min(1, tAbove / SUSTAIN_SECONDS);
       const e = Math.min(1.1, level * 0.72 + level * sustain * 0.28 + (level > 1 ? (level - 1) * 0.4 : 0));
       effort = Math.max(effort, e);
       const target = Math.min(MAX_FLOORS, Math.max(0, floorsOf(Math.min(1, effort)) - 1));
       floors = Math.max(floors, target);
-      altNow += (altOf(floors) - altNow) * Math.min(1, dt * 7);
+      altNow += (altOf(floors) - altNow) * Math.min(1, dt * CLIMB_EASE);
       snd?.climb(altNow, true);
       const bi = BIOMES.indexOf(biomeAt(floors));
       if (bi !== lastBi) { if (bi > lastBi && lastBi >= 0) snd?.chime(bi); lastBi = bi; }
-      if (quietT > 0.35 || chargeT > 3.2) { state = 'hang'; hangT = 0; }
+      if (quietT > END_QUIET_SECONDS || chargeT > MAX_CHARGE_SECONDS) { state = 'hang'; hangT = 0; }
     }
 
     if (state !== 'charge') snd?.climb(0, false);
     if (state === 'ready') lastBi = -1;
     if (state === 'hang') {
       hangT += dt;
-      altNow += (altOf(floors) - altNow) * Math.min(1, dt * 7);
-      if (hangT > 0.7) {
+      altNow += (altOf(floors) - altNow) * Math.min(1, dt * CLIMB_EASE);
+      if (hangT > HANG_SECONDS) {
         if (floors >= MAX_FLOORS - 1) {
           floors = MAX_FLOORS; snd?.bell(7); shake = 1.4;
           bestFloors = Math.max(bestFloors, floors);
@@ -290,17 +307,16 @@ async function boot() {
 
     if (state === 'fall') {
       fallT += dt;
-      const k = Math.min(1, fallT / 1.1);
+      const k = Math.min(1, fallT / FALL_SECONDS);
       altNow = fallFrom * (1 - k * k);
       if (k >= 1) {
         const f = Math.floor(floors);
         if (f > bestFloors) { bestFloors = f; localStorage.setItem('hs-best', String(f)); refreshBest(); }
-        const b = biomeAt(f);
         state = 'result';
         let extra = '';
         if (f >= mark && !dailyBeaten()) { setDailyBeaten(); refreshBest(); extra = 'TODAY\'S MARK BEATEN. '; }
         setText(`${fmt(f)}`, `${extra}${rankOf(f)}. TAP TO TRY AGAIN.`);
-        lastResult = f; void b;
+        lastResult = f;
         if (micOk) releaseMic(false);
         void submit(f).then((d) => { if (d) boardOverlay.show(d); });
         setSize(84);
@@ -308,7 +324,7 @@ async function boot() {
     }
 
     // counter
-    shownFloors += (floors - shownFloors) * Math.min(1, dt * 12);
+    shownFloors += (floors - shownFloors) * Math.min(1, dt * COUNTER_EASE);
     const live = state === 'charge' || state === 'hang' || state === 'fall' || state === 'result';
     counter.visible = sub.visible = live && state !== 'result';
     const ct = fmt(state === 'fall' ? floorsOf(altNow) : shownFloors);
@@ -326,16 +342,14 @@ async function boot() {
     hud.drawMeter(level, state === 'ready' || state === 'charge' || state === 'hang');
 
     // camera: follow puck altitude, keep it ~62% down the screen
-    camAlt += (altNow - camAlt) * Math.min(1, dt * 8);
+    camAlt += (altNow - camAlt) * Math.min(1, dt * CAMERA_EASE);
     world.y = camAlt * WORLD_H;
     puck.y = yOfAlt(altNow) - 34 - 160;
     puck.x = Math.sin(performance.now() / 90) * (state === 'charge' ? level * 6 : 0);
     puck.rotation += dt * (state === 'charge' ? 6 : 0.5);
     if (shake > 0) { shake -= dt; world.x = (Math.random() - 0.5) * 24 * shake; } else world.x = 0;
-    void whooshed;
 
     drawBackdrop(bg, stars, camAlt, app.screen.width, app.screen.height);
-    // hide world scenery that we are far from? Pixi culls off-screen by default render cost is small.
   });
 
   // ?demo=<floors> jumps straight to a mid-flight state (used for screenshots)
@@ -347,7 +361,7 @@ async function boot() {
 
   // test hooks (used by automated checks, harmless in production)
   (window as unknown as { __hs: unknown }).__hs = {
-    get state() { return state; }, get floors() { return floors; }, get micOk() { return micOk; }, get level() { return level; }, get step() { return 0; }, get ambient() { return ambient; }, micInfo: () => ({ tracks: mic.trackStates(), ctx: ctx ? ctx.state : lastCtx ? lastCtx.state : 'none', released: micReleased }),
+    get state() { return state; }, get floors() { return floors; }, get micOk() { return micOk; }, get level() { return level; }, get ambient() { return ambient; }, micInfo: () => ({ tracks: mic.trackStates(), ctx: ctx ? ctx.state : lastCtx ? lastCtx.state : 'none', released: micReleased }),
     app, world, hud: hud.view, bg, share: () => shareCard(98765, rankOf(98765), 3),
     count() { let n = 0, g = 0, m = 0; const w = (c: Container) => { n++; if (c instanceof Graphics) g++; if (c.mask) m++; c.children.forEach((k) => w(k as Container)); }; w(app.stage); return { n, g, m }; },
   };
