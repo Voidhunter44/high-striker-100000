@@ -30,7 +30,7 @@ export function buildWorld(): Container {
   BIOMES.forEach((b, bi) => {
     if (b.from === 0) return;
     const bn = banner(b.name, bi - 1);
-    bn.position.set(0, yOfAlt(altOf(b.from)));
+    bn.position.set(((bi * 137) % 55) - 27, yOfAlt(altOf(b.from)));
     bn.label = 'banner';
     w.addChild(bn);
   });
@@ -50,6 +50,7 @@ export function buildWorld(): Container {
   shape(bell, [-12, -146, 12, -146, 8, -176, -8, -176], PAL.wood2, { seed: 804, amp: 1.4, w: 5 });
   bell.position.set(0, TOP - 36);
   bell.label = 'bell';
+  // the bell was approved as-is; do not restyle it here
   w.addChild(bell);
   return w;
 }
