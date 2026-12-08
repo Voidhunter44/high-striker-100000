@@ -323,9 +323,8 @@ async function boot() {
   app.renderer.on('resize', layout);
   layout();
 
-  // loop
-  let last = performance.now();
-  app.ticker.add(() => {
+  // one step of each part of the frame, in the order the ticker runs them
+  function cullOffscreen() {
     Culler.shared.cull(
       app.stage,
       new Rectangle(
@@ -336,10 +335,9 @@ async function boot() {
       ),
       false,
     );
-    const now = performance.now();
-    const dt = Math.min(MAX_FRAME, (now - last) / 1000);
-    last = now;
+  }
 
+  function readMic() {
     // input level
     if (micOk && mic.ready) level = norm(mic.sample());
     else level = 0; // no mic, no score: touch and keys never move the meter
@@ -351,7 +349,9 @@ async function boot() {
       altNow = 0;
       setText('MIC LOST', 'PLUG IT IN OR ALLOW IT, THEN TAP.');
     }
+  }
 
+  function trackRoomLevel(dt: number) {
     if (micOk && mic.ready && state !== 'charge' && state !== 'hang' && state !== 'fall') {
       // falls quickly to a quiet room, creeps up to a loud one, never chases a scream
       const d = mic.db;
@@ -367,7 +367,9 @@ async function boot() {
             ? ambient + (d - ambient) * Math.min(1, dt * 3)
             : Math.min(MAX_AMBIENT_DB, ambient + Math.min(d - ambient, 3 * dt));
     }
+  }
 
+  function maybeStartCharge() {
     if (state === 'ready' && settleT <= 0 && level > START_LEVEL && micOk && heard()) {
       state = 'charge';
       chargeT = 0;
@@ -377,7 +379,9 @@ async function boot() {
       setText('', '');
       snd?.whoosh(3.2, 0.9);
     }
+  }
 
+  function stepCharge(dt: number) {
     if (state === 'charge') {
       chargeT += dt;
       if (level > SUSTAIN_LEVEL && micOk && heard()) {
@@ -401,9 +405,9 @@ async function boot() {
         hangT = 0;
       }
     }
+  }
 
-    if (state !== 'charge') snd?.climb(0, false);
-    if (state === 'ready') lastBi = -1;
+  function stepHang(dt: number) {
     if (state === 'hang') {
       hangT += dt;
       altNow += (altOf(floors) - altNow) * Math.min(1, dt * CLIMB_EASE);
@@ -425,7 +429,9 @@ async function boot() {
         }
       }
     }
+  }
 
+  function stepFall(dt: number) {
     if (state === 'fall') {
       fallT += dt;
       const k = Math.min(1, fallT / FALL_SECONDS);
@@ -453,7 +459,9 @@ async function boot() {
         setSize(84);
       }
     }
+  }
 
+  function updateHud(dt: number) {
     // counter
     shownFloors += (floors - shownFloors) * Math.min(1, dt * COUNTER_EASE);
     const live = state === 'charge' || state === 'hang' || state === 'fall' || state === 'result';
@@ -471,7 +479,9 @@ async function boot() {
     hud.layoutPlate();
     plate.visible = prompt.text !== '' && state !== 'charge' && state !== 'hang' && state !== 'fall';
     hud.drawMeter(level, state === 'ready' || state === 'charge' || state === 'hang');
+  }
 
+  function moveCamera(dt: number) {
     // camera: follow puck altitude, keep it ~62% down the screen
     camAlt += (altNow - camAlt) * Math.min(1, dt * CAMERA_EASE);
     world.y = camAlt * WORLD_H;
@@ -482,7 +492,25 @@ async function boot() {
       shake -= dt;
       world.x = (Math.random() - 0.5) * 24 * shake;
     } else world.x = 0;
+  }
 
+  let last = performance.now();
+  app.ticker.add(() => {
+    cullOffscreen();
+    const now = performance.now();
+    const dt = Math.min(MAX_FRAME, (now - last) / 1000);
+    last = now;
+
+    readMic();
+    trackRoomLevel(dt);
+    maybeStartCharge();
+    stepCharge(dt);
+    if (state !== 'charge') snd?.climb(0, false);
+    if (state === 'ready') lastBi = -1;
+    stepHang(dt);
+    stepFall(dt);
+    updateHud(dt);
+    moveCamera(dt);
     drawBackdrop(bg, stars, camAlt, app.screen.width, app.screen.height);
   });
 
