@@ -20,30 +20,52 @@
 <body>
 <div id="app"></div>
 <div id="splash"><b>HIGH<br>STRIKER</b><i>100,000 FLOORS</i></div>
+<script>
+// A boot that fails used to leave the splash up forever with no way out.
+// Give it 12s, then turn the splash into a tap-to-retry that loads fresh,
+// past any cached mix of old and new files.
+(function () {
+  var stuck = function () {
+    var sp = document.getElementById('splash');
+    if (!sp) return;
+    sp.innerHTML = '<b>HIGH<br>STRIKER</b><i>SOMETHING DIDN\'T LOAD.<br>TAP TO TRY AGAIN.</i>';
+    sp.style.opacity = '1';
+    sp.addEventListener('pointerdown', function () {
+      var u = new URL(location.href);
+      u.searchParams.set('r', String(Date.now()));
+      location.href = u.toString();
+    });
+  };
+  window.hsStuck = stuck;
+  setTimeout(function () {
+    if (!window.hsBoot) stuck();
+  }, 12000);
+})();
+</script>
 <link rel="modulepreload" href="./lib/pixi-8.23.0.min.js">
-<link rel="modulepreload" href="./src/art.js">
-<link rel="modulepreload" href="./src/backdrop.js">
-<link rel="modulepreload" href="./src/biomes.js">
-<link rel="modulepreload" href="./src/board-view.js">
-<link rel="modulepreload" href="./src/board.js">
-<link rel="modulepreload" href="./src/buttons.js">
-<link rel="modulepreload" href="./src/cameos.js">
-<link rel="modulepreload" href="./src/fairground.js">
-<link rel="modulepreload" href="./src/folk.js">
-<link rel="modulepreload" href="./src/grain.js">
-<link rel="modulepreload" href="./src/hud.js">
-<link rel="modulepreload" href="./src/main.js">
-<link rel="modulepreload" href="./src/meta.js">
-<link rel="modulepreload" href="./src/mic.js">
-<link rel="modulepreload" href="./src/pennant.js">
-<link rel="modulepreload" href="./src/puck.js">
-<link rel="modulepreload" href="./src/sketch.js">
-<link rel="modulepreload" href="./src/sky.js">
-<link rel="modulepreload" href="./src/sound.js">
-<link rel="modulepreload" href="./src/stage.js">
-<link rel="modulepreload" href="./src/words.js">
-<link rel="modulepreload" href="./src/world.js">
+<link rel="modulepreload" href="./src/art.js?v=82b886c6">
+<link rel="modulepreload" href="./src/backdrop.js?v=82b886c6">
+<link rel="modulepreload" href="./src/biomes.js?v=82b886c6">
+<link rel="modulepreload" href="./src/board-view.js?v=82b886c6">
+<link rel="modulepreload" href="./src/board.js?v=82b886c6">
+<link rel="modulepreload" href="./src/buttons.js?v=82b886c6">
+<link rel="modulepreload" href="./src/cameos.js?v=82b886c6">
+<link rel="modulepreload" href="./src/fairground.js?v=82b886c6">
+<link rel="modulepreload" href="./src/folk.js?v=82b886c6">
+<link rel="modulepreload" href="./src/grain.js?v=82b886c6">
+<link rel="modulepreload" href="./src/hud.js?v=82b886c6">
+<link rel="modulepreload" href="./src/main.js?v=82b886c6">
+<link rel="modulepreload" href="./src/meta.js?v=82b886c6">
+<link rel="modulepreload" href="./src/mic.js?v=82b886c6">
+<link rel="modulepreload" href="./src/pennant.js?v=82b886c6">
+<link rel="modulepreload" href="./src/puck.js?v=82b886c6">
+<link rel="modulepreload" href="./src/sketch.js?v=82b886c6">
+<link rel="modulepreload" href="./src/sky.js?v=82b886c6">
+<link rel="modulepreload" href="./src/sound.js?v=82b886c6">
+<link rel="modulepreload" href="./src/stage.js?v=82b886c6">
+<link rel="modulepreload" href="./src/words.js?v=82b886c6">
+<link rel="modulepreload" href="./src/world.js?v=82b886c6">
 <script type="importmap">{ "imports": { "pixi.js": "./lib/pixi-8.23.0.min.js" } }</script>
-<script type="module" src="./src/main.js"></script>
+<script type="module" src="./src/main.js?v=82b886c6"></script>
 </body>
 </html>

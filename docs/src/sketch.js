@@ -1,5 +1,5 @@
 import { Graphics } from 'pixi.js';
-import { INK, rng } from './art.js';
+import { INK, rng } from './art.js?v=82b886c6';
 function smooth(p, per = 6) {
     const n = p.length / 2;
     if (n < 3)

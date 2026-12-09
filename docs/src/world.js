@@ -1,8 +1,8 @@
 import { Container } from 'pixi.js';
-import { BIOMES, altOf } from './biomes.js';
-import { INK, rng, shape, ellipsePts } from './art.js';
-import { PAL, buildFairground, buildSign, buildTower, plain } from './fairground.js';
-import { banner, buildSky } from './sky.js';
+import { BIOMES, altOf } from './biomes.js?v=82b886c6';
+import { INK, rng, shape, ellipsePts } from './art.js?v=82b886c6';
+import { PAL, buildFairground, buildSign, buildTower, plain } from './fairground.js?v=82b886c6';
+import { banner, buildSky } from './sky.js?v=82b886c6';
 export { INK };
 export const WORLD_H = 9000; // pixels from the ground to the bell
 export const yOfAlt = (a) => -a * WORLD_H;

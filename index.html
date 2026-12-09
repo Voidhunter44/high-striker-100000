@@ -20,6 +20,28 @@
 <body>
 <div id="app"></div>
 <div id="splash"><b>HIGH<br>STRIKER</b><i>100,000 FLOORS</i></div>
+<script>
+// A boot that fails used to leave the splash up forever with no way out.
+// Give it 12s, then turn the splash into a tap-to-retry that loads fresh,
+// past any cached mix of old and new files.
+(function () {
+  var stuck = function () {
+    var sp = document.getElementById('splash');
+    if (!sp) return;
+    sp.innerHTML = '<b>HIGH<br>STRIKER</b><i>SOMETHING DIDN\'T LOAD.<br>TAP TO TRY AGAIN.</i>';
+    sp.style.opacity = '1';
+    sp.addEventListener('pointerdown', function () {
+      var u = new URL(location.href);
+      u.searchParams.set('r', String(Date.now()));
+      location.href = u.toString();
+    });
+  };
+  window.hsStuck = stuck;
+  setTimeout(function () {
+    if (!window.hsBoot) stuck();
+  }, 12000);
+})();
+</script>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

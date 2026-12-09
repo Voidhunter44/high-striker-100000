@@ -1,8 +1,8 @@
 import { Container, Graphics } from 'pixi.js';
-import { INK, label } from './world.js';
-import { PAL, plain } from './fairground.js';
-import { shape, rng } from './art.js';
-import { VH, VW } from './stage.js';
+import { INK, label } from './world.js?v=82b886c6';
+import { PAL, plain } from './fairground.js?v=82b886c6';
+import { shape, rng } from './art.js?v=82b886c6';
+import { VH, VW } from './stage.js?v=82b886c6';
 const PLATE_Y = 1120;
 const METER_LEFT = 40;
 const METER_WIDTH = VW - 80;

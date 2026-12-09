@@ -1,4 +1,4 @@
-import { handleOf, FIRST, SECOND } from './words.js';
+import { handleOf, FIRST, SECOND } from './words.js?v=82b886c6';
 const LIVE = 'https://high-striker-100000.pages.dev';
 const LIVE_HOST = 'high-striker-100000.pages.dev';
 const base = () => (/pages\.dev$|^localhost$|^127\./.test(location.hostname) ? '' : LIVE);

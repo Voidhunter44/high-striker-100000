@@ -1,19 +1,19 @@
 import { Application, Container, Culler, Graphics, Rectangle } from 'pixi.js';
-import { Mic, makeContext, unlock } from './mic.js';
-import { Sound } from './sound.js';
-import { BIOMES, MAX_FLOORS, altOf, biomeAt, floorsOf } from './biomes.js';
-import { WORLD_H, buildWorld, yOfAlt } from './world.js';
-import { dailyBeaten, dailyMark, rankOf, setDailyBeaten, shareCard, touchStreak } from './meta.js';
-import { buildCameos } from './cameos.js';
-import { VH, VW } from './stage.js';
-import { BoardView, hits as hitC } from './board-view.js';
-import { buildBoardButton, buildShareButton } from './buttons.js';
-import { Hud } from './hud.js';
-import { buildPennant } from './pennant.js';
-import { drawBackdrop } from './backdrop.js';
-import { buildPuck } from './puck.js';
-import { addPaperGrain, buildStars } from './grain.js';
-import { submit } from './board.js';
+import { Mic, makeContext, unlock } from './mic.js?v=82b886c6';
+import { Sound } from './sound.js?v=82b886c6';
+import { BIOMES, MAX_FLOORS, altOf, biomeAt, floorsOf } from './biomes.js?v=82b886c6';
+import { WORLD_H, buildWorld, yOfAlt } from './world.js?v=82b886c6';
+import { dailyBeaten, dailyMark, rankOf, setDailyBeaten, shareCard, touchStreak } from './meta.js?v=82b886c6';
+import { buildCameos } from './cameos.js?v=82b886c6';
+import { VH, VW } from './stage.js?v=82b886c6';
+import { BoardView, hits as hitC } from './board-view.js?v=82b886c6';
+import { buildBoardButton, buildShareButton } from './buttons.js?v=82b886c6';
+import { Hud } from './hud.js?v=82b886c6';
+import { buildPennant } from './pennant.js?v=82b886c6';
+import { drawBackdrop } from './backdrop.js?v=82b886c6';
+import { buildPuck } from './puck.js?v=82b886c6';
+import { addPaperGrain, buildStars } from './grain.js?v=82b886c6';
+import { submit } from './board.js?v=82b886c6';
 // tuning
 const CULL_MARGIN = 200; // px of scenery kept alive outside the window
 const QUIET_DB = -46; // a loud talk sits near here
@@ -500,5 +500,10 @@ async function boot() {
         sp.style.opacity = '0';
         setTimeout(() => sp.remove(), 300);
     }
+    window.hsBoot = true;
 }
-boot();
+boot().catch(() => {
+    const w = window;
+    if (w.hsStuck)
+        w.hsStuck();
+});

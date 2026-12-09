@@ -1,7 +1,7 @@
 import { Container, Graphics } from 'pixi.js';
-import { INK, rng } from './art.js';
-import { PAL, title } from './fairground.js';
-import { blob, loop, pen, wash } from './sketch.js';
+import { INK, rng } from './art.js?v=82b886c6';
+import { PAL, title } from './fairground.js?v=82b886c6';
+import { blob, loop, pen, wash } from './sketch.js?v=82b886c6';
 // The sky: loose pen lines with the colour laid down slightly off the outlines.
 const PALE = 0xf1e6cf; // pen colour for dark sky
 function inked(c, poly, fill, seed, w = 3.4, pc = INK, off = 3.5) {

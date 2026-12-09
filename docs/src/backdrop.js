@@ -1,4 +1,4 @@
-import { skyAt } from './biomes.js';
+import { skyAt } from './biomes.js?v=82b886c6';
 const BANDS = 7;
 const EDGE_STEP = 40;
 const STAR_FADE_START = 0.78;

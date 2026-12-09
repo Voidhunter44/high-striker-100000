@@ -577,6 +577,10 @@ async function boot() {
     sp.style.opacity = '0';
     setTimeout(() => sp.remove(), 300);
   }
+  (window as unknown as { hsBoot?: boolean }).hsBoot = true;
 }
 
-boot();
+boot().catch(() => {
+  const w = window as unknown as { hsStuck?: () => void };
+  if (w.hsStuck) w.hsStuck();
+});
