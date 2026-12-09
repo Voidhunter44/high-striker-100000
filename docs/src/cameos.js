@@ -1,7 +1,7 @@
 import { Container } from 'pixi.js';
-import { blob, loop, pen, wash } from './sketch.js?v=82b886c6';
-import { INK } from './art.js?v=82b886c6';
-import { PAL } from './fairground.js?v=82b886c6';
+import { blob, loop, pen, wash } from './sketch.js?v=f2989acc';
+import { INK } from './art.js?v=f2989acc';
+import { PAL } from './fairground.js?v=f2989acc';
 function eyes(c, x, y, k, seed) {
     pen(c, [x - 4 * k, y, x - 4 * k + 0.5, y + 0.4], 2.6, seed);
     pen(c, [x + 4 * k, y - 0.5, x + 4 * k + 0.5, y], 2.6, seed + 1);

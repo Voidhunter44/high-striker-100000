@@ -1,9 +1,9 @@
 import { Container, Graphics } from 'pixi.js';
-import { INK } from './art.js?v=82b886c6';
-import { PAL, plain } from './fairground.js?v=82b886c6';
-import { pen, wash } from './sketch.js?v=82b886c6';
-import { boardOff, fetchBoard, myHandle } from './board.js?v=82b886c6';
-import { VH, VW } from './stage.js?v=82b886c6';
+import { INK } from './art.js?v=f2989acc';
+import { PAL, plain } from './fairground.js?v=f2989acc';
+import { pen, wash } from './sketch.js?v=f2989acc';
+import { boardOff, fetchBoard, myHandle } from './board.js?v=f2989acc';
+import { VH, VW } from './stage.js?v=f2989acc';
 // True when a pointer event lands on a container, with a little slack around it.
 export function hits(c, e, pad = 14) {
     const b = c.getBounds();

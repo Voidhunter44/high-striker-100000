@@ -1,19 +1,19 @@
 import { Application, Container, Culler, Graphics, Rectangle } from 'pixi.js';
-import { Mic, makeContext, unlock } from './mic.js?v=82b886c6';
-import { Sound } from './sound.js?v=82b886c6';
-import { BIOMES, MAX_FLOORS, altOf, biomeAt, floorsOf } from './biomes.js?v=82b886c6';
-import { WORLD_H, buildWorld, yOfAlt } from './world.js?v=82b886c6';
-import { dailyBeaten, dailyMark, rankOf, setDailyBeaten, shareCard, touchStreak } from './meta.js?v=82b886c6';
-import { buildCameos } from './cameos.js?v=82b886c6';
-import { VH, VW } from './stage.js?v=82b886c6';
-import { BoardView, hits as hitC } from './board-view.js?v=82b886c6';
-import { buildBoardButton, buildShareButton } from './buttons.js?v=82b886c6';
-import { Hud } from './hud.js?v=82b886c6';
-import { buildPennant } from './pennant.js?v=82b886c6';
-import { drawBackdrop } from './backdrop.js?v=82b886c6';
-import { buildPuck } from './puck.js?v=82b886c6';
-import { addPaperGrain, buildStars } from './grain.js?v=82b886c6';
-import { submit } from './board.js?v=82b886c6';
+import { Mic, makeContext, unlock } from './mic.js?v=f2989acc';
+import { Sound } from './sound.js?v=f2989acc';
+import { BIOMES, MAX_FLOORS, altOf, biomeAt, floorsOf } from './biomes.js?v=f2989acc';
+import { WORLD_H, buildWorld, yOfAlt } from './world.js?v=f2989acc';
+import { dailyBeaten, dailyMark, rankOf, setDailyBeaten, shareCard, touchStreak } from './meta.js?v=f2989acc';
+import { buildCameos } from './cameos.js?v=f2989acc';
+import { VH, VW } from './stage.js?v=f2989acc';
+import { BoardView, hits as hitC } from './board-view.js?v=f2989acc';
+import { buildBoardButton, buildShareButton } from './buttons.js?v=f2989acc';
+import { Hud } from './hud.js?v=f2989acc';
+import { buildPennant } from './pennant.js?v=f2989acc';
+import { drawBackdrop } from './backdrop.js?v=f2989acc';
+import { buildPuck } from './puck.js?v=f2989acc';
+import { addPaperGrain, buildStars } from './grain.js?v=f2989acc';
+import { submit } from './board.js?v=f2989acc';
 // tuning
 const CULL_MARGIN = 200; // px of scenery kept alive outside the window
 const QUIET_DB = -46; // a loud talk sits near here
@@ -36,23 +36,31 @@ const CLIMB_EASE = 7;
 const COUNTER_EASE = 12;
 const CAMERA_EASE = 8;
 async function boot() {
+    const w = window;
+    const step = (s) => w.hsStep?.(s);
     // fonts download while the renderer starts up; the scene waits for them below
     const fontsReady = Promise.race([
         Promise.all([document.fonts.load('48px Rye'), document.fonts.load('48px "Bowlby One"')]).catch(() => undefined),
         new Promise((res) => setTimeout(res, 4000)),
     ]);
+    step('STARTING THE RENDERER');
     const app = new Application();
-    await app.init({
-        resizeTo: window,
-        background: 0x1b0f14,
-        antialias: true,
-        resolution: Math.min(window.devicePixelRatio || 1, 1.5),
-        autoDensity: true,
-        preference: 'webgl',
-        autoStart: false, // no frames until the scene is built
-    });
+    // WebGL startup can hang on a busy or limited GPU; give up and say so instead of hanging the splash
+    await Promise.race([
+        app.init({
+            resizeTo: window,
+            background: 0x1b0f14,
+            antialias: true,
+            resolution: Math.min(window.devicePixelRatio || 1, 1.5),
+            autoDensity: true,
+            preference: 'webgl',
+            autoStart: false, // no frames until the scene is built
+        }),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('THE RENDERER DID NOT START')), 10000)),
+    ]);
     document.getElementById('app').appendChild(app.canvas);
     await fontsReady;
+    step('BUILDING THE SCENE');
     // layers
     const bg = new Graphics();
     const stars = new Container();
@@ -501,9 +509,15 @@ async function boot() {
         setTimeout(() => sp.remove(), 300);
     }
     window.hsBoot = true;
+    try {
+        sessionStorage.removeItem('hs-retry');
+    }
+    catch {
+        /* private mode */
+    }
 }
-boot().catch(() => {
+boot().catch((e) => {
     const w = window;
     if (w.hsStuck)
-        w.hsStuck();
+        w.hsStuck(e instanceof Error ? e.message : String(e));
 });

@@ -1,7 +1,7 @@
 import { Container } from 'pixi.js';
-import { PAL, plain } from './fairground.js?v=82b886c6';
-import { INK } from './world.js?v=82b886c6';
-import { loop, pen, wash } from './sketch.js?v=82b886c6';
+import { PAL, plain } from './fairground.js?v=f2989acc';
+import { INK } from './world.js?v=f2989acc';
+import { loop, pen, wash } from './sketch.js?v=f2989acc';
 // personal best: a little pennant planted on the pole
 export function buildPennant() {
     const flag = new Container();

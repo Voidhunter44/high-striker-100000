@@ -1,6 +1,6 @@
 import { Container } from 'pixi.js';
-import { rng } from './art.js?v=82b886c6';
-import { blob, loop, pen, wash } from './sketch.js?v=82b886c6';
+import { rng } from './art.js?v=f2989acc';
+import { blob, loop, pen, wash } from './sketch.js?v=f2989acc';
 export function drawFolk(f) {
     const c = new Container();
     const s = f.seed;

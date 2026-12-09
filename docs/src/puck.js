@@ -1,6 +1,6 @@
 import { Container, Graphics } from 'pixi.js';
-import { INK, rng } from './art.js?v=82b886c6';
-import { blob, loop, pen, wash } from './sketch.js?v=82b886c6';
+import { INK, rng } from './art.js?v=f2989acc';
+import { blob, loop, pen, wash } from './sketch.js?v=f2989acc';
 // The puck: a brass disc with a star on it. Slightly off-round, the star a bit off centre.
 export function buildPuck() {
     const puck = new Container();

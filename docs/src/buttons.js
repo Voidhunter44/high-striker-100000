@@ -1,7 +1,7 @@
 import { Container } from 'pixi.js';
-import { INK } from './art.js?v=82b886c6';
-import { PAL, plain } from './fairground.js?v=82b886c6';
-import { shape } from './art.js?v=82b886c6';
+import { INK } from './art.js?v=f2989acc';
+import { PAL, plain } from './fairground.js?v=f2989acc';
+import { shape } from './art.js?v=f2989acc';
 // A button: a slightly lopsided plate with its caption on top. Starts hidden.
 function plateButton(outline, paint, caption) {
     const button = new Container();

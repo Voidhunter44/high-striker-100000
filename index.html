@@ -22,24 +22,42 @@
 <div id="splash"><b>HIGH<br>STRIKER</b><i>100,000 FLOORS</i></div>
 <script>
 // A boot that fails used to leave the splash up forever with no way out.
-// Give it 12s, then turn the splash into a tap-to-retry that loads fresh,
-// past any cached mix of old and new files.
+// Give it 20s, then turn the splash into a tap-to-retry that says what it
+// was doing when it stopped. First tap reloads plain (files are cached, so
+// it is quick); if that already failed once, reload past the cache instead.
 (function () {
-  var stuck = function () {
+  var step = 'LOADING THE GAME FILES';
+  var err = '';
+  window.hsStep = function (s) { step = s; };
+  window.addEventListener('error', function (e) {
+    if (e.message) err = String(e.message).slice(0, 90);
+    else if (e.target && (e.target.src || e.target.href))
+      err = 'FAILED FILE: ' + String(e.target.src || e.target.href).split('/').pop().slice(0, 90);
+  }, true);
+  var stuck = function (why) {
     var sp = document.getElementById('splash');
     if (!sp) return;
-    sp.innerHTML = '<b>HIGH<br>STRIKER</b><i>SOMETHING DIDN\'T LOAD.<br>TAP TO TRY AGAIN.</i>';
+    var reason = why || err || ('STOPPED WHILE ' + step);
+    sp.innerHTML = '<b>HIGH<br>STRIKER</b><i>SOMETHING DIDN\'T LOAD.<br>TAP TO TRY AGAIN.</i>' +
+      '<em style="font-style:normal;font-size:min(3.4vw,15px);color:#2a3a78;letter-spacing:1px;max-width:80%">' +
+      String(reason).slice(0, 90) + '</em>';
     sp.style.opacity = '1';
     sp.addEventListener('pointerdown', function () {
-      var u = new URL(location.href);
-      u.searchParams.set('r', String(Date.now()));
-      location.href = u.toString();
+      var n = 0;
+      try { n = Number(sessionStorage.getItem('hs-retry') || 0); sessionStorage.setItem('hs-retry', String(n + 1)); } catch (e) {}
+      if (n >= 1) {
+        var u = new URL(location.href);
+        u.searchParams.set('r', String(Date.now()));
+        location.href = u.toString();
+      } else {
+        location.reload();
+      }
     });
   };
   window.hsStuck = stuck;
   setTimeout(function () {
     if (!window.hsBoot) stuck();
-  }, 12000);
+  }, 20000);
 })();
 </script>
 <script type="module" src="/src/main.ts"></script>

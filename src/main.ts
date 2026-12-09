@@ -43,6 +43,8 @@ const CAMERA_EASE = 8;
 type State = 'start' | 'calib' | 'ready' | 'charge' | 'hang' | 'fall' | 'result';
 
 async function boot() {
+  const w = window as unknown as { hsStep?: (s: string) => void };
+  const step = (s: string) => w.hsStep?.(s);
   // fonts download while the renderer starts up; the scene waits for them below
   const fontsReady = Promise.race([
     Promise.all([document.fonts.load('48px Rye'), document.fonts.load('48px "Bowlby One"')]).catch(
@@ -50,18 +52,24 @@ async function boot() {
     ),
     new Promise((res) => setTimeout(res, 4000)),
   ]);
+  step('STARTING THE RENDERER');
   const app = new Application();
-  await app.init({
-    resizeTo: window,
-    background: 0x1b0f14,
-    antialias: true,
-    resolution: Math.min(window.devicePixelRatio || 1, 1.5),
-    autoDensity: true,
-    preference: 'webgl',
-    autoStart: false, // no frames until the scene is built
-  });
+  // WebGL startup can hang on a busy or limited GPU; give up and say so instead of hanging the splash
+  await Promise.race([
+    app.init({
+      resizeTo: window,
+      background: 0x1b0f14,
+      antialias: true,
+      resolution: Math.min(window.devicePixelRatio || 1, 1.5),
+      autoDensity: true,
+      preference: 'webgl',
+      autoStart: false, // no frames until the scene is built
+    }),
+    new Promise((_, rej) => setTimeout(() => rej(new Error('THE RENDERER DID NOT START')), 10000)),
+  ]);
   document.getElementById('app')!.appendChild(app.canvas);
   await fontsReady;
+  step('BUILDING THE SCENE');
 
   // layers
   const bg = new Graphics();
@@ -578,9 +586,14 @@ async function boot() {
     setTimeout(() => sp.remove(), 300);
   }
   (window as unknown as { hsBoot?: boolean }).hsBoot = true;
+  try {
+    sessionStorage.removeItem('hs-retry');
+  } catch {
+    /* private mode */
+  }
 }
 
-boot().catch(() => {
-  const w = window as unknown as { hsStuck?: () => void };
-  if (w.hsStuck) w.hsStuck();
+boot().catch((e) => {
+  const w = window as unknown as { hsStuck?: (why?: string) => void };
+  if (w.hsStuck) w.hsStuck(e instanceof Error ? e.message : String(e));
 });
