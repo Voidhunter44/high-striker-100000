@@ -242,7 +242,7 @@ export async function shareCard(floors: number, bestRank: string, streak: number
       g.fillStyle = '#c0392b';
       g.globalAlpha = 0.55;
       g.fillText(ch, 4, 3);
-      g.globalAlpha = 1; // misregistered second colour
+      g.globalAlpha = 1; // second layer, offset
       g.fillStyle = fill;
       g.fillText(ch, 0, 0);
       g.restore();
@@ -259,7 +259,7 @@ export async function shareCard(floors: number, bestRank: string, streak: number
     g.fillStyle = `rgba(43,26,22,${0.03 + R() * 0.05})`;
     g.fillRect(R() * W, R() * H, 1 + R() * 2, 1 + R() * 2);
   }
-  // frame, drawn by hand, not quite closed
+  // frame, left slightly open
   g.strokeStyle = INK;
   g.lineWidth = 6;
   g.lineCap = 'round';

@@ -13,7 +13,7 @@ const COLOR_LOUD = 0xd9534f;
 const COLOR_MEDIUM = 0xf6d23a;
 const COLOR_QUIET = 0x58b368;
 
-// a hand-cut wooden trough for the loudness meter: uneven stain, nailed down
+// the wooden trough the loudness meter sits in
 function buildTrough(): Container {
   const trough = new Container();
   const outline = [

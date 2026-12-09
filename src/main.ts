@@ -529,7 +529,7 @@ async function boot() {
     micOk = false;
   }
 
-  // test hooks (used by automated checks, harmless in production)
+  // @dev-only
   (window as unknown as { __hs: unknown }).__hs = {
     get state() {
       return state;
@@ -570,6 +570,7 @@ async function boot() {
       return { n, g, m };
     },
   };
+  // @end-dev-only
   app.start();
   const sp = document.getElementById('splash');
   if (sp) {

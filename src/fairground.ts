@@ -519,10 +519,9 @@ export function buildFairground(): Container {
 }
 
 // the strongman machine itself, base and a tall post with brass plates.
-// The post is a stack of sawn planks, not one machined extrusion: it narrows a
-// little toward the top, wanders a hair off plumb, each plank butts the next with
-// its own step and seam, and the face carries knots, grain that wavers, a worn
-// rub strip where the puck rides, and a couple of mended repairs.
+// The post is a stack of planks: it narrows a little toward the top and leans
+// slightly, each plank has its own step and seam, and the face has knots, grain,
+// a worn strip where the puck rides, and a couple of patches.
 export function buildTower(top: number, marks: { y: number; text: string }[]): Container {
   const c = new Container();
   const H = -top; // post height in px (base at y=0, rising to -H)
@@ -653,7 +652,7 @@ export function buildTower(top: number, marks: { y: number; text: string }[]): C
       d.circle(x + sx, -y + sy, 1.5).fill(INK);
     c.addChild(d);
   }
-  // brass strapping: follows the post, screwed on, not one machined strip
+  // brass strapping along the post
   for (const side of [-1, 1]) {
     const g = new Graphics();
     const pts: number[] = [];

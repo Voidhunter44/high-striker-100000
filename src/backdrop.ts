@@ -8,7 +8,7 @@ const STAR_FADE_LENGTH = 0.12;
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-// the sky: stepped bands with soft hand-cut edges, like a graded print run
+// the sky: stepped colour bands with soft edges
 export function drawBackdrop(bg: Graphics, stars: Container, alt: number, W: number, H: number) {
   const { top, bottom } = skyAt(alt);
   bg.clear();

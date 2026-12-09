@@ -494,47 +494,6 @@ async function boot() {
         setText('', '');
         micOk = false;
     }
-    // test hooks (used by automated checks, harmless in production)
-    window.__hs = {
-        get state() {
-            return state;
-        },
-        get floors() {
-            return floors;
-        },
-        get micOk() {
-            return micOk;
-        },
-        get level() {
-            return level;
-        },
-        get ambient() {
-            return ambient;
-        },
-        micInfo: () => ({
-            tracks: mic.trackStates(),
-            ctx: ctx ? ctx.state : lastCtx ? lastCtx.state : 'none',
-            released: micReleased,
-        }),
-        app,
-        world,
-        hud: hud.view,
-        bg,
-        share: () => shareCard(98765, rankOf(98765), 3),
-        count() {
-            let n = 0, g = 0, m = 0;
-            const w = (c) => {
-                n++;
-                if (c instanceof Graphics)
-                    g++;
-                if (c.mask)
-                    m++;
-                c.children.forEach((k) => w(k));
-            };
-            w(app.stage);
-            return { n, g, m };
-        },
-    };
     app.start();
     const sp = document.getElementById('splash');
     if (sp) {

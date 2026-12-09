@@ -115,7 +115,7 @@ export class Mic {
     });
   }
 
-  // for the test rig: state of the tracks of the last stream
+  // state of the tracks of the last stream
   trackStates(): string[] {
     return this.stream ? this.stream.getAudioTracks().map((t) => t.readyState) : [];
   }

@@ -3,7 +3,7 @@ import { INK } from './art.js';
 import { PAL, plain } from './fairground.js';
 import { shape } from './art.js';
 
-// A hand-cut button: a lopsided painted plate with its caption on top. Starts hidden.
+// A button: a slightly lopsided plate with its caption on top. Starts hidden.
 function plateButton(
   outline: number[],
   paint: { fill: number; shade: number; light: number; seed: number },

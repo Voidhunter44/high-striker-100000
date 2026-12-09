@@ -2,8 +2,7 @@ import { Container, Graphics } from 'pixi.js';
 import { INK, rng } from './art.js';
 import { PAL, title } from './fairground.js';
 import { blob, loop, pen, wash } from './sketch.js';
-// The sky, drawn the way the crowd is: loose pen lines, colour laid down
-// separately and slightly off, no two things built from the same template.
+// The sky: loose pen lines with the colour laid down slightly off the outlines.
 const PALE = 0xf1e6cf; // pen colour for dark sky
 function inked(c, poly, fill, seed, w = 3.4, pc = INK, off = 3.5) {
     wash(c, poly, fill, seed, off);
@@ -449,7 +448,7 @@ function door(c, x, y, s) {
     pen(g, [-20, -70, -20, -20], 1.6, 902, 0xcfcfcf);
     place(c, g, x, y, s, 0.05);
 }
-// hand-lettered biome ribbons: every one cut and painted differently
+// biome name ribbons
 export function banner(txt, variant = 0) {
     const c = new Container();
     const t0 = title(txt, [34, 38, 32, 36, 40, 26, 30][variant % 7], PAL.red, 'Rye');

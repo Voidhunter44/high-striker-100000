@@ -2,8 +2,7 @@ import { Container, Graphics } from 'pixi.js';
 import { INK, rng } from './art.js';
 import { blob, loop, pen, wash } from './sketch.js';
 
-// The puck: a stamped brass washer, not a machined coin. Off-round, ink laid
-// a hair off the colour, star stamped a touch off centre with uneven points.
+// The puck: a brass disc with a star on it. Slightly off-round, the star a bit off centre.
 export function buildPuck(): Container {
   const puck = new Container();
 

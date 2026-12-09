@@ -53,6 +53,14 @@ const credit = `/*! PixiJS v${pixiVersion} - MIT License - https://pixijs.com */
 const small = await transform(pixi, { minify: true, target: 'es2020', legalComments: 'none' });
 writeFileSync('docs/lib/' + minName, credit + small.code);
 
+// dev-only blocks in main.ts stay in the local test build (HS_DEV=1) and are cut from the release build
+if (!process.env.HS_DEV) {
+  const mainJs = readFileSync('docs/src/main.js', 'utf8');
+  const cut = mainJs.replace(/\n[ \t]*\/\/ @dev-only\n[\s\S]*?\n[ \t]*\/\/ @end-dev-only(?=\n)/, '');
+  if (cut === mainJs) throw new Error('dev-only block not found');
+  writeFileSync('docs/src/main.js', cut);
+}
+
 cpSync('public', 'docs', { recursive: true });
 // every game module is listed up front so the browser fetches them all at once
 const modules = readdirSync('docs/src').filter((f) => f.endsWith('.js'));

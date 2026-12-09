@@ -1,6 +1,6 @@
 import { Container, Graphics } from 'pixi.js';
-// Hand-printed look helpers: wobbly ink lines, fills that sit slightly off
-// the outline (like a misregistered print), and hatching for shade.
+// Drawing helpers: wobbly ink lines, fills that sit slightly off the outline,
+// and hatching for shade.
 export const INK = 0x2b1a16;
 export function rng(seed) {
     let s = seed >>> 0;
