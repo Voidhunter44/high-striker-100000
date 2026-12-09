@@ -18,6 +18,8 @@ import { buildPuck } from './puck.js';
 import { addPaperGrain, buildStars } from './grain.js';
 import { boardOff, fetchBoard, myHandle, submit, type Board } from './board.js';
 
+declare const HS_DEV: boolean; // set at build time; the test hook below is left out of the release build
+
 // tuning
 const CULL_MARGIN = 200; // px of scenery kept alive outside the window
 const QUIET_DB = -46; // a loud talk sits near here
@@ -537,7 +539,7 @@ async function boot() {
     micOk = false;
   }
 
-  // @dev-only
+  if (HS_DEV) {
   (window as unknown as { __hs: unknown }).__hs = {
     get state() {
       return state;
@@ -578,7 +580,7 @@ async function boot() {
       return { n, g, m };
     },
   };
-  // @end-dev-only
+  }
   app.start();
   const sp = document.getElementById('splash');
   if (sp) {

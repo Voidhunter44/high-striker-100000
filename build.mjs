@@ -6,7 +6,23 @@ import { build, transform } from 'esbuild';
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 rmSync('docs', { recursive: true, force: true });
-execSync('npx tsc -p tsconfig.build.json', { stdio: 'inherit' });
+mkdirSync('docs/src', { recursive: true });
+// the whole game is one module file: no module graph means a long-lived cache can
+// never mix old and new game files, and no query strings on module URLs
+await build({
+  entryPoints: ['src/main.ts'],
+  bundle: true,
+  format: 'esm',
+  target: 'es2020',
+  legalComments: 'none',
+  treeShaking: true,
+  minifySyntax: true, // also drops the HS_DEV-only test hook from the release build
+  external: ['pixi.js'],
+  define: { HS_DEV: process.env.HS_DEV ? 'true' : 'false' },
+  outfile: 'docs/src/main.js',
+});
+if (!process.env.HS_DEV && /__hs|HS_DEV|dev-only|test rig/.test(readFileSync('docs/src/main.js', 'utf8')))
+  throw new Error('test hook text made it into the release build');
 
 mkdirSync('docs/lib', { recursive: true });
 // Left out of the Pixi bundle: the WebGPU renderer (the game asks for WebGL), and the
@@ -54,32 +70,9 @@ const credit = `/*! PixiJS v${pixiVersion} - MIT License - https://pixijs.com */
 const small = await transform(pixi, { minify: true, target: 'es2020', legalComments: 'none' });
 writeFileSync('docs/lib/' + minName, credit + small.code);
 
-// dev-only blocks in main.ts stay in the local test build (HS_DEV=1) and are cut from the release build
-if (!process.env.HS_DEV) {
-  const mainJs = readFileSync('docs/src/main.js', 'utf8');
-  const cut = mainJs.replace(/\n[ \t]*\/\/ @dev-only\n[\s\S]*?\n[ \t]*\/\/ @end-dev-only(?=\n)/, '');
-  if (cut === mainJs) throw new Error('dev-only block not found');
-  writeFileSync('docs/src/main.js', cut);
-}
-
 cpSync('public', 'docs', { recursive: true });
-// every game module is listed up front so the browser fetches them all at once
-const modules = readdirSync('docs/src').filter((f) => f.endsWith('.js'));
-// stamp every game module URL with a build hash. itch serves game files with a
-// month-long cache, so without this a new upload can run a mix of old and new
-// files out of the cache, and a mismatch used to mean a splash stuck forever.
-const stamp = createHash('sha1')
-  .update(JSON.stringify(modules.map((f) => [f, readFileSync('docs/src/' + f, 'utf8')])))
-  .digest('hex')
-  .slice(0, 8);
-for (const f of modules) {
-  const p = 'docs/src/' + f;
-  const js = readFileSync(p, 'utf8');
-  writeFileSync(p, js.replace(/(from\s+['"]\.\/[^'"]+)\.js(['"])/g, `$1.js?v=${stamp}$2`));
-}
-const preloads = modules.map((f) => `<link rel="modulepreload" href="./src/${f}?v=${stamp}">`).join('\n');
 const html = readFileSync('index.html', 'utf8').replace(
   '<script type="module" src="/src/main.ts"></script>',
-  `<link rel="modulepreload" href="./lib/${minName}">\n${preloads}\n<script type="importmap">{ "imports": { "pixi.js": "./lib/${minName}" } }</script>\n<script type="module" src="./src/main.js?v=${stamp}"></script>`,
+  `<link rel="modulepreload" href="./lib/${minName}">\n<script type="importmap">{ "imports": { "pixi.js": "./lib/${minName}" } }</script>\n<script type="module" src="./src/main.js"></script>`,
 );
 writeFileSync('docs/index.html', html);
