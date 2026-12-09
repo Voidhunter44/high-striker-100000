@@ -372,6 +372,30 @@ async function boot() {
             }
         }
     }
+    // one ending for every run, bell or fall: save the best, check the daily mark,
+    // remember the score for the share card, let go of the mic and send it to the board
+    function finishRun(f, title, lead, tail) {
+        if (f > bestFloors) {
+            bestFloors = f;
+            localStorage.setItem('hs-best', String(f));
+            refreshBest();
+        }
+        state = 'result';
+        let extra = '';
+        if (f >= mark && !dailyBeaten()) {
+            setDailyBeaten();
+            refreshBest();
+            extra = "TODAY'S MARK BEATEN. ";
+        }
+        setText(title, `${lead}${extra}${tail}`);
+        lastResult = f;
+        if (micOk)
+            releaseMic(false);
+        void submit(f).then((d) => {
+            if (d)
+                boardOverlay.show(d);
+        });
+    }
     function stepHang(dt) {
         if (state === 'hang') {
             hangT += dt;
@@ -381,11 +405,7 @@ async function boot() {
                     floors = MAX_FLOORS;
                     snd?.bell(7);
                     shake = 1.4;
-                    bestFloors = Math.max(bestFloors, floors);
-                    localStorage.setItem('hs-best', String(bestFloors));
-                    refreshBest();
-                    state = 'result';
-                    setText('THE BELL', 'YOU HIT 100,000. TAP TO GO AGAIN.');
+                    finishRun(MAX_FLOORS, 'THE BELL', `YOU HIT ${fmt(MAX_FLOORS)}. `, 'TAP TO GO AGAIN.');
                 }
                 else {
                     state = 'fall';
@@ -403,26 +423,7 @@ async function boot() {
             altNow = fallFrom * (1 - k * k);
             if (k >= 1) {
                 const f = Math.floor(floors);
-                if (f > bestFloors) {
-                    bestFloors = f;
-                    localStorage.setItem('hs-best', String(f));
-                    refreshBest();
-                }
-                state = 'result';
-                let extra = '';
-                if (f >= mark && !dailyBeaten()) {
-                    setDailyBeaten();
-                    refreshBest();
-                    extra = "TODAY'S MARK BEATEN. ";
-                }
-                setText(`${fmt(f)}`, `${extra}${rankOf(f)}. TAP TO TRY AGAIN.`);
-                lastResult = f;
-                if (micOk)
-                    releaseMic(false);
-                void submit(f).then((d) => {
-                    if (d)
-                        boardOverlay.show(d);
-                });
+                finishRun(f, fmt(f), '', `${rankOf(f)}. TAP TO TRY AGAIN.`);
                 setSize(84);
             }
         }
